@@ -1,4 +1,42 @@
-<h1 class="h3 mb-3">Hello, <?= e(Auth::user()['name']) ?></h1>
+<?php
+$hour = (int)date('G');
+$greet = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
+$open = array_values(array_filter($courses, fn($c) => (int)$c['topic_total'] > (int)$c['topic_done']));
+?>
+<header class="ocean-welcome">
+  <div class="ocean-welcome-kicker"><?= e(date('l, j F')) ?></div>
+  <h1 class="h3 mt-1 mb-1"><?= $greet ?>, <?= e(Auth::user()['name']) ?></h1>
+  <p class="mb-0">
+    <?php if ($open): $c = $open[0]; $left = (int)$c['topic_total'] - (int)$c['topic_done']; ?>
+      <?= $left ?> topic<?= $left === 1 ? '' : 's' ?> left in <strong><?= e($c['title']) ?></strong>. Dive back in when you are ready.
+    <?php else: ?>
+      The water is calm. Pick a course, take a quiz, or ask the AI tutor anything.
+    <?php endif; ?>
+  </p>
+</header>
+
+<div class="card mb-3"><div class="card-body">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-0">My courses</h2>
+    <a class="btn btn-sm btn-outline-primary" href="<?= url('/student/courses') ?>"><?= $courses ? 'All courses' : 'Join a course' ?></a>
+  </div>
+  <?php if (!$courses): ?>
+    <p class="text-body-secondary mb-0">Ask your teacher for a course join code. Each course opens a learning space for its subject, like an algorithm lab or a clinical reference.</p>
+  <?php else: ?>
+    <div class="row g-2">
+      <?php foreach (array_slice($courses, 0, 4) as $c): $pct = (int)$c['topic_total'] ? (int)round($c['topic_done'] / $c['topic_total'] * 100) : 0; ?>
+        <div class="col-sm-6 col-lg-3">
+          <a class="xp-subject-card py-3" href="<?= url('/courses/' . (int)$c['id']) ?>" style="<?= accent_style($c['accent']) ?>">
+            <span class="xp-kicker mb-1"><?= e($c['discipline_short'] ?: $c['discipline_name']) ?></span>
+            <strong class="mb-2"><?= e($c['title']) ?></strong>
+            <div class="progress" role="progressbar" aria-label="<?= e($c['title']) ?> progress" aria-valuenow="<?= $pct ?>" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar xp-bar" style="width: <?= $pct ?>%"></div></div>
+            <span class="small text-body-secondary mt-1"><?= $pct ?>% · <?= (int)$c['topic_done'] ?>/<?= (int)$c['topic_total'] ?> topics</span>
+          </a>
+        </div>
+      <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
+</div></div>
 
 <div class="row g-3 mb-3">
   <div class="col-lg-8">

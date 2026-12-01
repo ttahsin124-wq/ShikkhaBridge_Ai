@@ -16,6 +16,8 @@ class StudentController extends Controller
             'recent' => Quiz::attempts($uid, 5, 0),
             'groups' => Group::mine($uid),
             'progress' => Quiz::progress($uid),
+            'courses' => Course::forStudent($uid),
+            'useExplore' => true,
         ]);
     }
 }

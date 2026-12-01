@@ -1,4 +1,4 @@
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="ocean-welcome d-flex flex-wrap justify-content-between align-items-center gap-2">
   <div>
     <h1 class="h3 mb-0">Hello, <?= e(Auth::user()['name']) ?></h1>
     <p class="text-body-secondary mb-0">
@@ -6,7 +6,8 @@
     </p>
   </div>
   <div class="d-flex gap-2">
-    <a class="btn btn-primary" href="<?= url('/teacher/resources/create') ?>">Add resource</a>
+    <a class="btn btn-primary" href="<?= url('/teacher/courses/create') ?>">New course</a>
+    <a class="btn btn-outline-primary" href="<?= url('/teacher/resources/create') ?>">Add resource</a>
     <a class="btn btn-outline-primary" href="<?= url('/teacher/questions') ?>">Add questions</a>
   </div>
 </div>
@@ -26,6 +27,31 @@
     </div>
   <?php endforeach; ?>
 </div>
+
+<div class="card mb-3"><div class="card-body">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="h5 mb-0">My courses</h2>
+    <div class="d-flex gap-2">
+      <a class="btn btn-sm btn-outline-primary" href="<?= url('/teacher/courses') ?>">All courses</a>
+      <a class="btn btn-sm btn-primary" href="<?= url('/teacher/courses/create') ?>"><?= icon('plus') ?> New course</a>
+    </div>
+  </div>
+  <?php if (!$courses): ?>
+    <p class="text-body-secondary mb-0">Create a course for your department (CSE, Medical, Business, ...) and organise it into subjects and topics with their own learning space.</p>
+  <?php else: ?>
+    <div class="row g-2">
+      <?php foreach ($courses as $c): ?>
+        <div class="col-sm-6 col-lg-3">
+          <a class="xp-subject-card py-3" href="<?= url('/teacher/courses/' . (int)$c['id']) ?>" style="<?= accent_style($c['accent']) ?>">
+            <span class="xp-kicker mb-1"><?= e($c['discipline_short'] ?: $c['discipline_name']) ?></span>
+            <strong><?= e($c['title']) ?></strong>
+            <span class="small text-body-secondary"><?= (int)$c['subject_count'] ?> subjects · <?= (int)$c['student_count'] ?> students</span>
+          </a>
+        </div>
+      <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
+</div></div>
 
 <div class="row g-3 mb-3">
   <div class="col-lg-7">

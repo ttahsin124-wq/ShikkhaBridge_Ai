@@ -1,0 +1,128 @@
+<?php
+/** Teacher-owned courses, their enrollment, and the access rules every course page uses. */
+class Course
+{
+    private const SELECT = 'SELECT c.*, d.name AS discipline_name, d.short_name AS discipline_short, d.template, d.accent,
+            u.name AS teacher_name,
+            (SELECT COUNT(*) FROM course_enrollments e WHERE e.course_id = c.id) AS student_count,
+            (SELECT COUNT(*) FROM course_subjects s WHERE s.course_id = c.id) AS subject_count
+        FROM courses c JOIN disciplines d ON d.id = c.discipline_id JOIN users u ON u.id = c.teacher_id';
+
+    public static function find(int $id): ?array
+    {
+        return Database::one(self::SELECT . ' WHERE c.id = ?', [$id]);
+    }
+
+    /** Courses a teacher owns (null = every course, for admins). */
+    public static function forTeacher(?int $teacherId, string $q = ''): array
+    {
+        $w = [];
+        $p = [];
+        if ($teacherId !== null) { $w[] = 'c.teacher_id = ?'; $p[] = $teacherId; }
+        if ($q !== '') { $w[] = '(c.title LIKE ? OR c.code LIKE ?)'; $p[] = "%$q%"; $p[] = "%$q%"; }
+        return Database::all(self::SELECT . ($w ? ' WHERE ' . implode(' AND ', $w) : '') . ' ORDER BY c.id DESC', $p);
+    }
+
+    /** Published courses a student is enrolled in, with their topic progress. */
+    public static function forStudent(int $userId): array
+    {
+        return Database::all(
+            'SELECT c.*, d.name AS discipline_name, d.short_name AS discipline_short, d.template, d.accent, u.name AS teacher_name,
+                (SELECT COUNT(*) FROM course_topics t JOIN course_subjects s ON s.id = t.subject_id
+                   WHERE s.course_id = c.id AND s.is_published = 1 AND t.is_published = 1) AS topic_total,
+                (SELECT COUNT(*) FROM topic_progress p JOIN course_topics t ON t.id = p.topic_id JOIN course_subjects s ON s.id = t.subject_id
+                   WHERE p.user_id = e.user_id AND s.course_id = c.id AND s.is_published = 1 AND t.is_published = 1) AS topic_done
+             FROM course_enrollments e JOIN courses c ON c.id = e.course_id
+             JOIN disciplines d ON d.id = c.discipline_id JOIN users u ON u.id = c.teacher_id
+             WHERE e.user_id = ? AND c.is_published = 1 ORDER BY e.id DESC',
+            [$userId]
+        );
+    }
+
+    public static function create(int $teacherId, array $d): int
+    {
+        return Database::insert(
+            'INSERT INTO courses (teacher_id, discipline_id, title, code, description, join_code, is_published) VALUES (?,?,?,?,?,?,?)',
+            [$teacherId, (int)$d['discipline_id'], trim($d['title']), trim($d['code'] ?? '') ?: null,
+             trim($d['description'] ?? '') ?: null, self::newJoinCode(), !empty($d['is_published']) ? 1 : 0]
+        );
+    }
+
+    public static function update(int $id, array $d): void
+    {
+        Database::execute(
+            'UPDATE courses SET discipline_id=?, title=?, code=?, description=?, is_published=? WHERE id=?',
+            [(int)$d['discipline_id'], trim($d['title']), trim($d['code'] ?? '') ?: null,
+             trim($d['description'] ?? '') ?: null, !empty($d['is_published']) ? 1 : 0, $id]
+        );
+    }
+
+    public static function delete(int $id): void
+    {
+        Database::execute('DELETE FROM courses WHERE id = ?', [$id]);
+    }
+
+    public static function regenerateJoinCode(int $id): string
+    {
+        $code = self::newJoinCode();
+        Database::execute('UPDATE courses SET join_code = ? WHERE id = ?', [$code, $id]);
+        return $code;
+    }
+
+    /** 8 characters without look-alikes (0/O, 1/I/L), so codes can be read out in class. */
+    private static function newJoinCode(): string
+    {
+        $alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+        do {
+            $code = '';
+            for ($i = 0; $i < 8; $i++) $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+        } while (Database::value('SELECT 1 FROM courses WHERE join_code = ?', [$code]));
+        return $code;
+    }
+
+    // ---- enrollment ----
+    public static function findByJoinCode(string $code): ?array
+    {
+        return Database::one('SELECT * FROM courses WHERE join_code = ?', [strtoupper(trim($code))]);
+    }
+
+    public static function isEnrolled(int $courseId, int $userId): bool
+    {
+        return (bool)Database::value('SELECT 1 FROM course_enrollments WHERE course_id = ? AND user_id = ?', [$courseId, $userId]);
+    }
+
+    /** Returns false when the student was already enrolled. */
+    public static function enroll(int $courseId, int $userId): bool
+    {
+        return Database::execute('INSERT IGNORE INTO course_enrollments (course_id, user_id) VALUES (?, ?)', [$courseId, $userId]) > 0;
+    }
+
+    public static function unenroll(int $courseId, int $userId): void
+    {
+        Database::execute('DELETE FROM course_enrollments WHERE course_id = ? AND user_id = ?', [$courseId, $userId]);
+    }
+
+    public static function students(int $courseId): array
+    {
+        return Database::all(
+            'SELECT u.id, u.name, u.email, e.created_at AS enrolled_at,
+                (SELECT COUNT(*) FROM topic_progress p JOIN course_topics t ON t.id = p.topic_id JOIN course_subjects s ON s.id = t.subject_id
+                   WHERE p.user_id = u.id AND s.course_id = e.course_id) AS topics_done
+             FROM course_enrollments e JOIN users u ON u.id = e.user_id WHERE e.course_id = ? ORDER BY u.name',
+            [$courseId]
+        );
+    }
+
+    // ---- access rules (used by controllers and views) ----
+    public static function canManage(array $course): bool
+    {
+        return Auth::hasRole('admin') || (Auth::hasRole('teacher') && (int)$course['teacher_id'] === Auth::id());
+    }
+
+    /** Owners and admins always; students only when enrolled in a published course. */
+    public static function canView(array $course): bool
+    {
+        if (self::canManage($course)) return true;
+        return Auth::hasRole('student') && (int)$course['is_published'] === 1 && self::isEnrolled((int)$course['id'], (int)Auth::id());
+    }
+}

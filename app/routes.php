@@ -42,6 +42,14 @@ $router->post('/groups/{id}/requests/{mid}/reject', [GroupController::class, 're
 $router->get('/api/groups/{id}/messages', [GroupController::class, 'messages']);
 $router->post('/api/groups/{id}/messages', [GroupController::class, 'postMessage']);
 
+// Courses & subject exploration (access is checked per course: owner teacher, admin, or enrolled student)
+$router->get('/courses/{id}', [CourseController::class, 'show']);
+$router->get('/explore/{id}', [ExploreController::class, 'subject']);
+$router->get('/explore/{id}/topics/{tid}', [ExploreController::class, 'topic']);
+$router->post('/api/explore/topics/{id}/progress', [ExploreController::class, 'progress']);
+$router->post('/explore/topics/{id}/comments', [ExploreController::class, 'comment']);
+$router->post('/explore/comments/{id}/delete', [ExploreController::class, 'deleteComment']);
+
 // ---------- Student portal ----------
 $router->get('/student', [StudentController::class, 'dashboard']);
 $router->get('/student/quiz', [QuizController::class, 'index']);
@@ -51,6 +59,9 @@ $router->get('/student/quiz/result/{id}', [QuizController::class, 'result']);
 $router->get('/student/quiz/history', [QuizController::class, 'history']);
 $router->get('/student/quiz/export.csv', [QuizController::class, 'exportCsv']);
 $router->get('/api/progress', [QuizController::class, 'progressApi']);
+$router->get('/student/courses', [CourseController::class, 'studentIndex']);
+$router->post('/student/courses/join', [CourseController::class, 'join']);
+$router->post('/student/courses/{id}/leave', [CourseController::class, 'leave']);
 
 // ---------- Teacher portal ----------
 $router->get('/teacher', [TeacherController::class, 'dashboard']);
@@ -64,6 +75,33 @@ $router->get('/teacher/questions', [QuestionController::class, 'index']);
 $router->post('/teacher/questions', [QuestionController::class, 'store']);
 $router->post('/teacher/questions/{id}/delete', [QuestionController::class, 'delete']);
 
+// Teacher: courses -> subjects -> topics -> materials
+$router->get('/teacher/courses', [CourseController::class, 'index']);
+$router->get('/teacher/courses/create', [CourseController::class, 'create']);
+$router->post('/teacher/courses', [CourseController::class, 'store']);
+$router->get('/teacher/courses/{id}', [CourseController::class, 'manage']);
+$router->get('/teacher/courses/{id}/edit', [CourseController::class, 'edit']);
+$router->post('/teacher/courses/{id}/update', [CourseController::class, 'update']);
+$router->post('/teacher/courses/{id}/delete', [CourseController::class, 'delete']);
+$router->post('/teacher/courses/{id}/join-code', [CourseController::class, 'newCode']);
+$router->post('/teacher/courses/{id}/students', [CourseController::class, 'addStudent']);
+$router->post('/teacher/courses/{id}/students/{uid}/remove', [CourseController::class, 'removeStudent']);
+$router->post('/teacher/courses/{id}/subjects', [CourseController::class, 'storeSubject']);
+$router->get('/teacher/subjects/{id}', [CourseContentController::class, 'subject']);
+$router->post('/teacher/subjects/{id}/update', [CourseContentController::class, 'updateSubject']);
+$router->post('/teacher/subjects/{id}/delete', [CourseContentController::class, 'deleteSubject']);
+$router->post('/teacher/subjects/{id}/toggle', [CourseContentController::class, 'toggleSubject']);
+$router->post('/teacher/subjects/{id}/topics', [CourseContentController::class, 'storeTopic']);
+$router->get('/teacher/topics/{id}', [CourseContentController::class, 'topic']);
+$router->post('/teacher/topics/{id}/update', [CourseContentController::class, 'updateTopic']);
+$router->post('/teacher/topics/{id}/delete', [CourseContentController::class, 'deleteTopic']);
+$router->post('/teacher/topics/{id}/toggle', [CourseContentController::class, 'toggleTopic']);
+$router->post('/teacher/topics/{id}/materials', [CourseContentController::class, 'storeMaterial']);
+$router->get('/teacher/materials/{id}/edit', [CourseContentController::class, 'editMaterial']);
+$router->post('/teacher/materials/{id}/update', [CourseContentController::class, 'updateMaterial']);
+$router->post('/teacher/materials/{id}/delete', [CourseContentController::class, 'deleteMaterial']);
+$router->post('/teacher/materials/{id}/toggle', [CourseContentController::class, 'toggleMaterial']);
+
 // ---------- Admin portal (controls both portals) ----------
 $router->get('/admin', [AdminController::class, 'index']);
 $router->get('/admin/users', [AdminController::class, 'users']);
@@ -72,3 +110,7 @@ $router->post('/admin/users/{id}/role', [AdminController::class, 'setRole']);
 $router->post('/admin/users/{id}/status', [AdminController::class, 'setStatus']);
 $router->post('/admin/users/{id}/delete', [AdminController::class, 'deleteUser']);
 $router->get('/admin/users.csv', [AdminController::class, 'exportUsers']);
+$router->get('/admin/disciplines', [DisciplineController::class, 'index']);
+$router->post('/admin/disciplines', [DisciplineController::class, 'store']);
+$router->post('/admin/disciplines/{id}/update', [DisciplineController::class, 'update']);
+$router->post('/admin/disciplines/{id}/delete', [DisciplineController::class, 'delete']);

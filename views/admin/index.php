@@ -1,4 +1,4 @@
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="ocean-welcome d-flex flex-wrap justify-content-between align-items-center gap-2">
   <h1 class="h3 mb-0">Admin dashboard</h1>
   <div class="d-flex flex-wrap gap-2">
     <a class="btn btn-outline-primary" href="<?= url('/admin/users') ?>">Manage users</a>

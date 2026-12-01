@@ -1,0 +1,7 @@
+# The app lives in public/. Redirect everything there, so http://localhost/shikkhabridge/ opens the app
+# (and app/, config/, sql/, storage/ can't be browsed directly).
+# If the project folder is renamed, change RewriteBase to match.
+RewriteEngine On
+RewriteBase /shikkhabridge/
+RewriteCond %{REQUEST_URI} !/public/
+RewriteRule ^(.*)$ public/$1 [R=302,L]

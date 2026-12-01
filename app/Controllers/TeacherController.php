@@ -26,7 +26,9 @@ class TeacherController extends Controller
             'hardest' => Quiz::hardestQuestions($scope),
             'recentResources' => Resource::search('', 0, 5, 0, $scope ?? 0),
             'groups' => Group::mine($uid),
+            'courses' => array_slice(Course::forTeacher($scope), 0, 4),
             'isAdminView' => $scope === null,
+            'useExplore' => true,
         ]);
     }
 

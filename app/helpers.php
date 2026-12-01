@@ -98,3 +98,84 @@ function avatar_url(?array $user): string
 {
     return !empty($user['avatar']) ? url('uploads/avatars/' . rawurlencode($user['avatar'])) : asset('img/avatar.svg');
 }
+
+// ---------- Exploration helpers ----------
+
+/**
+ * Teacher-written text to safe HTML. Everything is escaped first, then a small Markdown subset is applied:
+ * ```code fences```, ## / ### headings, "- " lists, `inline code` and **bold**. Blank lines split paragraphs.
+ */
+function rich_text(?string $text): string
+{
+    $text = str_replace("\r\n", "\n", (string)$text);
+    $blocks = [];
+    // pull code fences out first so nothing inside them is formatted
+    // (random marker per call, so text typed by a user can never pose as a placeholder)
+    $tok = 'XP' . bin2hex(random_bytes(6));
+    $text = preg_replace_callback('/```([a-z0-9+#-]*)\n(.*?)```/is', function ($m) use (&$blocks, $tok) {
+        $lang = $m[1] !== '' ? ' data-lang="' . e($m[1]) . '"' : '';
+        $blocks[] = '<pre class="xp-code"' . $lang . '><code>' . e(rtrim($m[2], "\n")) . '</code></pre>';
+        return "\n\n$tok" . (count($blocks) - 1) . "\n\n";
+    }, $text);
+    $ph = '/^' . $tok . '(\d+)$/';
+
+    $inline = function (string $s): string {
+        $s = e($s);
+        $s = preg_replace('/`([^`]+)`/', '<code>$1</code>', $s);
+        return preg_replace('/\*\*(.+?)\*\*/', '<strong>$1</strong>', $s);
+    };
+
+    $html = '';
+    foreach (preg_split('/\n{2,}/', trim($text)) as $para) {
+        $lines = explode("\n", trim($para));
+        $buf = [];
+        $list = [];
+        $flush = function () use (&$buf, &$list, &$html) {
+            if ($buf) { $html .= '<p>' . implode('<br>', $buf) . '</p>'; $buf = []; }
+            if ($list) { $html .= '<ul>' . implode('', $list) . '</ul>'; $list = []; }
+        };
+        foreach ($lines as $line) {
+            if (preg_match($ph, $line, $m)) { $flush(); $html .= $blocks[(int)$m[1]]; }
+            elseif (preg_match('/^(#{2,3})\s+(.+)$/', $line, $m)) { $flush(); $tag = strlen($m[1]) === 2 ? 'h3' : 'h4'; $html .= "<$tag>" . $inline($m[2]) . "</$tag>"; }
+            elseif (preg_match('/^\s*[-*]\s+(.+)$/', $line, $m)) { if ($buf) { $html .= '<p>' . implode('<br>', $buf) . '</p>'; $buf = []; } $list[] = '<li>' . $inline($m[1]) . '</li>'; }
+            else { if ($list) { $html .= '<ul>' . implode('', $list) . '</ul>'; $list = []; } $buf[] = $inline($line); }
+        }
+        $flush();
+    }
+    return $html;
+}
+
+/** Plain-text excerpt of teacher text (markdown markers stripped). */
+function excerpt(?string $text, int $len = 160): string
+{
+    $t = preg_replace(['/```.*?```/s', '/[`*#>-]+/', '/\s+/'], [' ', '', ' '], (string)$text);
+    $t = trim($t);
+    return mb_strlen($t) > $len ? rtrim(mb_substr($t, 0, $len)) . '…' : $t;
+}
+
+/** Lines of a textarea field as a clean list. */
+function lines_of(?string $text): array
+{
+    return array_values(array_filter(array_map('trim', explode("\n", (string)$text)), 'strlen'));
+}
+
+/** Inline style that hands the discipline colour to the explore CSS (validated hex only). */
+function accent_style(?string $hex): string
+{
+    $hex = preg_match('/^#[0-9a-fA-F]{6}$/', (string)$hex) ? $hex : '#4a6fb5';
+    [$r, $g, $b] = sscanf($hex, '#%02x%02x%02x');
+    return "--xp-accent: $hex; --xp-accent-rgb: $r, $g, $b;";
+}
+
+function difficulty_badge(?string $d): string
+{
+    if (!$d) return '';
+    $tone = ['beginner' => 'easy', 'easy' => 'easy', 'intermediate' => 'medium', 'medium' => 'medium', 'advanced' => 'hard', 'hard' => 'hard'][$d] ?? 'easy';
+    return '<span class="xp-diff xp-diff-' . $tone . '">' . e(ucfirst($d)) . '</span>';
+}
+
+/** Estimated reading time for a block of text. */
+function read_minutes(?string $text): int
+{
+    return max(1, (int)round(str_word_count(strip_tags((string)$text)) / 200));
+}

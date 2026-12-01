@@ -6,9 +6,9 @@ $theme = $u ? ($u['dark_mode'] ? 'dark' : 'light') : 'dark';
 
 // Each portal has its own menu. Admins also get a switcher to open the student and teacher portals.
 $nav = match ($u['role'] ?? null) {
-    'student' => [['/student', 'Dashboard'], ['/student/quiz', 'Quiz'], ['/resources', 'Resources'], ['/ai', 'AI Tutor'], ['/groups', 'Study groups']],
-    'teacher' => [['/teacher', 'Dashboard'], ['/teacher/resources', 'My resources'], ['/teacher/questions', 'Question bank'], ['/resources', 'Library'], ['/ai', 'AI Tutor'], ['/groups', 'Study groups']],
-    'admin' => [['/admin', 'Dashboard'], ['/admin/users', 'Users'], ['/resources', 'Library'], ['/groups', 'Study groups']],
+    'student' => [['/student', 'Dashboard'], ['/student/courses', 'Courses'], ['/student/quiz', 'Quiz'], ['/resources', 'Resources'], ['/ai', 'AI Tutor'], ['/groups', 'Study groups']],
+    'teacher' => [['/teacher', 'Dashboard'], ['/teacher/courses', 'Courses'], ['/teacher/resources', 'My resources'], ['/teacher/questions', 'Question bank'], ['/resources', 'Library'], ['/ai', 'AI Tutor'], ['/groups', 'Study groups']],
+    'admin' => [['/admin', 'Dashboard'], ['/admin/users', 'Users'], ['/admin/disciplines', 'Disciplines'], ['/teacher/courses', 'Courses'], ['/resources', 'Library'], ['/groups', 'Study groups']],
     default => [['/', 'Home'], ['/#features', 'Features'], ['/#about', 'About'], ['/#contact', 'Contact']],
 };
 $here = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
@@ -21,6 +21,8 @@ foreach ($nav as [$path]) {
     if ($match && strlen($path) > strlen($active)) $active = $path;
 }
 $portalLabel = ['student' => 'Student', 'teacher' => 'Teacher', 'admin' => 'Admin'][$u['role'] ?? ''] ?? '';
+// Study pages (reading, quizzes, AI tutor, group chat): the ocean calms down and surfaces turn solid.
+$studyMode = $studyMode ?? (bool)preg_match('#^/(explore/\d+/topics/\d+|resources/\d+|student/quiz/(start|result/\d+)|ai|groups/\d+)$#', $here);
 ?>
 <!doctype html>
 <html lang="en" data-bs-theme="<?= $theme ?>">
@@ -30,7 +32,7 @@ $portalLabel = ['student' => 'Student', 'teacher' => 'Teacher', 'admin' => 'Admi
   <meta name="csrf-token" content="<?= e(Csrf::token()) ?>">
   <meta name="base-url" content="<?= e(base_path()) ?>">
   <meta name="description" content="ShikkhaBridge AI: personalised, AI-powered learning with a bilingual AI tutor, smart quizzes, study groups and teacher insights.">
-  <meta name="theme-color" content="#060a18">
+  <meta name="theme-color" content="#02060c">
   <title><?= e($title) ?> | <?= e(config('app_name')) ?></title>
   <link rel="icon" type="image/svg+xml" href="<?= asset('img/logo.svg') ?>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,11 +40,18 @@ $portalLabel = ['student' => 'Student', 'teacher' => 'Teacher', 'admin' => 'Admi
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="<?= asset('css/style.css') ?>" rel="stylesheet">
-  <script>document.documentElement.classList.add('js');</script>
+  <?php if (!empty($useExplore)): ?><link href="<?= asset('css/explore.css') ?>" rel="stylesheet"><?php endif; ?>
+  <link href="<?= asset('css/ocean.css') ?>" rel="stylesheet">
+  <link rel="preload" as="image" href="<?= asset('img/ocean/moonlit-shore-wide.jpg') ?>">
+  <script>
+    document.documentElement.classList.add('js');
+    try { if (localStorage.getItem('sb-ocean-calm') === '1') document.documentElement.classList.add('ocean-calm'); } catch (e) {}
+  </script>
   <?php if (!empty($useChart)): ?><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script><?php endif; ?>
 </head>
-<body class="d-flex flex-column min-vh-100 shell-<?= e($shell) ?>">
+<body class="d-flex flex-column min-vh-100 shell-<?= e($shell) ?><?= $studyMode ? ' ocean-study' : '' ?>">
 <?php require APP_ROOT . '/views/partials/icons.php'; ?>
+<?php require APP_ROOT . '/views/partials/ocean.php'; ?>
 <a class="visually-hidden-focusable skip-link" href="#main">Skip to content</a>
 
 <nav class="navbar navbar-expand-lg sb-nav sticky-top" aria-label="Main">
@@ -72,6 +81,7 @@ $portalLabel = ['student' => 'Student', 'teacher' => 'Teacher', 'admin' => 'Admi
         <?php endif; ?>
       </ul>
       <div class="nav-actions d-flex flex-wrap align-items-center gap-2">
+        <button class="btn btn-ghost btn-icon ocean-toggle" type="button" data-ocean-toggle aria-pressed="false" aria-label="Calm water: pause the ocean effects" title="Calm water: pause the ocean effects"><?= icon('wave') ?></button>
         <?php if ($u): ?>
           <button class="btn btn-ghost btn-icon" id="theme-toggle" type="button" aria-label="Switch to <?= $theme === 'dark' ? 'light' : 'dark' ?> mode" title="Toggle theme">
             <span class="theme-icon-dark"><?= icon('sun') ?></span><span class="theme-icon-light"><?= icon('moon') ?></span>
@@ -164,5 +174,7 @@ $portalLabel = ['student' => 'Student', 'teacher' => 'Teacher', 'admin' => 'Admi
 <?php endif; ?>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= asset('js/app.js') ?>"></script>
+<?php if (!empty($useExplore)): ?><script src="<?= asset('js/explore.js') ?>"></script><?php endif; ?>
+<script src="<?= asset('js/ocean.js') ?>"></script>
 </body>
 </html>

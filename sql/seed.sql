@@ -26,3 +26,11 @@ INSERT INTO questions (topic_id, question_text, option_a, option_b, option_c, op
  (7,'Which protocol is used for secure web browsing?','HTTP','FTP','HTTPS','SMTP','C','HTTPS encrypts traffic using TLS.'),
  (8,'What does SQL stand for?','Structured Query Language','Simple Question Language','Sequential Query List','System Quality Language','A','SQL = Structured Query Language.'),
  (8,'Which key uniquely identifies each row in a table?','Foreign key','Primary key','Index key','Secondary key','B','A primary key uniquely identifies a row.');
+
+-- Academic disciplines for the exploration system (template = which interface opens)
+INSERT INTO disciplines (name, short_name, template, accent, description, sort_order) VALUES
+ ('Computer Science & Engineering', 'CSE', 'algorithm', '#22c55e', 'Algorithms, data structures, systems and programming.', 1),
+ ('Software Engineering', 'SWE', 'algorithm', '#38bdf8', 'Building reliable software: design, code, testing and process.', 2),
+ ('Medical & Healthcare', 'MED', 'medical', '#0ea5a4', 'Clinical knowledge, specialties, cases and healthcare research.', 3),
+ ('Business Administration', 'BBA', 'business', '#f59e0b', 'Management, marketing, finance and strategy through cases.', 4),
+ ('Electrical & Electronic Engineering', 'EEE', 'general', '#a78bfa', 'Circuits, signals, power and electronics.', 5);

@@ -8,6 +8,8 @@ Built with PHP 8.1+ (OOP, mini MVC), MySQL, Bootstrap 5, vanilla JavaScript (Fet
 1. Copy the `shikkhabridge` folder into `htdocs` (XAMPP) and start Apache and MySQL. Enable `mod_rewrite` (default in XAMPP) and the `curl` and `fileinfo` PHP extensions.
 2. Create the database and tables: import `sql/schema.sql`, then `sql/seed.sql` (phpMyAdmin > Import).
    Upgrading a database made before the portals existed? Import `sql/migrate_portals.sql` once instead (renames `mentor` to `teacher` and adds `users.status`).
+   Upgrading a database made before courses existed? Import `sql/migrate_explore.sql` once (adds the course / exploration tables and the default disciplines; existing data is untouched).
+   Optional demo content (a DSA, a Medical and a Business course): `php scripts/seed_explore_demo.php teacher@example.com`.
 3. Put your database login in `config/config.local.php`:
    ```php
    <?php
@@ -70,3 +72,23 @@ app/Services/ GeminiService (AI)
 views/        PHP templates (Bootstrap); views/student, views/teacher, views/admin per portal
 sql/          schema.sql, seed.sql, migrate_portals.sql, dbdiagram.dbml
 ```
+
+## Courses & subject exploration
+
+Teachers create **courses** under an academic **discipline** (CSE, SWE, Medical, Business, EEE, ...), add **subjects**, split them into **topics**, and attach **materials** (explanations, code, practice problems, case studies, research, links...). Students join a course with its 8-character join code (or the teacher adds them by email) and explore each subject in a learning space built for its discipline.
+
+```
+Discipline (admin)  ->  Course (teacher, join code)  ->  Subject  ->  Topic  ->  Materials
+                                     |                                  |
+                            course_enrollments                 topic_progress, topic_comments
+```
+
+- **One controller, many interfaces.** `ExploreController` loads a subject, reads its discipline's `template` and renders that template's views. There are no per-subject pages.
+- **Template registry:** `app/Services/ExploreTemplates.php` defines each interface: material types, extra topic fields (stored as JSON in `course_topics.meta`), page sections and views.
+  - `algorithm`: programming lab with complexity tables, step-by-step visualizers (sorting, searching, stack, queue), code blocks and practice problems.
+  - `medical`: clinical reference layout with a specialty strip, content-type tabs, lead story, A–Z topic index, key-points boxes and case studies.
+  - `business`: module roadmap, key concepts and a case & framework board.
+  - `general`: clean default for any other discipline.
+- **Adding a discipline** that reuses an existing interface: Admin > Disciplines, no code needed.
+- **Adding a new interface:** add an entry to the registry, optionally `views/explore/<key>/subject.php` / `topic.php` (missing views fall back to `general`), and a `.xp-<key>` block in `public/assets/css/explore.css`.
+- **Access:** course teacher and admins manage everything and preview hidden items. Students see only published courses they are enrolled in, and only published subjects, topics and materials.
