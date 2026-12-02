@@ -140,6 +140,48 @@ class CourseController extends Controller
         return $errors;
     }
 
+    // ---- class progress ----
+    public function insights(int $id): void
+    {
+        $c = $this->managed($id);
+        $this->view('courses/insights', [
+            'title' => 'Class progress · ' . $c['title'],
+            'c' => $c,
+            'tpl' => ExploreTemplates::get($c['template']),
+            'in' => Insights::forCourse($id),
+            'useExplore' => true,
+        ]);
+    }
+
+    /** One row per student, ready for a spreadsheet. */
+    public function insightsCsv(int $id): void
+    {
+        $c = $this->managed($id);
+        $in = Insights::forCourse($id);
+        $name = preg_replace('/[^A-Za-z0-9_-]+/', '-', $c['code'] ?: $c['title']);
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="class-progress-' . trim($name, '-') . '-' . date('Y-m-d') . '.csv"');
+        $out = fopen('php://output', 'w');
+        fwrite($out, "\xEF\xBB\xBF");   // UTF-8 BOM so Excel shows Bangla names correctly
+        fputcsv($out, ['Student', 'Email', 'Enrolled', 'Last active', 'Days inactive', 'Topics done', 'Topics total', 'Completion %', 'Check average %', 'Topics checked', 'Needs attention']);
+        foreach ($in['students'] as $s) {
+            fputcsv($out, [
+                self::csvSafe($s['name']), self::csvSafe($s['email']), substr($s['enrolled_at'], 0, 10),
+                $s['last_active'] ? date('Y-m-d H:i', $s['last_active']) : 'never',
+                $s['idle_days'] ?? '', $s['done'], $in['kpi']['topics'], $s['completion'],
+                $s['avg_score'] ?? '', $s['checks'], self::csvSafe(implode('; ', array_column($s['flags'], 0))),
+            ]);
+        }
+        fclose($out);
+        exit;
+    }
+
+    /** Stops spreadsheet formula injection: a cell starting with = + - @ is kept as text. */
+    private static function csvSafe(string $v): string
+    {
+        return preg_match('/^[=+\-@\t\r]/', $v) ? "'" . $v : $v;
+    }
+
     // ================= Student =================
     public function studentIndex(): void
     {
@@ -178,6 +220,7 @@ class CourseController extends Controller
         $c = Course::find($id) ?? $this->abort(404);
         if (!Course::canView($c)) $this->abort(403, 'Join this course with its code to see it.');
         $canManage = Course::canManage($c);
+        if (!$canManage) Insights::touch(Auth::id(), $id);
         $this->view('courses/show', [
             'title' => $c['title'],
             'c' => $c,

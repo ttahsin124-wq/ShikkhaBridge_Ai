@@ -47,6 +47,7 @@ $router->get('/courses/{id}', [CourseController::class, 'show']);
 $router->get('/explore/{id}', [ExploreController::class, 'subject']);
 $router->get('/explore/{id}/topics/{tid}', [ExploreController::class, 'topic']);
 $router->post('/api/explore/topics/{id}/progress', [ExploreController::class, 'progress']);
+$router->post('/api/explore/topics/{id}/checkpoint', [ExploreController::class, 'checkpoint']);
 $router->post('/explore/topics/{id}/comments', [ExploreController::class, 'comment']);
 $router->post('/explore/comments/{id}/delete', [ExploreController::class, 'deleteComment']);
 
@@ -87,6 +88,8 @@ $router->post('/teacher/courses/{id}/join-code', [CourseController::class, 'newC
 $router->post('/teacher/courses/{id}/students', [CourseController::class, 'addStudent']);
 $router->post('/teacher/courses/{id}/students/{uid}/remove', [CourseController::class, 'removeStudent']);
 $router->post('/teacher/courses/{id}/subjects', [CourseController::class, 'storeSubject']);
+$router->get('/teacher/courses/{id}/insights', [CourseController::class, 'insights']);
+$router->get('/teacher/courses/{id}/insights.csv', [CourseController::class, 'insightsCsv']);
 $router->get('/teacher/subjects/{id}', [CourseContentController::class, 'subject']);
 $router->post('/teacher/subjects/{id}/update', [CourseContentController::class, 'updateSubject']);
 $router->post('/teacher/subjects/{id}/delete', [CourseContentController::class, 'deleteSubject']);

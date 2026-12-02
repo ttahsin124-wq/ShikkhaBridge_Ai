@@ -11,6 +11,7 @@
     <p class="text-body-secondary mb-0"><?= e($tpl['label']) ?>: <?= e($tpl['tagline']) ?></p>
   </div>
   <div class="d-flex flex-wrap gap-2 align-items-start">
+    <a class="btn btn-primary" href="<?= url('/teacher/courses/' . (int)$c['id'] . '/insights') ?>"><?= icon('chart') ?> Class progress</a>
     <a class="btn btn-outline-primary" href="<?= url('/courses/' . (int)$c['id']) ?>"><?= icon('eye') ?> Student view</a>
     <a class="btn btn-outline-secondary" href="<?= url('/teacher/courses/' . (int)$c['id'] . '/edit') ?>"><?= icon('edit') ?> Edit</a>
     <form method="post" action="<?= url('/teacher/courses/' . (int)$c['id'] . '/delete') ?>" onsubmit="return confirm('Delete this course with all its subjects, topics, materials and enrollments?')">

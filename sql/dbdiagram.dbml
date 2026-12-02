@@ -101,3 +101,6 @@ Table course_materials { id int [pk, increment]  topic_id int [ref: > course_top
 Table topic_progress { id int [pk, increment]  user_id int [ref: > users.id]  topic_id int [ref: > course_topics.id]  completed_at timestamp }
 Table topic_comments { id int [pk, increment]  topic_id int [ref: > course_topics.id]  user_id int [ref: > users.id]  body varchar  created_at timestamp }
 Table topic_questions { id int [pk, increment]  topic_id int [ref: > course_topics.id]  created_by int [ref: > users.id]  question_text varchar  option_a varchar  option_b varchar  option_c varchar  option_d varchar  correct_option char  explanation varchar  source enum  is_published boolean  created_at timestamp }
+Table course_activity { user_id int [ref: > users.id]  course_id int [ref: > courses.id]  first_seen_at timestamp  last_seen_at timestamp  visits int }
+Table checkpoint_attempts { id int [pk, increment]  user_id int [ref: > users.id]  topic_id int [ref: > course_topics.id]  score int  total int  created_at timestamp }
+Table checkpoint_answers { id int [pk, increment]  attempt_id int [ref: > checkpoint_attempts.id]  question_id int [ref: > topic_questions.id]  selected_option char  is_correct boolean }

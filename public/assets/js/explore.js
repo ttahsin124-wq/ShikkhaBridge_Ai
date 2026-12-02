@@ -740,7 +740,23 @@
     const completeBtn = cp.querySelector('[data-cp-complete]');
     let right = 0, answered = 0;
 
+    // send the student's picks to the server, which re-grades them and stores the attempt
+    async function record() {
+      const url = cp.dataset.cpUrl;
+      const saved = cp.querySelector('[data-cp-saved]');
+      if (!url) { saved.textContent = '(Teacher preview: not saved.)'; return; }
+      const answers = {};
+      qs.forEach(q => { const picked = q.querySelector('.cp-opt[aria-pressed="true"]'); if (picked) answers[q.dataset.qid] = picked.dataset.cpOpt; });
+      try {
+        const res = await post(url, { answers: JSON.stringify(answers) });
+        saved.textContent = res.ok ? 'Saved.' : (res.message || 'Could not save your score.');
+      } catch (err) {
+        saved.textContent = 'Could not save your score (network problem).';
+      }
+    }
+
     function finish() {
+      record();
       const pct = Math.round(right / qs.length * 100);
       summary.textContent = 'You got ' + right + ' of ' + qs.length + ' (' + pct + '%). ' +
         (pct >= 80 ? 'Well done, you know this topic.' : pct >= 50 ? 'Good start. Re-read the parts you missed and try again.' : 'Worth another look: re-read the explanation above, then try again.');
@@ -770,6 +786,7 @@
       }
       if (e.target.closest('[data-cp-retry]')) {
         right = answered = 0; scoreEl.textContent = '0'; end.hidden = true;
+        cp.querySelector('[data-cp-saved]').textContent = '';
         qs.forEach(q => {
           q.classList.remove('is-answered');
           q.querySelectorAll('[data-cp-opt]').forEach(b => { b.disabled = false; b.classList.remove('is-right', 'is-wrong'); b.removeAttribute('aria-pressed'); });

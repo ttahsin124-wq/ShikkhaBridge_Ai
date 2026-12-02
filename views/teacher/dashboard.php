@@ -95,6 +95,12 @@ $hasInsights = $summary['answers'] || $topics || $hardest;
           <span class="small text-body-secondary mb-3"><?= (int)$c['subject_count'] ?> subject<?= (int)$c['subject_count'] === 1 ? '' : 's' ?><?= $isAdminView ? ' · ' . e($c['teacher_name']) : '' ?></span>
           <span class="course-hint is-<?= $hint[1] ?>"><?= icon($hint[1] === 'ok' ? 'check' : 'arrow-right') ?> <?= e($hint[0]) ?></span>
         </a>
+        <?php if ((int)$c['student_count']): ?>
+          <a class="course-progress-link<?= $c['attention'] ? ' is-alert' : '' ?>" href="<?= url('/teacher/courses/' . (int)$c['id'] . '/insights') ?>">
+            <?= icon($c['attention'] ? 'target' : 'chart') ?>
+            <?= $c['attention'] ? (int)$c['attention'] . ' student' . ($c['attention'] === 1 ? '' : 's') . ' need' . ($c['attention'] === 1 ? 's' : '') . ' attention' : 'Class progress' ?>
+          </a>
+        <?php endif; ?>
       </div>
     <?php endforeach; ?>
   </div>

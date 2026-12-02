@@ -3,7 +3,7 @@ CREATE DATABASE IF NOT EXISTS shikkhabridge CHARACTER SET utf8mb4 COLLATE utf8mb
 USE shikkhabridge;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS topic_questions, topic_comments, topic_progress, course_materials, course_topics, course_subjects,
+DROP TABLE IF EXISTS checkpoint_answers, checkpoint_attempts, course_activity, topic_questions, topic_comments, topic_progress, course_materials, course_topics, course_subjects,
   course_enrollments, courses, disciplines, login_attempts, password_resets, group_messages, group_members, study_groups,
   attempt_answers, quiz_attempts, questions, resources, topics, subjects, users;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -256,4 +256,41 @@ CREATE TABLE topic_questions (
   FOREIGN KEY (topic_id) REFERENCES course_topics(id) ON DELETE CASCADE,
   FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
   INDEX idx_tq_topic (topic_id)
+) ENGINE=InnoDB;
+
+-- Class progress: activity and graded "Check yourself" attempts
+-- last time a student opened a course (course page, a subject or a topic)
+CREATE TABLE course_activity (
+  user_id INT UNSIGNED NOT NULL,
+  course_id INT UNSIGNED NOT NULL,
+  first_seen_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_seen_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  visits INT UNSIGNED NOT NULL DEFAULT 1,
+  PRIMARY KEY (user_id, course_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- one finished "Check yourself" run on a topic (graded on the server)
+CREATE TABLE checkpoint_attempts (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  topic_id INT UNSIGNED NOT NULL,
+  score SMALLINT UNSIGNED NOT NULL,
+  total SMALLINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (topic_id) REFERENCES course_topics(id) ON DELETE CASCADE,
+  INDEX idx_cpa_topic_user (topic_id, user_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE checkpoint_answers (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  attempt_id INT UNSIGNED NOT NULL,
+  question_id INT UNSIGNED NOT NULL,
+  selected_option CHAR(1) NOT NULL,
+  is_correct TINYINT(1) NOT NULL,
+  FOREIGN KEY (attempt_id) REFERENCES checkpoint_attempts(id) ON DELETE CASCADE,
+  FOREIGN KEY (question_id) REFERENCES topic_questions(id) ON DELETE CASCADE,
+  INDEX idx_cpans_question (question_id)
 ) ENGINE=InnoDB;

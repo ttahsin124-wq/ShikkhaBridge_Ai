@@ -14,6 +14,7 @@ class ExploreController extends Controller
         if (!Course::canView($c)) $this->abort(403, 'Join this course with its code to explore it.');
         $canManage = Course::canManage($c);
         if (!$canManage && !(int)$s['is_published']) $this->abort(404);
+        if (!$canManage) Insights::touch(Auth::id(), (int)$c['id']);
         return [$s, $c, $canManage, ExploreTemplates::get($c['template'])];
     }
 
@@ -68,6 +69,20 @@ class ExploreController extends Controller
         Explore::setDone(Auth::id(), $topicId, $done);
         if ($this->isAjax()) $this->json(['ok' => true, 'done' => $done, 'message' => $done ? 'Marked as complete.' : 'Marked as not complete.']);
         $this->redirect('/explore/' . (int)$t['subject_id'] . '/topics/' . $topicId);
+    }
+
+    /** Fetch: a student finished "Check yourself". Answers are graded here, never trusted from the browser. */
+    public function checkpoint(int $topicId): void
+    {
+        $t = Explore::topic($topicId) ?? $this->abort(404, 'Topic not found.');
+        [, , $canManage] = $this->load((int)$t['subject_id']);
+        if ($canManage) $this->json(['ok' => true, 'recorded' => false, 'message' => 'Teacher preview: not recorded.']);
+        if (!(int)$t['is_published']) $this->abort(404, 'Topic not found.');
+        $answers = json_decode((string)($_POST['answers'] ?? ''), true);
+        if (!is_array($answers)) $this->json(['ok' => false, 'message' => 'No answers received.'], 422);
+        $res = Insights::recordCheckpoint(Auth::id(), $topicId, $answers);
+        if (!$res) $this->json(['ok' => false, 'message' => 'No valid answers received.'], 422);
+        $this->json(['ok' => true, 'recorded' => true] + $res);
     }
 
     public function comment(int $topicId): void
