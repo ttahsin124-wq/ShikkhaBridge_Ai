@@ -102,6 +102,13 @@ $router->post('/teacher/materials/{id}/update', [CourseContentController::class,
 $router->post('/teacher/materials/{id}/delete', [CourseContentController::class, 'deleteMaterial']);
 $router->post('/teacher/materials/{id}/toggle', [CourseContentController::class, 'toggleMaterial']);
 
+// Teacher: AI question generator (drafts are reviewed before anything is saved)
+$router->post('/api/teacher/topics/{id}/questions/generate', [AiQuestionController::class, 'generateForTopic']);
+$router->post('/teacher/topics/{id}/questions', [AiQuestionController::class, 'saveForTopic']);
+$router->post('/teacher/topic-questions/{id}/delete', [AiQuestionController::class, 'deleteTopicQuestion']);
+$router->post('/api/teacher/questions/generate', [AiQuestionController::class, 'generateForBank']);
+$router->post('/teacher/questions/bulk', [AiQuestionController::class, 'saveToBank']);
+
 // ---------- Admin portal (controls both portals) ----------
 $router->get('/admin', [AdminController::class, 'index']);
 $router->get('/admin/users', [AdminController::class, 'users']);

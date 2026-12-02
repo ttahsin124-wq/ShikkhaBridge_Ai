@@ -84,6 +84,8 @@ foreach ($tpl['sections'] as [$label, $types]) {
         </div>
       <?php endif; ?>
 
+      <?php require APP_ROOT . '/views/explore/_shared/checkpoint.php'; ?>
+
       <nav class="xp-pager" aria-label="Previous and next topic">
         <?php if ($prev): ?><a href="<?= url('/explore/' . (int)$s['id'] . '/topics/' . (int)$prev['id']) ?>"><span><?= icon('arrow-left') ?> Previous</span><strong><?= e($prev['title']) ?></strong></a><?php else: ?><span></span><?php endif; ?>
         <?php if ($next): ?><a class="text-end" href="<?= url('/explore/' . (int)$s['id'] . '/topics/' . (int)$next['id']) ?>"><span>Next <?= icon('arrow-right') ?></span><strong><?= e($next['title']) ?></strong></a><?php endif; ?>

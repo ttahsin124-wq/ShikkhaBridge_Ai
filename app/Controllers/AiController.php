@@ -49,15 +49,12 @@ class AiController extends Controller
 
     private function respond(string $prompt): never
     {
-        // simple per-session rate limit so one student cannot burn the whole API quota
-        $now = time();
-        $log = array_filter($_SESSION['ai_log'] ?? [], fn($t) => $t > $now - 3600);
-        if (count($log) >= (int)config('ai_requests_per_hour', 30)) {
+        // per-session rate limit (shared with the question generator) so one account cannot burn the whole API quota
+        if (!GeminiService::takeQuota()) {
             $this->json(['ok' => false, 'message' => 'You have used many AI requests this hour. Please try again later.'], 429);
         }
-        $log[] = $now;
-        $_SESSION['ai_log'] = $log;
 
+        @set_time_limit(120);   // main model + backup model may both be tried; PHP on Windows counts wall-clock time
         try {
             $answer = $this->ai->generate($prompt);
         } catch (Throwable $e) {

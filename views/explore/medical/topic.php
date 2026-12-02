@@ -58,6 +58,8 @@ foreach ($tpl['sections'] as [$label, $types]) {
         </section>
       <?php endforeach; ?>
 
+      <?php require APP_ROOT . '/views/explore/_shared/checkpoint.php'; ?>
+
       <?php $discussionTitle = 'Clinical discussion'; require APP_ROOT . '/views/explore/_shared/discussion.php'; ?>
     </article>
 

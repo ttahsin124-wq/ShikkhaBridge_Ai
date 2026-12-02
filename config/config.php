@@ -12,6 +12,8 @@ return [
     'gemini' => [
         'api_key' => getenv('GEMINI_API_KEY') ?: '',   // leave empty to use mock AI answers
         'model' => 'gemini-3.5-flash',   // 2.0 / 2.5 are closed to new API keys; 3.8 was overloaded when tested
+        'fallback_model' => 'gemini-3.5-flash-lite',   // used automatically when the main model is overloaded
+        'question_model' => 'gemini-3.5-flash-lite',   // quiz drafts: fast (seconds), with the main model as backup
     ],
     'upload' => [
         'max_size' => 2 * 1024 * 1024,

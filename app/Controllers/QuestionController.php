@@ -11,6 +11,7 @@ class QuestionController extends Controller
             'questions' => Quiz::listQuestions($topicId, $pager['perPage'], $pager['offset']),
             'pager' => $pager,
             'topics' => Catalog::topics(),
+            'resources' => Resource::search('', 0, 200, 0),
             'topicId' => $topicId,
             'errors' => $this->errors(),
         ]);

@@ -1,9 +1,17 @@
-<h1 class="h3 mb-3">Question bank</h1>
+<h1 class="h3 mb-1">Question bank</h1>
+<p class="text-body-secondary mb-3">Multiple-choice questions for students' practice quizzes. Each one belongs to a topic, so wrong answers show you where students struggle.</p>
 <div id="delete-alert"></div>
+
+<div class="card mb-4"><div class="card-body">
+  <?php $studio = ['mode' => 'bank', 'generate' => url('/api/teacher/questions/generate'), 'save' => url('/teacher/questions/bulk'),
+                   'topics' => $topics, 'resources' => $resources];
+        require APP_ROOT . '/views/partials/ai_question_studio.php'; ?>
+</div></div>
+
 <div class="row g-4">
   <div class="col-lg-5">
     <div class="card"><div class="card-body">
-      <h2 class="h5 mb-3">Add a question</h2>
+      <h2 class="h5 mb-3">Or add a question by hand</h2>
       <form method="post" action="<?= url('/teacher/questions') ?>" data-validate novalidate>
         <?= Csrf::field() ?>
         <div class="mb-3">

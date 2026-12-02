@@ -21,6 +21,8 @@
   </div>
 </header>
 
+<?php $stepHere = 'materials'; require __DIR__ . '/_steps.php'; ?>
+
 <div id="delete-alert"></div>
 
 <div class="row g-3">
@@ -70,3 +72,34 @@
     </div></div>
   </div>
 </div>
+
+<!-- Quiz questions for this topic: saved list + AI studio -->
+<section class="card mt-4" id="questions" aria-labelledby="tq-h"><div class="card-body">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="h5 mb-0" id="tq-h">Quiz questions <span class="text-body-secondary fs-6">(<?= count($questions) ?>)</span></h2>
+      <p class="small text-body-secondary mb-0">Students answer these under "Check yourself" at the end of the topic, and see the explanation after each answer.</p>
+    </div>
+    <a class="btn btn-sm btn-outline-primary" href="<?= url('/explore/' . (int)$s['id'] . '/topics/' . (int)$t['id']) ?>#check-yourself"><?= icon('eye') ?> See it as a student</a>
+  </div>
+  <?php if ($questions): ?>
+    <ol class="tq-list mb-4">
+      <?php foreach ($questions as $q): ?>
+        <li data-row>
+          <div class="flex-grow-1">
+            <div class="fw-semibold"><?= inline_code($q['question_text']) ?></div>
+            <div class="small text-body-secondary">
+              Answer <?= e($q['correct_option']) ?>: <?= inline_code($q['option_' . strtolower($q['correct_option'])]) ?>
+              <?php if ($q['source'] === 'ai'): ?><span class="aiq-badge is-ai ms-1">AI, reviewed</span><?php endif; ?>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-ghost text-danger" type="button" aria-label="Delete question"
+                  data-delete-url="<?= url('/teacher/topic-questions/' . (int)$q['id'] . '/delete') ?>" data-confirm="Delete this question?"><?= icon('trash') ?></button>
+        </li>
+      <?php endforeach; ?>
+    </ol>
+  <?php endif; ?>
+  <?php $studio = ['mode' => 'topic', 'generate' => url('/api/teacher/topics/' . (int)$t['id'] . '/questions/generate'),
+                   'save' => url('/teacher/topics/' . (int)$t['id'] . '/questions'), 'materials' => count($materials)];
+        require APP_ROOT . '/views/partials/ai_question_studio.php'; ?>
+</div></section>

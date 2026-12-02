@@ -53,6 +53,7 @@ class CourseController extends Controller
             'tpl' => ExploreTemplates::get($c['template']),
             'subjects' => Explore::subjects($id, true),
             'students' => Course::students($id),
+            'counts' => Course::contentCounts($id),
             'errors' => $this->errors(),
             'useExplore' => true,
         ]);

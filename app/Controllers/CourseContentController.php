@@ -69,6 +69,7 @@ class CourseContentController extends Controller
             's' => Explore::subject((int)$t['subject_id']),
             'tpl' => ExploreTemplates::get($c['template']),
             'materials' => Explore::materials($id, true),
+            'questions' => TopicQuestion::forTopic($id, true),
             'errors' => $this->errors(),
             'useExplore' => true,
         ]);

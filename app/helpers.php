@@ -179,3 +179,9 @@ function read_minutes(?string $text): int
 {
     return max(1, (int)round(str_word_count(strip_tags((string)$text)) / 200));
 }
+
+/** Escapes a short line of text and shows `backticked` parts as inline code (quiz questions, options). */
+function inline_code(?string $text): string
+{
+    return preg_replace('/`([^`]+)`/', '<code>$1</code>', e($text));
+}

@@ -5,7 +5,8 @@ class Course
     private const SELECT = 'SELECT c.*, d.name AS discipline_name, d.short_name AS discipline_short, d.template, d.accent,
             u.name AS teacher_name,
             (SELECT COUNT(*) FROM course_enrollments e WHERE e.course_id = c.id) AS student_count,
-            (SELECT COUNT(*) FROM course_subjects s WHERE s.course_id = c.id) AS subject_count
+            (SELECT COUNT(*) FROM course_subjects s WHERE s.course_id = c.id) AS subject_count,
+            (SELECT COUNT(*) FROM course_topics t JOIN course_subjects s ON s.id = t.subject_id WHERE s.course_id = c.id) AS topic_count
         FROM courses c JOIN disciplines d ON d.id = c.discipline_id JOIN users u ON u.id = c.teacher_id';
 
     public static function find(int $id): ?array
@@ -37,6 +38,56 @@ class Course
              WHERE e.user_id = ? AND c.is_published = 1 ORDER BY e.id DESC',
             [$userId]
         );
+    }
+
+    /**
+     * The topic a student should open next: the first unfinished topic of the course they worked on
+     * most recently (or joined most recently), following the teacher's subject and topic order.
+     */
+    public static function nextTopicFor(int $userId): ?array
+    {
+        return Database::one(
+            'SELECT t.id AS topic_id, t.title AS topic_title, s.id AS subject_id, s.title AS subject_title,
+                    c.id AS course_id, c.title AS course_title, d.accent, d.short_name AS discipline_short
+             FROM course_enrollments e
+             JOIN courses c ON c.id = e.course_id AND c.is_published = 1
+             JOIN disciplines d ON d.id = c.discipline_id
+             JOIN course_subjects s ON s.course_id = c.id AND s.is_published = 1
+             JOIN course_topics t ON t.subject_id = s.id AND t.is_published = 1
+             LEFT JOIN topic_progress p ON p.topic_id = t.id AND p.user_id = e.user_id
+             WHERE e.user_id = ? AND p.id IS NULL
+             ORDER BY (SELECT MAX(p2.completed_at) FROM topic_progress p2
+                         JOIN course_topics t2 ON t2.id = p2.topic_id JOIN course_subjects s2 ON s2.id = t2.subject_id
+                        WHERE s2.course_id = c.id AND p2.user_id = e.user_id) DESC,
+                      e.id DESC, s.sort_order, s.id, t.sort_order, t.id
+             LIMIT 1',
+            [$userId]
+        );
+    }
+
+    /** How far a teacher (null = everyone, for admins) is with setting up courses: one number per step. */
+    public static function setupCounts(?int $teacherId): array
+    {
+        $w = $teacherId === null ? '' : ' WHERE c.teacher_id = ' . (int)$teacherId;
+        return Database::one(
+            'SELECT
+               (SELECT COUNT(*) FROM courses c' . $w . ') AS courses,
+               (SELECT COUNT(*) FROM course_subjects s JOIN courses c ON c.id = s.course_id' . $w . ') AS subjects,
+               (SELECT COUNT(*) FROM course_topics t JOIN course_subjects s ON s.id = t.subject_id JOIN courses c ON c.id = s.course_id' . $w . ') AS topics,
+               (SELECT COUNT(*) FROM course_materials m JOIN course_topics t ON t.id = m.topic_id JOIN course_subjects s ON s.id = t.subject_id JOIN courses c ON c.id = s.course_id' . $w . ') AS materials,
+               (SELECT COUNT(*) FROM course_enrollments e JOIN courses c ON c.id = e.course_id' . $w . ') AS students'
+        ) ?? [];
+    }
+
+    /** Topic and material counts for one course (for the course page step tracker). */
+    public static function contentCounts(int $courseId): array
+    {
+        return Database::one(
+            'SELECT
+               (SELECT COUNT(*) FROM course_topics t JOIN course_subjects s ON s.id = t.subject_id WHERE s.course_id = ?) AS topics,
+               (SELECT COUNT(*) FROM course_materials m JOIN course_topics t ON t.id = m.topic_id JOIN course_subjects s ON s.id = t.subject_id WHERE s.course_id = ?) AS materials',
+            [$courseId, $courseId]
+        ) ?? ['topics' => 0, 'materials' => 0];
     }
 
     public static function create(int $teacherId, array $d): int

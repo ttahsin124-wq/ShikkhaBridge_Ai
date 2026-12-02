@@ -1,5 +1,8 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0"><?= Auth::hasRole('admin') ? 'All resources' : 'My resources' ?></h1>
+  <div>
+    <h1 class="h3 mb-0"><?= Auth::hasRole('admin') ? 'All resources' : 'My resources' ?></h1>
+    <p class="text-body-secondary mb-0">Notes and links you published to the library. Students find them under Library.</p>
+  </div>
   <a class="btn btn-primary" href="<?= url('/teacher/resources/create') ?>">Add resource</a>
 </div>
 

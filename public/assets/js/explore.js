@@ -731,6 +731,62 @@
     stop();
   }
 
+  // ---------- "Check yourself": answer, see right/wrong + explanation, score, retry ----------
+  document.querySelectorAll('[data-checkpoint]').forEach(cp => {
+    const qs = [...cp.querySelectorAll('[data-cp-q]')];
+    const scoreEl = cp.querySelector('[data-cp-score]');
+    const end = cp.querySelector('[data-cp-end]');
+    const summary = cp.querySelector('[data-cp-summary]');
+    const completeBtn = cp.querySelector('[data-cp-complete]');
+    let right = 0, answered = 0;
+
+    function finish() {
+      const pct = Math.round(right / qs.length * 100);
+      summary.textContent = 'You got ' + right + ' of ' + qs.length + ' (' + pct + '%). ' +
+        (pct >= 80 ? 'Well done, you know this topic.' : pct >= 50 ? 'Good start. Re-read the parts you missed and try again.' : 'Worth another look: re-read the explanation above, then try again.');
+      end.hidden = false;
+      if (completeBtn) completeBtn.hidden = pct < 80;
+    }
+
+    cp.addEventListener('click', e => {
+      const opt = e.target.closest('[data-cp-opt]');
+      if (opt) {
+        const q = opt.closest('[data-cp-q]');
+        if (q.classList.contains('is-answered')) return;
+        q.classList.add('is-answered');
+        const ok = opt.dataset.cpOpt === q.dataset.answer;
+        opt.classList.add(ok ? 'is-right' : 'is-wrong');
+        q.querySelector('[data-cp-opt="' + q.dataset.answer + '"]').classList.add('is-right');
+        q.querySelectorAll('[data-cp-opt]').forEach(b => { b.disabled = true; b.setAttribute('aria-pressed', b === opt ? 'true' : 'false'); });
+        const fb = q.querySelector('[data-cp-feedback]');
+        fb.querySelector('[data-cp-verdict]').textContent = ok ? 'Correct.' : 'Not quite. The answer is ' + q.dataset.answer + '.';
+        fb.classList.toggle('is-right', ok);
+        fb.hidden = false;
+        if (ok) right++;
+        answered++;
+        scoreEl.textContent = right;
+        if (answered === qs.length) finish();
+        return;
+      }
+      if (e.target.closest('[data-cp-retry]')) {
+        right = answered = 0; scoreEl.textContent = '0'; end.hidden = true;
+        qs.forEach(q => {
+          q.classList.remove('is-answered');
+          q.querySelectorAll('[data-cp-opt]').forEach(b => { b.disabled = false; b.classList.remove('is-right', 'is-wrong'); b.removeAttribute('aria-pressed'); });
+          q.querySelector('[data-cp-feedback]').hidden = true;
+        });
+        qs[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (e.target.closest('[data-cp-complete]')) {
+        // reuse the page's own "Mark as complete" button so progress is saved the normal way
+        const done = document.querySelector('[data-progress-url][data-done="0"]');
+        if (done) done.click();
+        completeBtn.hidden = true;
+      }
+    });
+  });
+
   document.querySelectorAll('[data-visualizer]').forEach(root => {
     const key = root.dataset.visualizer;
     if (ALGOS[key]) buildArrayViz(root, key);

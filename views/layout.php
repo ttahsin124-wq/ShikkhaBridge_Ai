@@ -4,21 +4,53 @@ $shell = $shell ?? 'app';                       // 'landing' | 'auth' | 'app'
 // Guests always get the signature dark theme; signed-in users keep their own choice.
 $theme = $u ? ($u['dark_mode'] ? 'dark' : 'light') : 'dark';
 
-// Each portal has its own menu. Admins also get a switcher to open the student and teacher portals.
+// Each portal has its own menu: [path, label, icon, extra paths that also light it up]. A row with
+// 'children' is a dropdown. Admins also get a switcher to open the student and teacher portals.
 $nav = match ($u['role'] ?? null) {
-    'student' => [['/student', 'Dashboard'], ['/student/courses', 'Courses'], ['/student/quiz', 'Quiz'], ['/resources', 'Resources'], ['/ai', 'AI Tutor'], ['/groups', 'Study groups']],
-    'teacher' => [['/teacher', 'Dashboard'], ['/teacher/courses', 'Courses'], ['/teacher/resources', 'My resources'], ['/teacher/questions', 'Question bank'], ['/resources', 'Library'], ['/ai', 'AI Tutor'], ['/groups', 'Study groups']],
-    'admin' => [['/admin', 'Dashboard'], ['/admin/users', 'Users'], ['/admin/disciplines', 'Disciplines'], ['/teacher/courses', 'Courses'], ['/resources', 'Library'], ['/groups', 'Study groups']],
+    'student' => [
+        ['/student', 'Home', 'grid'],
+        ['/student/courses', 'My courses', 'layers', ['/courses', '/explore']],
+        ['/student/quiz', 'Practice quiz', 'target'],
+        ['/resources', 'Library', 'book'],
+        ['/ai', 'AI Tutor', 'sparkles'],
+        ['/groups', 'Study groups', 'users'],
+    ],
+    'teacher' => [
+        ['/teacher', 'Home', 'grid'],
+        ['/teacher/courses', 'My courses', 'layers', ['/teacher/subjects', '/teacher/topics', '/teacher/materials', '/courses', '/explore']],
+        ['/teacher/questions', 'Question bank', 'target'],
+        ['label' => 'Resources', 'icon' => 'book', 'children' => [
+            ['/teacher/resources', 'My resources', 'edit', 'Notes and links you published'],
+            ['/resources', 'Resource library', 'book', 'Everything shared on the platform'],
+        ]],
+        ['/ai', 'AI Tutor', 'sparkles'],
+        ['/groups', 'Study groups', 'users'],
+    ],
+    'admin' => [
+        ['/admin', 'Home', 'grid'],
+        ['/admin/users', 'Users', 'users'],
+        ['/admin/disciplines', 'Disciplines', 'layers'],
+        ['/teacher/courses', 'Courses', 'cap', ['/teacher/subjects', '/teacher/topics', '/teacher/materials', '/courses', '/explore']],
+        ['/resources', 'Library', 'book'],
+        ['/groups', 'Study groups', 'message'],
+    ],
     default => [['/', 'Home'], ['/#features', 'Features'], ['/#about', 'About'], ['/#contact', 'Contact']],
 };
 $here = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 $here = '/' . trim(substr($here, strlen(base_path())), '/');
-// highlight the longest menu path that matches the current page (anchor links never count as active)
+// highlight the most specific menu path that matches the current page (anchor links never count as active)
+$under = fn(string $p) => $p === '/' ? $here === '/' : ($here === $p || str_starts_with($here, $p . '/'));
 $active = '';
-foreach ($nav as [$path]) {
-    if (str_contains($path, '#')) continue;
-    $match = $path === '/' ? $here === '/' : ($here === $path || str_starts_with($here, $path . '/'));
-    if ($match && strlen($path) > strlen($active)) $active = $path;
+$best = 0;
+foreach ($nav as $item) {
+    $rows = isset($item['children']) ? $item['children'] : [$item];
+    foreach ($rows as $row) {
+        $path = $row[0];
+        if (str_contains($path, '#')) continue;
+        foreach (array_merge([$path], isset($item['children']) ? [] : ($row[3] ?? [])) as $p) {
+            if ($under($p) && strlen($p) > $best) { $best = strlen($p); $active = $path; }
+        }
+    }
 }
 $portalLabel = ['student' => 'Student', 'teacher' => 'Teacher', 'admin' => 'Admin'][$u['role'] ?? ''] ?? '';
 // Study pages (reading, quizzes, AI tutor, group chat): the ocean calms down and surfaces turn solid.
@@ -65,10 +97,28 @@ $studyMode = $studyMode ?? (bool)preg_match('#^/(explore/\d+/topics/\d+|resource
     </button>
     <div class="collapse navbar-collapse" id="nav">
       <ul class="navbar-nav <?= $u ? 'me-auto' : 'mx-lg-auto' ?> gap-lg-1">
-        <?php foreach ($nav as [$path, $label]): ?>
-          <li class="nav-item">
-            <a class="nav-link<?= $active === $path ? ' active' : '' ?>" href="<?= url($path) ?>"<?= $active === $path ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
-          </li>
+        <?php foreach ($nav as $item): ?>
+          <?php if (isset($item['children'])):
+            $open = in_array($active, array_column($item['children'], 0), true); ?>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle<?= $open ? ' active' : '' ?>" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <?= icon($item['icon']) ?> <?= e($item['label']) ?>
+              </a>
+              <ul class="dropdown-menu nav-menu">
+                <?php foreach ($item['children'] as [$cp, $cl, $ci, $cd]): ?>
+                  <li><a class="dropdown-item<?= $active === $cp ? ' active' : '' ?>" href="<?= url($cp) ?>"<?= $active === $cp ? ' aria-current="page"' : '' ?>>
+                    <?= icon($ci) ?><span><?= e($cl) ?><small><?= e($cd) ?></small></span>
+                  </a></li>
+                <?php endforeach; ?>
+              </ul>
+            </li>
+          <?php else: [$path, $label] = $item; ?>
+            <li class="nav-item">
+              <a class="nav-link<?= $active === $path ? ' active' : '' ?>" href="<?= url($path) ?>"<?= $active === $path ? ' aria-current="page"' : '' ?>>
+                <?php if (!empty($item[2])): ?><?= icon($item[2]) ?> <?php endif; ?><?= e($label) ?>
+              </a>
+            </li>
+          <?php endif; ?>
         <?php endforeach; ?>
         <?php if (($u['role'] ?? '') === 'admin'): ?>
           <li class="nav-item dropdown">

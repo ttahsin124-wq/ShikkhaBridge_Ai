@@ -1,5 +1,8 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">Study groups</h1>
+  <div>
+    <h1 class="h3 mb-0">Study groups</h1>
+    <p class="text-body-secondary mb-0">Small groups that study a subject together and chat. Ask to join one, or start your own.</p>
+  </div>
   <a class="btn btn-primary" href="<?= url('/groups/create') ?>">Create a group</a>
 </div>
 

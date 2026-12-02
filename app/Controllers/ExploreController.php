@@ -54,6 +54,7 @@ class ExploreController extends Controller
             'next' => $pos !== false && $pos < count($topics) - 1 ? $topics[$pos + 1] : null,
             'isDone' => (bool)Database::value('SELECT 1 FROM topic_progress WHERE user_id = ? AND topic_id = ?', [Auth::id(), $topicId]),
             'comments' => Explore::comments($topicId),
+            'quiz' => TopicQuestion::forTopic($topicId, $canManage),
             'useExplore' => true,
         ]);
     }

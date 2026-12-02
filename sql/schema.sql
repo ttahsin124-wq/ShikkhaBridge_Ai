@@ -3,7 +3,7 @@ CREATE DATABASE IF NOT EXISTS shikkhabridge CHARACTER SET utf8mb4 COLLATE utf8mb
 USE shikkhabridge;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS topic_comments, topic_progress, course_materials, course_topics, course_subjects,
+DROP TABLE IF EXISTS topic_questions, topic_comments, topic_progress, course_materials, course_topics, course_subjects,
   course_enrollments, courses, disciplines, login_attempts, password_resets, group_messages, group_members, study_groups,
   attempt_answers, quiz_attempts, questions, resources, topics, subjects, users;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -236,4 +236,24 @@ CREATE TABLE topic_comments (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (topic_id) REFERENCES course_topics(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- AI question generator: questions that belong to a course topic
+CREATE TABLE topic_questions (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  topic_id INT UNSIGNED NOT NULL,
+  created_by INT UNSIGNED NULL,
+  question_text VARCHAR(500) NOT NULL,
+  option_a VARCHAR(255) NOT NULL,
+  option_b VARCHAR(255) NOT NULL,
+  option_c VARCHAR(255) NOT NULL,
+  option_d VARCHAR(255) NOT NULL,
+  correct_option CHAR(1) NOT NULL,
+  explanation VARCHAR(500) NULL,
+  source ENUM('ai','manual') NOT NULL DEFAULT 'manual',
+  is_published TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (topic_id) REFERENCES course_topics(id) ON DELETE CASCADE,
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_tq_topic (topic_id)
 ) ENGINE=InnoDB;

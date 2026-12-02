@@ -20,6 +20,8 @@
   </div>
 </header>
 
+<?php $stepHere = 'topics'; require __DIR__ . '/_steps.php'; ?>
+
 <div id="delete-alert"></div>
 
 <div class="row g-3">

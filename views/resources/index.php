@@ -1,5 +1,8 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">Learning resources</h1>
+  <div>
+    <h1 class="h3 mb-0">Library</h1>
+    <p class="text-body-secondary mb-0">Notes and links shared by teachers. Search by title or filter by subject.</p>
+  </div>
   <?php if (Auth::canUsePortal('teacher')): ?>
     <a class="btn btn-primary" href="<?= url('/teacher/resources/create') ?>">Add resource</a>
   <?php endif; ?>

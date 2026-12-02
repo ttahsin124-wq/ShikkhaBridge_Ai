@@ -19,6 +19,24 @@
   </div>
 </header>
 
+<?php
+  // what should the teacher do next with this course?
+  $emptySubject = null; $firstWithTopics = null;
+  foreach ($subjects as $sx) {
+      if (!(int)$sx['topic_count'] && !$emptySubject) $emptySubject = $sx;
+      if ((int)$sx['topic_count'] && !$firstWithTopics) $firstWithTopics = $sx;
+  }
+  $tw = strtolower($tpl['topic_word']);
+  $stepCounts = ['subjects' => count($subjects), 'topics' => (int)$counts['topics'], 'materials' => (int)$counts['materials'], 'students' => count($students)];
+  if (!$subjects) { $stepHere = 'subjects'; $stepNext = ['Add your first subject using the form below.', '#add-subject', 'Add subject']; }
+  elseif (!(int)$counts['topics']) { $stepHere = 'topics'; $stepNext = ['Open "' . $emptySubject['title'] . '" and add its first ' . $tw . '.', url('/teacher/subjects/' . (int)$emptySubject['id']) . '#add-topic', 'Add ' . $tw . 's']; }
+  elseif (!(int)$counts['materials']) { $stepHere = 'materials'; $stepNext = ['Open a ' . $tw . ' in "' . $firstWithTopics['title'] . '" and add explanations, examples or practice.', url('/teacher/subjects/' . (int)$firstWithTopics['id']), 'Open subject']; }
+  elseif (!$students) { $stepHere = 'students'; $stepNext = ['Share the join code ' . $c['join_code'] . ' with your class, or add students by email.', '#students', 'Invite students']; }
+  elseif (!(int)$c['is_published']) { $stepHere = 'students'; $stepNext = ['The course is a draft. Publish it so enrolled students can see it.', url('/teacher/courses/' . (int)$c['id'] . '/edit'), 'Publish']; }
+  else { $stepHere = 'students'; $stepNext = ['Everything is set up. Check what your students see.', url('/courses/' . (int)$c['id']), 'Student view']; }
+  require __DIR__ . '/_steps.php';
+?>
+
 <div id="delete-alert"></div>
 
 <div class="row g-3">
@@ -50,7 +68,7 @@
         </div>
       <?php endif; ?>
 
-      <form class="xp-inline-form mt-3" method="post" action="<?= url('/teacher/courses/' . (int)$c['id'] . '/subjects') ?>" data-validate novalidate>
+      <form class="xp-inline-form mt-3" id="add-subject" method="post" action="<?= url('/teacher/courses/' . (int)$c['id'] . '/subjects') ?>" data-validate novalidate>
         <?= Csrf::field() ?>
         <h3 class="h6 mb-2"><?= icon('plus') ?> Add a subject</h3>
         <div class="row g-2">
@@ -85,7 +103,7 @@
         <?= Csrf::field() ?>
         <label class="visually-hidden" for="student-email">Student email</label>
         <input class="form-control form-control-sm" type="email" id="student-email" name="email" placeholder="Add by student email" required>
-        <button class="btn btn-sm btn-outline-primary" type="submit">Add</button>
+        <button class="btn btn-sm btn-outline-primary text-nowrap flex-shrink-0" type="submit">Add</button>
       </form>
       <?php if (!$students): ?>
         <p class="small text-body-secondary mb-0">Nobody has joined yet.</p>
