@@ -54,6 +54,7 @@ class CourseController extends Controller
             'subjects' => Explore::subjects($id, true),
             'students' => Course::students($id),
             'counts' => Course::contentCounts($id),
+            'toGrade' => Assignment::toGradeCount($id),
             'errors' => $this->errors(),
             'useExplore' => true,
         ]);
@@ -226,6 +227,7 @@ class CourseController extends Controller
             'c' => $c,
             'tpl' => ExploreTemplates::get($c['template']),
             'subjects' => Explore::subjects($id, $canManage, Auth::id()),
+            'assignments' => Assignment::forCourse($id, $canManage, Auth::id()),
             'canManage' => $canManage,
             'useExplore' => true,
         ]);

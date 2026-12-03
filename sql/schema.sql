@@ -3,7 +3,7 @@ CREATE DATABASE IF NOT EXISTS shikkhabridge CHARACTER SET utf8mb4 COLLATE utf8mb
 USE shikkhabridge;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS checkpoint_answers, checkpoint_attempts, course_activity, topic_questions, topic_comments, topic_progress, course_materials, course_topics, course_subjects,
+DROP TABLE IF EXISTS assignment_submissions, assignments, checkpoint_answers, checkpoint_attempts, course_activity, topic_questions, topic_comments, topic_progress, course_materials, course_topics, course_subjects,
   course_enrollments, courses, disciplines, login_attempts, password_resets, group_messages, group_members, study_groups,
   attempt_answers, quiz_attempts, questions, resources, topics, subjects, users;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -293,4 +293,46 @@ CREATE TABLE checkpoint_answers (
   FOREIGN KEY (attempt_id) REFERENCES checkpoint_attempts(id) ON DELETE CASCADE,
   FOREIGN KEY (question_id) REFERENCES topic_questions(id) ON DELETE CASCADE,
   INDEX idx_cpans_question (question_id)
+) ENGINE=InnoDB;
+
+-- Course assignments
+CREATE TABLE assignments (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  course_id INT UNSIGNED NOT NULL,
+  created_by INT UNSIGNED NULL,
+  title VARCHAR(200) NOT NULL,
+  instructions TEXT NOT NULL,
+  due_at DATETIME NULL,
+  max_points SMALLINT UNSIGNED NOT NULL DEFAULT 100,
+  rubric TEXT NULL,
+  allow_late TINYINT(1) NOT NULL DEFAULT 1,
+  allow_file TINYINT(1) NOT NULL DEFAULT 1,
+  is_published TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE,
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_asg_course_due (course_id, due_at)
+) ENGINE=InnoDB;
+
+-- one row per student per assignment; a resubmission replaces the previous answer
+CREATE TABLE assignment_submissions (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  assignment_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  body TEXT NULL,
+  file_stored VARCHAR(64) NULL,
+  file_name VARCHAR(255) NULL,
+  file_size INT UNSIGNED NULL,
+  file_mime VARCHAR(100) NULL,
+  submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  is_late TINYINT(1) NOT NULL DEFAULT 0,
+  grade SMALLINT UNSIGNED NULL,
+  rubric_scores TEXT NULL,
+  feedback TEXT NULL,
+  graded_by INT UNSIGNED NULL,
+  graded_at DATETIME NULL,
+  UNIQUE KEY uq_submission (assignment_id, user_id),
+  FOREIGN KEY (assignment_id) REFERENCES assignments(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (graded_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;

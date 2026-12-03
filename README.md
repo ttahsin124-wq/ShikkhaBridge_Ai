@@ -9,6 +9,7 @@ Built with PHP 8.1+ (OOP, mini MVC), MySQL, Bootstrap 5, vanilla JavaScript (Fet
 2. Create the database and tables: import `sql/schema.sql`, then `sql/seed.sql` (phpMyAdmin > Import).
    Upgrading a database made before the portals existed? Import `sql/migrate_portals.sql` once instead (renames `mentor` to `teacher` and adds `users.status`).
    Upgrading a database made before courses existed? Import `sql/migrate_explore.sql` once (adds the course / exploration tables and the default disciplines; existing data is untouched).
+   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql` and `sql/migrate_assignments.sql` once if your database is older than those features.
    Optional demo content (a DSA, a Medical and a Business course): `php scripts/seed_explore_demo.php teacher@example.com`.
 3. Put your database login in `config/config.local.php`:
    ```php
@@ -92,3 +93,10 @@ Discipline (admin)  ->  Course (teacher, join code)  ->  Subject  ->  Topic  -> 
 - **Adding a discipline** that reuses an existing interface: Admin > Disciplines, no code needed.
 - **Adding a new interface:** add an entry to the registry, optionally `views/explore/<key>/subject.php` / `topic.php` (missing views fall back to `general`), and a `.xp-<key>` block in `public/assets/css/explore.css`.
 - **Access:** course teacher and admins manage everything and preview hidden items. Students see only published courses they are enrolled in, and only published subjects, topics and materials.
+
+## Assignments
+
+Teachers open a course > **Assignments** to post work with instructions, an optional deadline (Bangladesh time), points and an optional rubric (`Label | points` per line, rows must add up to the total). Students see assignments on the course page and a **Due soon** card on their home page, submit a typed answer and/or one file (PDF, Office, text, image or zip, max 10 MB) and can update it until it is graded; work after the deadline is marked late or refused, as the teacher chooses.
+
+Teachers grade each submission with the rubric and written feedback. **Draft with AI** pre-fills feedback and rubric scores from the typed answer (never from files); nothing is saved until the teacher presses Save. Uploaded files are stored in `storage/submissions/` (outside `public/`, random names) and are only downloadable by the student who sent them, the course teacher and admins.
+

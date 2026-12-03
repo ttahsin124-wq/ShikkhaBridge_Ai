@@ -51,6 +51,11 @@ $router->post('/api/explore/topics/{id}/checkpoint', [ExploreController::class, 
 $router->post('/explore/topics/{id}/comments', [ExploreController::class, 'comment']);
 $router->post('/explore/comments/{id}/delete', [ExploreController::class, 'deleteComment']);
 
+// Assignments: students view and submit; files only via the permission-checked download route
+$router->get('/assignments/{id}', [AssignmentController::class, 'show']);
+$router->post('/assignments/{id}/submit', [AssignmentController::class, 'submit']);
+$router->get('/submissions/{id}/file', [AssignmentController::class, 'download']);
+
 // ---------- Student portal ----------
 $router->get('/student', [StudentController::class, 'dashboard']);
 $router->get('/student/quiz', [QuizController::class, 'index']);
@@ -90,6 +95,16 @@ $router->post('/teacher/courses/{id}/students/{uid}/remove', [CourseController::
 $router->post('/teacher/courses/{id}/subjects', [CourseController::class, 'storeSubject']);
 $router->get('/teacher/courses/{id}/insights', [CourseController::class, 'insights']);
 $router->get('/teacher/courses/{id}/insights.csv', [CourseController::class, 'insightsCsv']);
+$router->get('/teacher/courses/{id}/assignments', [AssignmentController::class, 'index']);
+$router->post('/teacher/courses/{id}/assignments', [AssignmentController::class, 'store']);
+$router->get('/teacher/assignments/{id}', [AssignmentController::class, 'submissions']);
+$router->get('/teacher/assignments/{id}/edit', [AssignmentController::class, 'edit']);
+$router->post('/teacher/assignments/{id}/update', [AssignmentController::class, 'update']);
+$router->post('/teacher/assignments/{id}/delete', [AssignmentController::class, 'delete']);
+$router->post('/teacher/assignments/{id}/toggle', [AssignmentController::class, 'toggle']);
+$router->get('/teacher/submissions/{id}', [AssignmentController::class, 'gradeForm']);
+$router->post('/teacher/submissions/{id}/grade', [AssignmentController::class, 'grade']);
+$router->post('/api/teacher/submissions/{id}/ai-feedback', [AssignmentController::class, 'aiFeedback']);
 $router->get('/teacher/subjects/{id}', [CourseContentController::class, 'subject']);
 $router->post('/teacher/subjects/{id}/update', [CourseContentController::class, 'updateSubject']);
 $router->post('/teacher/subjects/{id}/delete', [CourseContentController::class, 'deleteSubject']);

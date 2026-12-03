@@ -1,0 +1,2 @@
+# Nothing in storage/ (error log, student submissions) may ever be served over the web.
+Require all denied

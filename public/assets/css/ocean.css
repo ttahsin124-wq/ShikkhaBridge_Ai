@@ -618,3 +618,41 @@ tbody .pg-name { font-size: .88rem; }
   color: var(--sb-muted); background: var(--sb-highlight); border: 1px solid var(--sb-border); }
 .course-progress-link:hover { color: var(--sb-text); border-color: rgba(var(--oc-aqua-rgb), .4); }
 .course-progress-link.is-alert { color: var(--pg-low); background: rgba(var(--pg-low-rgb), .08); border-color: rgba(var(--pg-low-rgb), .3); }
+.course-progress-link.is-grade { color: var(--pg-mid); background: rgba(var(--pg-mid-rgb), .08); border-color: rgba(var(--pg-mid-rgb), .3); }
+
+/* ---------- 12. Assignments ---------- */
+.asg-status { display: inline-flex; align-items: center; gap: .3rem; font-size: .76rem; font-weight: 700; padding: .2rem .6rem; border-radius: 999px; white-space: nowrap;
+  background: var(--sb-highlight); color: var(--sb-muted); }
+.asg-status.is-due-soon, .asg-status.is-submitted { background: rgba(var(--pg-mid-rgb), .14); color: var(--pg-mid); }
+.asg-status.is-late, .asg-status.is-missing { background: rgba(var(--pg-low-rgb), .14); color: var(--pg-low); }
+.asg-status.is-graded { background: rgba(var(--pg-good-rgb), .14); color: var(--pg-good); }
+.asg-status.is-open { background: rgba(var(--oc-aqua-rgb), .1); color: var(--oc-aqua); }
+
+.asg-list { display: grid; gap: .7rem; }
+.asg-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .5rem 1.25rem; align-items: center; padding: .9rem 1.1rem; border-radius: 16px;
+  background: var(--sb-surface); border: 1px solid var(--sb-border); box-shadow: var(--sb-shadow); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.asg-row-main { min-width: 0; }
+.asg-row-title { font-weight: 700; font-size: 1.02rem; text-decoration: none; color: var(--sb-text); }
+.asg-row-title:hover { color: var(--oc-aqua); }
+.asg-row-stats { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.asg-row-actions { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 767.98px) { .asg-row { grid-template-columns: 1fr; } .asg-row-actions { justify-content: flex-start; } }
+
+.asg-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: .8rem; }
+.asg-card { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; padding: 1rem 1.1rem; border-radius: 16px; text-decoration: none; color: var(--sb-text);
+  background: var(--sb-surface); border: 1px solid var(--sb-border); transition: border-color .3s var(--oc-ease), transform .3s var(--oc-ease); }
+.asg-card:hover { color: var(--sb-text); border-color: rgba(var(--oc-aqua-rgb), .45); transform: translateY(-2px); }
+.asg-card .asg-status { margin-top: .25rem; }
+
+.asg-file { display: flex; align-items: center; gap: .75rem; padding: .7rem .85rem; border-radius: 14px; text-decoration: none; color: var(--sb-text);
+  background: var(--sb-highlight); border: 1px solid var(--sb-border); }
+.asg-file:hover { color: var(--sb-text); border-color: rgba(var(--oc-aqua-rgb), .45); }
+.due-card.is-late { border-color: rgba(var(--pg-low-rgb), .45); background: linear-gradient(180deg, rgba(var(--pg-low-rgb), .07), transparent 60%), var(--sb-surface); }
+.due-card.is-late .due-rel { color: var(--pg-low); }
+.due-rel { color: var(--oc-aqua); font-weight: 600; }
+.due-soon { border-color: rgba(var(--pg-mid-rgb), .35); }
+.grade-big { font-family: var(--sb-display); font-size: 2.6rem; font-weight: 700; line-height: 1.1; color: var(--pg-good); }
+.grade-big span { font-size: 1.1rem; color: var(--sb-muted); font-weight: 600; }
+.rubric-table td, .rubric-table th { padding: .45rem 0; border-bottom: 1px solid var(--sb-border); }
+.rubric-table tfoot th { border-bottom: 0; padding-top: .7rem; font-size: 1.05rem; }
+.ai-draft-note { color: var(--oc-gold); }

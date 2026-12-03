@@ -19,6 +19,21 @@ return [
         'max_size' => 2 * 1024 * 1024,
         'types' => ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'],
     ],
+    // assignment submissions: stored in storage/submissions (never under public/), checked by real content type
+    'assignments' => [
+        'max_size' => 10 * 1024 * 1024,
+        'types' => [
+            'application/pdf' => 'pdf',
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'text/plain' => 'txt',
+            'application/msword' => 'doc',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+            'application/vnd.openxmlformats-officedocument.presentationml.presentation' => 'pptx',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
+            'application/zip' => 'zip',
+        ],
+    ],
     'contact_email' => 'hello@example.com',   // shown in the Contact section of the landing page
     'per_page' => 10,
     'max_login_attempts' => 5,

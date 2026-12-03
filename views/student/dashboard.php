@@ -56,6 +56,23 @@ $hasQuizData = $progress || $weak;
   <a class="quick-tile" href="<?= url('/groups') ?>"><span class="quick-ic"><?= icon('users') ?></span><span><strong>Study groups</strong><small>Learn together with classmates</small></span></a>
 </nav>
 
+<?php if ($dueSoon): ?>
+<section class="card due-soon mb-4" aria-labelledby="due-h"><div class="card-body">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0" id="due-h"><?= icon('history') ?> Due soon</h2>
+    <span class="small text-body-secondary">Next <?= Assignment::DUE_SOON_DAYS ?> days, not submitted yet</span>
+  </div>
+  <ul class="list-unstyled link-list mb-0">
+    <?php foreach ($dueSoon as $d): ?>
+      <li><a class="d-flex flex-wrap justify-content-between gap-2" href="<?= url('/assignments/' . (int)$d['id']) ?>">
+        <span><strong><?= e($d['title']) ?></strong> <span class="small text-body-secondary">· <?= e($d['course_title']) ?></span></span>
+        <span class="asg-status is-due-soon"><?= e(due_label($d['due_at'])) ?></span>
+      </a></li>
+    <?php endforeach; ?>
+  </ul>
+</div></section>
+<?php endif; ?>
+
 <!-- 3. My courses -->
 <?php if ($courses): ?>
 <section class="home-section" aria-labelledby="courses-h">

@@ -27,6 +27,28 @@ $theme = 'xp-' . $tpl['key']; ?>
     </div>
   </header>
 
+  <?php if ($assignments || $canManage): ?>
+    <section class="mb-4" aria-labelledby="asg-h">
+      <div class="home-section-head">
+        <h2 class="h5 mb-0" id="asg-h">Assignments</h2>
+        <?php if ($canManage): ?><a class="btn btn-sm btn-outline-primary" href="<?= url('/teacher/courses/' . (int)$c['id'] . '/assignments') ?>">Manage assignments</a><?php endif; ?>
+      </div>
+      <?php if (!$assignments): ?>
+        <p class="small text-body-secondary">No assignments yet.</p>
+      <?php else: ?>
+        <div class="asg-cards">
+          <?php foreach ($assignments as $as): [$label, $mod] = $canManage ? [$as['due_at'] ? due_label($as['due_at']) : 'No deadline', 'open'] : assignment_status($as); ?>
+            <a class="asg-card<?= (int)$as['is_published'] ? '' : ' is-hidden' ?>" href="<?= url('/assignments/' . (int)$as['id']) ?>">
+              <strong><?= e($as['title']) ?> <span class="xp-hidden-tag">Hidden</span></strong>
+              <span class="small text-body-secondary"><?= $as['due_at'] ? 'Due ' . e(format_date($as['due_at'])) : 'No deadline' ?> · <?= (int)$as['max_points'] ?> pts</span>
+              <span class="asg-status is-<?= e($mod) ?>"><?= e($label) ?></span>
+            </a>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
+    </section>
+  <?php endif; ?>
+
   <?php if (!$subjects): ?>
     <div class="xp-empty">
       <div class="icon-3d tone-indigo mb-3"><?= icon('layers') ?></div>

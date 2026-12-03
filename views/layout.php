@@ -9,7 +9,7 @@ $theme = $u ? ($u['dark_mode'] ? 'dark' : 'light') : 'dark';
 $nav = match ($u['role'] ?? null) {
     'student' => [
         ['/student', 'Home', 'grid'],
-        ['/student/courses', 'My courses', 'layers', ['/courses', '/explore']],
+        ['/student/courses', 'My courses', 'layers', ['/courses', '/explore', '/assignments']],
         ['/student/quiz', 'Practice quiz', 'target'],
         ['/resources', 'Library', 'book'],
         ['/ai', 'AI Tutor', 'sparkles'],
@@ -17,7 +17,7 @@ $nav = match ($u['role'] ?? null) {
     ],
     'teacher' => [
         ['/teacher', 'Home', 'grid'],
-        ['/teacher/courses', 'My courses', 'layers', ['/teacher/subjects', '/teacher/topics', '/teacher/materials', '/courses', '/explore']],
+        ['/teacher/courses', 'My courses', 'layers', ['/teacher/subjects', '/teacher/topics', '/teacher/materials', '/teacher/assignments', '/teacher/submissions', '/courses', '/explore', '/assignments']],
         ['/teacher/questions', 'Question bank', 'target'],
         ['label' => 'Resources', 'icon' => 'book', 'children' => [
             ['/teacher/resources', 'My resources', 'edit', 'Notes and links you published'],

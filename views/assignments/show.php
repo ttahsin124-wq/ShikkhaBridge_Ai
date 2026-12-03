@@ -1,0 +1,88 @@
+<?php
+/* Student (and teacher preview): instructions, deadline, submit form, and the result once graded. */
+$graded = $sub && $sub['grade'] !== null;
+$late = Assignment::isLate($a);
+$closed = $late && !(int)$a['allow_late'];
+$maxMb = (int)round(config('assignments.max_size') / 1048576);
+$accept = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.zip';
+?>
+<nav class="xp-crumbs" aria-label="Breadcrumb">
+  <a href="<?= url('/courses/' . (int)$c['id']) ?>"><?= e($c['title']) ?></a><span>/</span>
+  <span aria-current="page"><?= e($a['title']) ?></span>
+</nav>
+
+<?php if ($manage): ?>
+  <div class="xp-preview-bar" style="<?= accent_style($a['accent']) ?>"><?= icon('eye') ?> <span>Teacher preview: this is what students see.</span>
+    <a class="ms-auto" href="<?= url('/teacher/assignments/' . (int)$a['id']) ?>"><?= icon('edit') ?> Submissions</a></div>
+<?php endif; ?>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <article class="card h-100"><div class="card-body p-4">
+      <h1 class="h3 mb-2"><?= e($a['title']) ?></h1>
+      <p class="small text-body-secondary"><?= (int)$a['max_points'] ?> points<?= (int)$a['allow_file'] ? ' · file upload allowed' : '' ?></p>
+      <div class="xp-prose"><?= rich_text($a['instructions']) ?></div>
+      <?php if ($a['rubric']): ?>
+        <h2 class="h6 mt-4">How it will be graded</h2>
+        <ul class="list-unstyled link-list mb-0">
+          <?php foreach ($a['rubric'] as $r): ?><li class="d-flex justify-content-between"><span><?= e($r['label']) ?></span><span class="text-body-secondary"><?= (int)$r['points'] ?> pts</span></li><?php endforeach; ?>
+        </ul>
+      <?php endif; ?>
+    </div></article>
+  </div>
+
+  <div class="col-lg-5 d-grid gap-3 align-content-start">
+    <section class="card due-card<?= $late ? ' is-late' : '' ?>"><div class="card-body">
+      <div class="small text-body-secondary">Deadline</div>
+      <div class="h5 mb-0"><?= $a['due_at'] ? e(format_date($a['due_at'])) : 'No deadline' ?></div>
+      <?php if ($a['due_at']): ?><div class="small due-rel"><?= e(due_label($a['due_at'])) ?><?= $late && (int)$a['allow_late'] ? ' · late work is still accepted' : '' ?></div><?php endif; ?>
+    </div></section>
+
+    <?php if ($graded): ?>
+      <section class="card" aria-labelledby="res-h"><div class="card-body">
+        <h2 class="h6 text-body-secondary text-uppercase" id="res-h">Your grade</h2>
+        <div class="grade-big"><?= (int)$sub['grade'] ?><span> / <?= (int)$a['max_points'] ?></span></div>
+        <?php if ($a['rubric'] && $sub['rubric_scores']): ?>
+          <ul class="list-unstyled link-list mt-2">
+            <?php foreach ($a['rubric'] as $i => $r): ?><li class="d-flex justify-content-between"><span><?= e($r['label']) ?></span><span><?= (int)($sub['rubric_scores'][$i] ?? 0) ?> / <?= (int)$r['points'] ?></span></li><?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+        <?php if ($sub['feedback']): ?><h3 class="h6 mt-3">Feedback</h3><div class="xp-prose"><?= rich_text($sub['feedback']) ?></div><?php endif; ?>
+      </div></section>
+    <?php endif; ?>
+
+    <?php if (!$manage): ?>
+      <section class="card" aria-labelledby="sub-h"><div class="card-body">
+        <h2 class="h6 text-body-secondary text-uppercase" id="sub-h"><?= $sub ? 'Your submission' : 'Submit your work' ?></h2>
+        <?php if ($sub): ?>
+          <p class="small mb-2">
+            Handed in <?= e(format_date($sub['submitted_at'])) ?>
+            <?php if ((int)$sub['is_late']): ?><span class="asg-status is-late ms-1">Late</span><?php endif; ?>
+          </p>
+          <?php if ($sub['file_name']): ?><a class="asg-file mb-2" href="<?= url('/submissions/' . (int)$sub['id'] . '/file') ?>"><span class="quick-ic"><?= icon('book') ?></span><span class="flex-grow-1 text-break"><?= e($sub['file_name']) ?></span><?= icon('external') ?></a><?php endif; ?>
+        <?php endif; ?>
+
+        <?php if ($graded): ?>
+          <p class="small text-body-secondary mb-0">Graded work can't be changed. Ask your teacher if you need to resubmit.</p>
+        <?php elseif ($closed): ?>
+          <p class="small text-body-secondary mb-0">The deadline has passed and this assignment does not accept late work.</p>
+        <?php else: ?>
+          <form method="post" action="<?= url('/assignments/' . (int)$a['id'] . '/submit') ?>" enctype="multipart/form-data" data-validate novalidate>
+            <?= Csrf::field() ?>
+            <label class="form-label" for="body">Your answer<?= (int)$a['allow_file'] ? ' (optional if you attach a file)' : '' ?></label>
+            <textarea class="form-control" id="body" name="body" rows="7" maxlength="20000"><?= e($_SESSION['old']['body'] ?? $sub['body'] ?? '') ?></textarea>
+            <?= err($errors, 'body') ?>
+            <?php if ((int)$a['allow_file']): ?>
+              <label class="form-label mt-3" for="file"><?= $sub && $sub['file_name'] ? 'Replace your file (optional)' : 'Attach a file (optional)' ?></label>
+              <input class="form-control" type="file" id="file" name="file" accept="<?= e($accept) ?>" data-max-size="<?= (int)config('assignments.max_size') ?>">
+              <div class="form-text">PDF, Word, PowerPoint, Excel, text, image or zip. Max <?= $maxMb ?> MB.</div>
+              <?= err($errors, 'file') ?>
+            <?php endif; ?>
+            <button class="btn btn-primary w-100 mt-3" type="submit"><?= $sub ? 'Update submission' : 'Submit' ?></button>
+            <?php if ($late): ?><p class="small text-body-secondary mt-2 mb-0">This will be marked late.</p><?php endif; ?>
+          </form>
+        <?php endif; ?>
+      </div></section>
+    <?php endif; ?>
+  </div>
+</div>

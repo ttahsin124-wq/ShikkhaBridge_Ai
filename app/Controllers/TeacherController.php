@@ -26,7 +26,7 @@ class TeacherController extends Controller
             'hardest' => Quiz::hardestQuestions($scope),
             'recentResources' => Resource::search('', 0, 5, 0, $scope ?? 0),
             'groups' => Group::mine($uid),
-            'courses' => array_map(fn($c) => $c + ['attention' => (int)$c['student_count'] ? Insights::flaggedCount((int)$c['id']) : 0],
+            'courses' => array_map(fn($c) => $c + ['attention' => (int)$c['student_count'] ? Insights::flaggedCount((int)$c['id']) : 0, 'to_grade' => Assignment::toGradeCount((int)$c['id'])],
                                    array_slice(Course::forTeacher($scope), 0, 6)),
             'setup' => Course::setupCounts($scope),
             'isAdminView' => $scope === null,

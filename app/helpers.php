@@ -185,3 +185,25 @@ function inline_code(?string $text): string
 {
     return preg_replace('/`([^`]+)`/', '<code>$1</code>', e($text));
 }
+
+/** "Due in 2 days", "Due in 5 hours", "Overdue by 3 days", "No deadline" (Asia/Dhaka, like everything else). */
+function due_label(?string $due): string
+{
+    if (!$due) return 'No deadline';
+    $diff = strtotime($due) - time();
+    $abs = abs($diff);
+    $span = $abs >= 86400 ? (int)round($abs / 86400) . ' day' . ((int)round($abs / 86400) === 1 ? '' : 's')
+          : ($abs >= 3600 ? (int)round($abs / 3600) . ' hour' . ((int)round($abs / 3600) === 1 ? '' : 's')
+          : max(1, (int)round($abs / 60)) . ' min');
+    return $diff >= 0 ? 'Due in ' . $span : 'Overdue by ' . $span;
+}
+
+/** A student's status on one assignment row (Assignment::forCourse with a user id): [label, css modifier]. */
+function assignment_status(array $a): array
+{
+    if ($a['my_grade'] !== null) return ['Graded ' . (int)$a['my_grade'] . '/' . (int)$a['max_points'], 'graded'];
+    if ($a['my_submission_id']) return [(int)$a['my_is_late'] ? 'Submitted late' : 'Submitted', (int)$a['my_is_late'] ? 'late' : 'submitted'];
+    if ($a['due_at'] && strtotime($a['due_at']) < time()) return [(int)$a['allow_late'] ? 'Overdue' : 'Missed', 'missing'];
+    if ($a['due_at'] && strtotime($a['due_at']) - time() < 2 * 86400) return [due_label($a['due_at']), 'due-soon'];
+    return [$a['due_at'] ? due_label($a['due_at']) : 'Open', 'open'];
+}

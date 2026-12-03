@@ -18,6 +18,7 @@ class StudentController extends Controller
             'progress' => Quiz::progress($uid),
             'courses' => Course::forStudent($uid),
             'next' => Course::nextTopicFor($uid),
+            'dueSoon' => Assignment::dueSoonFor($uid),
             'useExplore' => true,
         ]);
     }

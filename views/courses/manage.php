@@ -12,6 +12,7 @@
   </div>
   <div class="d-flex flex-wrap gap-2 align-items-start">
     <a class="btn btn-primary" href="<?= url('/teacher/courses/' . (int)$c['id'] . '/insights') ?>"><?= icon('chart') ?> Class progress</a>
+    <a class="btn btn-outline-primary" href="<?= url('/teacher/courses/' . (int)$c['id'] . '/assignments') ?>"><?= icon('book') ?> Assignments<?php if ($toGrade): ?> <span class="score-pill is-mid ms-1"><?= (int)$toGrade ?> to grade</span><?php endif; ?></a>
     <a class="btn btn-outline-primary" href="<?= url('/courses/' . (int)$c['id']) ?>"><?= icon('eye') ?> Student view</a>
     <a class="btn btn-outline-secondary" href="<?= url('/teacher/courses/' . (int)$c['id'] . '/edit') ?>"><?= icon('edit') ?> Edit</a>
     <form method="post" action="<?= url('/teacher/courses/' . (int)$c['id'] . '/delete') ?>" onsubmit="return confirm('Delete this course with all its subjects, topics, materials and enrollments?')">
