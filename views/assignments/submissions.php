@@ -45,9 +45,12 @@ foreach ($subs as $s) { if ($s['grade'] === null) { $firstUngraded = $s; break; 
             <tr>
               <td><strong><?= e($s['student_name']) ?></strong><div class="small text-body-secondary"><?= e($s['student_email']) ?></div></td>
               <td>
-                <?php if ($s['grade'] !== null): ?><span class="asg-status is-graded">Graded</span>
+                <?php $fl = count(json_decode((string)$s['ai_report'], true)['flags'] ?? []); ?>
+                <?php if ($s['grade'] !== null): ?><span class="asg-status is-graded"><?= $s['graded_source'] === 'ai' ? 'AI graded' : 'Graded' ?></span>
                 <?php else: ?><span class="asg-status is-submitted">To grade</span><?php endif; ?>
                 <?php if ((int)$s['is_late']): ?><span class="asg-status is-late">Late</span><?php endif; ?>
+                <?php if ($fl): ?><span class="asg-status is-late" title="The AI flagged something to check"><?= icon('target') ?> <?= $fl ?> flag<?= $fl === 1 ? '' : 's' ?></span><?php endif; ?>
+                <?php if (in_array($s['ai_status'], ['failed', 'skipped'], true) && $s['grade'] === null): ?><span class="asg-status">AI could not check</span><?php endif; ?>
               </td>
               <td class="small"><?= e(format_date($s['submitted_at'])) ?></td>
               <td class="small"><?php if ($s['file_name']): ?><a href="<?= url('/submissions/' . (int)$s['id'] . '/file') ?>"><?= icon('book') ?> <?= e($s['file_name']) ?></a><?php else: ?><span class="text-body-secondary">none</span><?php endif; ?></td>

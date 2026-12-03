@@ -266,8 +266,48 @@ class AssignmentController extends Controller
             $this->withErrors(['body' => 'Write your answer or attach a file.'], $_POST, $back);
         }
         Assignment::submit($a, Auth::id(), $body, $stored);
-        flash('success', Assignment::isLate($a) ? 'Submitted (late). Your teacher will see the time you handed it in.' : 'Submitted. You can update it until your teacher grades it.');
+        // the AI grading agent checks the work right away; the student sees the score on the next page
+        $sub = Assignment::submissionFor($id, Auth::id()) + ['course_id' => (int)$c['id']];
+        $r = $this->runAutoGrader($a, $sub, Auth::user()['language_pref'] ?? 'en');
+        $late = Assignment::isLate($a) ? ' (late)' : '';
+        flash('success', $r['status'] === 'graded'
+            ? "Submitted{$late} and checked by AI: " . (int)$r['grade'] . ' / ' . (int)$a['max_points'] . '. Your teacher can still adjust it.'
+            : "Submitted{$late}. Your teacher will grade it.");
         $this->redirect($back);
+    }
+
+    /** Runs the AI grading agent and stores its result; never throws (a failure just leaves grading to the teacher). */
+    private function runAutoGrader(array $a, array $sub, string $lang): array
+    {
+        if (!GeminiService::takeQuota(2)) {
+            $r = ['status' => 'skipped', 'reason' => 'AI request limit reached for this hour.'];
+        } else {
+            @set_time_limit(240);
+            try {
+                $r = (new AutoGrader())->grade($a, $sub, Assignment::filePath($sub), in_array($lang, ['en', 'bn'], true) ? $lang : 'en');
+            } catch (Throwable $e) {
+                error_log('[Assignments] AI grading: ' . $e->getMessage());
+                $r = ['status' => 'failed', 'reason' => in_array($e->getCode(), [429, 500, 502, 503, 504], true) ? 'The AI service was busy.' : 'The AI check could not be completed.'];
+            }
+        }
+        $r += ['grade' => null, 'scores' => [], 'feedback' => '', 'report' => ['criteria' => [], 'flags' => [], 'file_read' => false, 'steps' => []]];
+        Assignment::saveAiResult((int)$sub['id'], $r);
+        return $r;
+    }
+
+    /** Teacher: run the AI check again (e.g. after it failed). Never replaces a grade the teacher saved. */
+    public function aiRecheck(int $id): void
+    {
+        [$s, $a] = $this->submissionManaged($id);
+        if ($s['graded_source'] === 'teacher') {
+            flash('warning', 'You already graded this submission yourself, so the AI check was not run again.');
+            $this->redirect("/teacher/submissions/$id");
+        }
+        $r = $this->runAutoGrader($a, $s, Auth::user()['language_pref'] ?? 'en');
+        flash($r['status'] === 'graded' ? 'success' : 'warning', $r['status'] === 'graded'
+            ? 'AI check done: ' . (int)$r['grade'] . ' / ' . (int)$a['max_points'] . '. The student can see this score.'
+            : 'The AI could not check it: ' . ($r['reason'] ?? 'unknown reason') . ' Please grade it yourself.');
+        $this->redirect("/teacher/submissions/$id");
     }
 
     // ---------------- files ----------------

@@ -26,7 +26,8 @@ class GeminiService
      * then the backup model (gemini.fallback_model, or gemini.model when $model is the fallback) gets two tries.
      * Any other error (bad key, bad request) fails at once. The HTTP status is the exception code.
      */
-    public function generate(string $prompt, bool $json = false, int $timeout = 30, ?string $model = null): string
+    /** @param array $files optional [['mime' => 'application/pdf', 'path' => absolute path], ...] sent as inline data */
+    public function generate(string $prompt, bool $json = false, int $timeout = 30, ?string $model = null, array $files = []): string
     {
         $key = config('gemini.api_key');
         if (!$key) return $this->mock($prompt);
@@ -37,7 +38,11 @@ class GeminiService
         $plan = [[$model, 0], [$model, 2]];
         if ($backup && $backup !== $model) { $plan[] = [$backup, 0]; $plan[] = [$backup, 3]; }
 
-        $payload = ['contents' => [['parts' => [['text' => $prompt]]]]];
+        $parts = [['text' => $prompt]];
+        foreach ($files as $f) {
+            $parts[] = ['inline_data' => ['mime_type' => $f['mime'], 'data' => base64_encode((string)file_get_contents($f['path']))]];
+        }
+        $payload = ['contents' => [['parts' => $parts]]];
         // JSON mode: the model must answer with a single JSON document (no prose, no code fences)
         if ($json) $payload['generationConfig'] = ['responseMimeType' => 'application/json', 'temperature' => 0.6];
         $body = json_encode($payload);

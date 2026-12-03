@@ -81,21 +81,19 @@ class Assignment
              WHERE s.id = ?',
             [$id]
         );
-        if ($s) $s['rubric_scores'] = json_decode((string)$s['rubric_scores'], true) ?: [];
-        return $s;
+        return $s ? self::decode($s) : null;
     }
 
     public static function submissionFor(int $assignmentId, int $userId): ?array
     {
         $s = Database::one('SELECT * FROM assignment_submissions WHERE assignment_id = ? AND user_id = ?', [$assignmentId, $userId]);
-        if ($s) $s['rubric_scores'] = json_decode((string)$s['rubric_scores'], true) ?: [];
-        return $s;
+        return $s ? self::decode($s) : null;
     }
 
     public static function submissions(int $assignmentId): array
     {
         return Database::all(
-            'SELECT s.id, s.user_id, s.submitted_at, s.is_late, s.grade, s.file_name, s.graded_at, u.name AS student_name, u.email AS student_email
+            'SELECT s.id, s.user_id, s.submitted_at, s.is_late, s.grade, s.file_name, s.graded_at, s.graded_source, s.ai_status, s.ai_report, u.name AS student_name, u.email AS student_email
              FROM assignment_submissions s JOIN users u ON u.id = s.user_id
              WHERE s.assignment_id = ? ORDER BY s.grade IS NOT NULL, s.submitted_at',
             [$assignmentId]
@@ -152,9 +150,38 @@ class Assignment
     public static function grade(int $submissionId, int $teacherId, int $grade, array $scores, string $feedback): void
     {
         Database::execute(
-            'UPDATE assignment_submissions SET grade = ?, rubric_scores = ?, feedback = ?, graded_by = ?, graded_at = ? WHERE id = ?',
+            "UPDATE assignment_submissions SET grade = ?, rubric_scores = ?, feedback = ?, graded_by = ?, graded_at = ?, graded_source = 'teacher' WHERE id = ?",
             [$grade, $scores ? json_encode(array_values($scores)) : null, $feedback !== '' ? $feedback : null, $teacherId, date('Y-m-d H:i:s'), $submissionId]
         );
+    }
+
+    private static function decode(array $s): array
+    {
+        $s['rubric_scores'] = json_decode((string)$s['rubric_scores'], true) ?: [];
+        $s['ai_report'] = json_decode((string)($s['ai_report'] ?? ''), true) ?: [];
+        return $s;
+    }
+
+    /**
+     * Stores the AI grading agent's result. A successful check also becomes the grade the student sees
+     * (graded_source = 'ai'); a teacher's later grade replaces it. Failed/skipped checks leave the grade empty.
+     */
+    public static function saveAiResult(int $submissionId, array $r): void
+    {
+        $now = date('Y-m-d H:i:s');
+        $report = $r['report'] + (isset($r['reason']) ? ['reason' => $r['reason']] : []);
+        if ($r['status'] === 'graded') {
+            Database::execute(
+                "UPDATE assignment_submissions SET ai_status = 'graded', ai_grade = ?, ai_scores = ?, ai_report = ?, ai_graded_at = ?,
+                   grade = ?, rubric_scores = ?, feedback = ?, graded_by = NULL, graded_at = ?, graded_source = 'ai'
+                 WHERE id = ? AND (graded_source IS NULL OR graded_source = 'ai')",
+                [$r['grade'], json_encode($r['scores']), json_encode($report, JSON_UNESCAPED_UNICODE), $now,
+                 $r['grade'], $r['scores'] ? json_encode($r['scores']) : null, $r['feedback'], $now, $submissionId]
+            );
+        } else {
+            Database::execute('UPDATE assignment_submissions SET ai_status = ?, ai_report = ?, ai_graded_at = ? WHERE id = ?',
+                [$r['status'] === 'skipped' ? 'skipped' : 'failed', json_encode($report, JSON_UNESCAPED_UNICODE), $now, $submissionId]);
+        }
     }
 
     // ---------------- dashboards ----------------

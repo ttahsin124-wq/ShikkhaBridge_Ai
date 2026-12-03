@@ -104,6 +104,7 @@ $router->post('/teacher/assignments/{id}/delete', [AssignmentController::class, 
 $router->post('/teacher/assignments/{id}/toggle', [AssignmentController::class, 'toggle']);
 $router->get('/teacher/submissions/{id}', [AssignmentController::class, 'gradeForm']);
 $router->post('/teacher/submissions/{id}/grade', [AssignmentController::class, 'grade']);
+$router->post('/teacher/submissions/{id}/ai-recheck', [AssignmentController::class, 'aiRecheck']);
 $router->post('/api/teacher/submissions/{id}/ai-feedback', [AssignmentController::class, 'aiFeedback']);
 $router->get('/teacher/subjects/{id}', [CourseContentController::class, 'subject']);
 $router->post('/teacher/subjects/{id}/update', [CourseContentController::class, 'updateSubject']);

@@ -39,6 +39,33 @@ $lang = Auth::user()['language_pref'] ?? 'en';
   </div>
 
   <div class="col-lg-5">
+    <?php $rep = $s['ai_report'] ?: []; ?>
+    <section class="card ai-report mb-3" aria-labelledby="air-h"><div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 class="h6 text-body-secondary text-uppercase mb-0" id="air-h"><?= icon('sparkles') ?> AI check</h2>
+        <?php if ($s['ai_status'] === 'graded'): ?><span class="asg-status is-graded">AI score <?= (int)$s['ai_grade'] ?>/<?= (int)$a['max_points'] ?></span>
+        <?php elseif ($s['ai_status'] === 'none'): ?><span class="asg-status">Not run</span>
+        <?php else: ?><span class="asg-status is-late"><?= $s['ai_status'] === 'skipped' ? 'Skipped' : 'Failed' ?></span><?php endif; ?>
+      </div>
+      <?php if (!empty($rep['flags'])): ?>
+        <div class="ai-flags mb-2"><?php foreach ($rep['flags'] as $f): ?><div><?= icon('target') ?> <?= e($f) ?></div><?php endforeach; ?></div>
+      <?php endif; ?>
+      <?php if (!empty($rep['reason'])): ?><p class="small mb-2"><?= e($rep['reason']) ?></p><?php endif; ?>
+      <?php if (!empty($rep['file_summary'])): ?><p class="small mb-2"><?= icon('book') ?> <strong>What the AI saw in the file:</strong> <?= e($rep['file_summary']) ?></p><?php endif; ?>
+      <?php foreach ($rep['criteria'] ?? [] as $row): ?>
+        <div class="ai-crit">
+          <div class="d-flex justify-content-between gap-2"><strong class="small"><?= e($row['label']) ?></strong><span class="small"><?= (int)$row['score'] ?> / <?= (int)$row['points'] ?></span></div>
+          <?php if ($row['evidence']): ?><div class="small text-body-secondary">Evidence<?= !empty($row['source']) ? ' (from ' . e($row['source']) . ')' : '' ?>: "<?= e($row['evidence']) ?>"</div><?php endif; ?>
+          <?php if ($row['comment']): ?><div class="small"><?= e($row['comment']) ?></div><?php endif; ?>
+        </div>
+      <?php endforeach; ?>
+      <?php if (!empty($rep['steps'])): ?><p class="small text-body-secondary mt-2 mb-0"><?= e(implode(' -> ', $rep['steps'])) ?><?= !empty($rep['file_read']) ? ' · file read by AI' : ($s['file_name'] ? ' · file not readable by AI' : '') ?></p><?php endif; ?>
+      <p class="small mt-2 mb-2"><?= $s['graded_source'] === 'teacher' ? 'You graded this yourself; the student sees your grade.' : ($s['graded_source'] === 'ai' ? 'The student currently sees the AI score. Saving below replaces it with your grade.' : 'The student has no score yet. Grade it below.') ?></p>
+      <?php if ($s['graded_source'] !== 'teacher'): ?>
+        <form method="post" action="<?= url('/teacher/submissions/' . (int)$s['id'] . '/ai-recheck') ?>"><?= Csrf::field() ?><button class="btn btn-sm btn-outline-secondary" type="submit"><?= icon('history') ?> Re-run AI check</button></form>
+      <?php endif; ?>
+    </div></section>
+
     <form class="card" method="post" action="<?= url('/teacher/submissions/' . (int)$s['id'] . '/grade') ?>" data-grade-form
           data-ai-url="<?= url('/api/teacher/submissions/' . (int)$s['id'] . '/ai-feedback') ?>" data-lang="<?= e($lang) ?>"><div class="card-body">
       <?= Csrf::field() ?>

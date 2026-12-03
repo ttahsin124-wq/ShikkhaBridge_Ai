@@ -656,3 +656,9 @@ tbody .pg-name { font-size: .88rem; }
 .rubric-table td, .rubric-table th { padding: .45rem 0; border-bottom: 1px solid var(--sb-border); }
 .rubric-table tfoot th { border-bottom: 0; padding-top: .7rem; font-size: 1.05rem; }
 .ai-draft-note { color: var(--oc-gold); }
+/* AI grading report on the teacher's grading page */
+.ai-report { border-color: rgba(var(--oc-aqua-rgb), .3); }
+.ai-flags { display: grid; gap: .35rem; }
+.ai-flags div { font-size: .85rem; font-weight: 600; padding: .45rem .65rem; border-radius: 10px; color: var(--pg-low); background: rgba(var(--pg-low-rgb), .1); border: 1px solid rgba(var(--pg-low-rgb), .3); }
+.ai-crit { padding: .5rem 0; border-top: 1px solid var(--sb-border); }
+.ai-crit:first-of-type { border-top: 0; }

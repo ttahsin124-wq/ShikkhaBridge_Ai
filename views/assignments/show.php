@@ -6,6 +6,20 @@ $closed = $late && !(int)$a['allow_late'];
 $maxMb = (int)round(config('assignments.max_size') / 1048576);
 $accept = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.zip';
 ?>
+<script>
+  // after a valid submit: show that the AI is checking (the page waits for the score)
+  document.addEventListener('submit', e => {
+    const f = e.target.closest('[data-submit-check]');
+    if (!f) return;
+    setTimeout(() => {
+      if (e.defaultPrevented) return;
+      const b = f.querySelector('button[type=submit]');
+      b.disabled = true;
+      b.querySelector('.spinner-border').classList.remove('d-none');
+      b.querySelector('.btn-label').textContent = 'Submitting and checking with AI...';
+    }, 0);
+  });
+</script>
 <nav class="xp-crumbs" aria-label="Breadcrumb">
   <a href="<?= url('/courses/' . (int)$c['id']) ?>"><?= e($c['title']) ?></a><span>/</span>
   <span aria-current="page"><?= e($a['title']) ?></span>
@@ -42,9 +56,17 @@ $accept = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.zip';
       <section class="card" aria-labelledby="res-h"><div class="card-body">
         <h2 class="h6 text-body-secondary text-uppercase" id="res-h">Your grade</h2>
         <div class="grade-big"><?= (int)$sub['grade'] ?><span> / <?= (int)$a['max_points'] ?></span></div>
+        <?php $byAi = $sub['graded_source'] === 'ai'; $aiRows = $byAi ? ($sub['ai_report']['criteria'] ?? []) : []; ?>
+        <p class="small mb-2 <?= $byAi ? 'ai-draft-note' : 'text-body-secondary' ?>"><?= $byAi ? icon('sparkles') . ' Checked by AI right after you submitted' . (!empty($sub['ai_report']['file_read']) ? ' (it read your typed answer and your file)' : '') . '. Your teacher can still adjust it.' : icon('check') . ' Graded by your teacher.' ?></p>
+        <?php if ($byAi && !empty($sub['ai_report']['file_summary'])): ?><p class="small text-body-secondary mb-2"><?= icon('book') ?> What the AI saw in your file: <?= e($sub['ai_report']['file_summary']) ?></p><?php endif; ?>
         <?php if ($a['rubric'] && $sub['rubric_scores']): ?>
           <ul class="list-unstyled link-list mt-2">
-            <?php foreach ($a['rubric'] as $i => $r): ?><li class="d-flex justify-content-between"><span><?= e($r['label']) ?></span><span><?= (int)($sub['rubric_scores'][$i] ?? 0) ?> / <?= (int)$r['points'] ?></span></li><?php endforeach; ?>
+            <?php foreach ($a['rubric'] as $i => $r): ?>
+              <li>
+                <div class="d-flex justify-content-between"><span><?= e($r['label']) ?></span><span><?= (int)($sub['rubric_scores'][$i] ?? 0) ?> / <?= (int)$r['points'] ?></span></div>
+                <?php if (!empty($aiRows[$i]['comment'])): ?><div class="small text-body-secondary"><?= e($aiRows[$i]['comment']) ?></div><?php endif; ?>
+              </li>
+            <?php endforeach; ?>
           </ul>
         <?php endif; ?>
         <?php if ($sub['feedback']): ?><h3 class="h6 mt-3">Feedback</h3><div class="xp-prose"><?= rich_text($sub['feedback']) ?></div><?php endif; ?>
@@ -67,7 +89,7 @@ $accept = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.zip';
         <?php elseif ($closed): ?>
           <p class="small text-body-secondary mb-0">The deadline has passed and this assignment does not accept late work.</p>
         <?php else: ?>
-          <form method="post" action="<?= url('/assignments/' . (int)$a['id'] . '/submit') ?>" enctype="multipart/form-data" data-validate novalidate>
+          <form method="post" action="<?= url('/assignments/' . (int)$a['id'] . '/submit') ?>" enctype="multipart/form-data" data-validate novalidate data-submit-check>
             <?= Csrf::field() ?>
             <label class="form-label" for="body">Your answer<?= (int)$a['allow_file'] ? ' (optional if you attach a file)' : '' ?></label>
             <textarea class="form-control" id="body" name="body" rows="7" maxlength="20000"><?= e($_SESSION['old']['body'] ?? $sub['body'] ?? '') ?></textarea>
@@ -78,7 +100,11 @@ $accept = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.zip';
               <div class="form-text">PDF, Word, PowerPoint, Excel, text, image or zip. Max <?= $maxMb ?> MB.</div>
               <?= err($errors, 'file') ?>
             <?php endif; ?>
-            <button class="btn btn-primary w-100 mt-3" type="submit"><?= $sub ? 'Update submission' : 'Submit' ?></button>
+            <button class="btn btn-primary w-100 mt-3" type="submit">
+              <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+              <span class="btn-label"><?= $sub ? 'Update submission' : 'Submit' ?></span>
+            </button>
+            <p class="small text-body-secondary mt-2 mb-0"><?= icon('sparkles') ?> When you submit, an AI checks your work against the rubric and shows your score right away. Your teacher can adjust it.</p>
             <?php if ($late): ?><p class="small text-body-secondary mt-2 mb-0">This will be marked late.</p><?php endif; ?>
           </form>
         <?php endif; ?>
