@@ -3,7 +3,7 @@ CREATE DATABASE IF NOT EXISTS shikkhabridge CHARACTER SET utf8mb4 COLLATE utf8mb
 USE shikkhabridge;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS consents, assignment_submissions, assignments, checkpoint_answers, checkpoint_attempts, course_activity, topic_questions, topic_comments, topic_progress, course_materials, course_topics, course_subjects,
+DROP TABLE IF EXISTS review_items, consents, assignment_submissions, assignments, checkpoint_answers, checkpoint_attempts, course_activity, topic_questions, topic_comments, topic_progress, course_materials, course_topics, course_subjects,
   course_enrollments, courses, disciplines, login_attempts, password_resets, group_messages, group_members, study_groups,
   attempt_answers, quiz_attempts, questions, resources, topics, subjects, users;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -375,4 +375,15 @@ CREATE TABLE IF NOT EXISTS consents (
   withdrawn_at DATETIME NULL,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   INDEX idx_user_kind (user_id, kind)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS review_items (
+  user_id INT UNSIGNED NOT NULL,
+  question_id INT UNSIGNED NOT NULL,
+  box TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  due_on DATE NOT NULL,
+  PRIMARY KEY (user_id, question_id),
+  INDEX idx_review_due (user_id, due_on),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (question_id) REFERENCES topic_questions(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

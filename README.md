@@ -9,7 +9,7 @@ Built with PHP 8.1+ (OOP, mini MVC), MySQL, Bootstrap 5, vanilla JavaScript (Fet
 2. Create the database and tables: import `sql/schema.sql`, then `sql/seed.sql` (phpMyAdmin > Import).
    Upgrading a database made before the portals existed? Import `sql/migrate_portals.sql` once instead (renames `mentor` to `teacher` and adds `users.status`).
    Upgrading a database made before courses existed? Import `sql/migrate_explore.sql` once (adds the course / exploration tables and the default disciplines; existing data is untouched).
-   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql`, `sql/migrate_assignments.sql`, `sql/migrate_ai_grading.sql`, `sql/migrate_mcp.sql`, `sql/migrate_review_requests.sql`, `sql/migrate_age.sql` and `sql/migrate_consent.sql` once if your database is older than those features.
+   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql`, `sql/migrate_assignments.sql`, `sql/migrate_ai_grading.sql`, `sql/migrate_mcp.sql`, `sql/migrate_review_requests.sql`, `sql/migrate_age.sql`, `sql/migrate_consent.sql` and `sql/migrate_review_queue.sql` once if your database is older than those features.
    Optional demo content (a DSA, a Medical and a Business course): `php scripts/seed_explore_demo.php teacher@example.com`.
 3. Put your database login in `config/config.local.php`:
    ```php
@@ -55,6 +55,10 @@ A dark navy, glassmorphism theme with violet and cyan accents, layered over Boot
 ## Advanced features built
 
 Admin dashboard, Chart.js charts, CSV export, password reset with one-time token, profile photo upload with type/size checks, separate student/teacher/admin portals with role-based login and teacher approval, CSRF tokens, login attempt limits, password strength rules (8+ characters with a letter and a number, checked in the browser and on the server), strict session cookies and security headers, dark mode saved per user, and a small JSON API used by Fetch (`/api/...`).
+
+## Spaced review
+
+When a student misses a question in a topic's "Check yourself", it goes into their review queue (`review_items`). It comes back on the dashboard ("Today's review", `/student/review`) after 1 day; each right answer pushes it to 3, 7, then 21 days, and a right answer after that removes it. A wrong answer starts it again at 1 day. Only questions from published topics in courses the student is still enrolled in are shown (`Review`).
 
 ## Privacy and consent
 

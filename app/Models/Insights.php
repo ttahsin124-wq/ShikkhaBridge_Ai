@@ -50,6 +50,7 @@ class Insights
             $pdo->rollBack();
             throw $e;
         }
+        Review::addWrong($userId, array_column(array_filter($rows, fn($r) => !$r[2]), 0));
         return ['score' => $score, 'total' => count($rows), 'attempt_id' => $id];
     }
 

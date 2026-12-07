@@ -68,6 +68,8 @@ $router->get('/submissions/{id}/file', [AssignmentController::class, 'download']
 // ---------- Student portal ----------
 $router->get('/student', [StudentController::class, 'dashboard']);
 $router->get('/student/quiz', [QuizController::class, 'index']);
+$router->get('/student/review', [StudentController::class, 'review']);
+$router->post('/student/review', [StudentController::class, 'reviewSubmit']);
 $router->get('/student/quiz/start', [QuizController::class, 'start']);
 $router->post('/student/quiz/submit', [QuizController::class, 'submit']);
 $router->get('/student/quiz/result/{id}', [QuizController::class, 'result']);

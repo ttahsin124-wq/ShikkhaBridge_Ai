@@ -56,6 +56,16 @@ $hasQuizData = $progress || $weak;
   <a class="quick-tile" href="<?= url('/groups') ?>"><span class="quick-ic"><?= icon('users') ?></span><span><strong>Study groups</strong><small>Learn together with classmates</small></span></a>
 </nav>
 
+<?php if ($reviewDue): ?>
+<section class="card mb-4" aria-labelledby="review-h"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <h2 class="h5 mb-1" id="review-h"><?= icon('history') ?> Today's review</h2>
+    <span class="small text-body-secondary"><?= $reviewDue ?> question<?= $reviewDue === 1 ? '' : 's' ?> you missed before. A few minutes now helps you remember for the exam.</span>
+  </div>
+  <a class="btn btn-primary" href="<?= url('/student/review') ?>">Start review</a>
+</div></section>
+<?php endif; ?>
+
 <?php if ($dueSoon): ?>
 <section class="card due-soon mb-4" aria-labelledby="due-h"><div class="card-body">
   <div class="d-flex justify-content-between align-items-center mb-2">
