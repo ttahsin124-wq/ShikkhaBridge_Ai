@@ -63,3 +63,51 @@
     </div></div>
   </div>
 </div>
+
+<?php if ($mcpTokens !== null): ?>
+<div class="card mt-4" id="ai-connect"><div class="card-body p-4">
+  <h2 class="h5 mb-1">Connect your AI assistant</h2>
+  <p class="text-body-secondary mb-3">
+    Let an AI assistant like Claude read your classes and ask it things like
+    <em>"Which students in my BFS course need help, and what are they getting wrong?"</em>
+    It sees only your own courses, every request is recorded below, and it can only create <strong>hidden draft</strong>
+    assignments that you publish yourself. Grades are never changed by the assistant.
+  </p>
+  <div class="alert alert-warning py-2 small mb-3">
+    The class data your assistant reads (student names, answers, scores) is sent to that AI company. Only connect assistants you trust,
+    and remove a connection here the moment you stop using it.
+  </div>
+  <form method="post" action="<?= url('/profile/mcp-tokens') ?>" class="row g-2 align-items-end mb-3">
+    <?= Csrf::field() ?>
+    <div class="col-sm-7">
+      <label class="form-label" for="mcp-name">Name this connection</label>
+      <input class="form-control" id="mcp-name" name="name" maxlength="60" placeholder="e.g. Claude on my laptop">
+    </div>
+    <div class="col-sm-5"><button class="btn btn-primary w-100" type="submit">Create connection token</button></div>
+  </form>
+  <p class="small mb-3">Server address: <code class="user-select-all"><?= e(McpController::link('/mcp')) ?></code></p>
+  <?php if ($mcpTokens): ?>
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+      <thead><tr><th scope="col">Connection</th><th scope="col">Created</th><th scope="col">Last used</th><th scope="col">Requests</th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead>
+      <tbody>
+      <?php foreach ($mcpTokens as $t): ?>
+        <tr>
+          <td><?= e($t['name']) ?></td>
+          <td><?= e(date('j M Y', strtotime($t['created_at']))) ?></td>
+          <td><?= $t['last_used_at'] ? e(date('j M Y, g:i a', strtotime($t['last_used_at']))) : 'Never' ?></td>
+          <td><?= (int)$t['calls'] ?></td>
+          <td class="text-end">
+            <form method="post" action="<?= url('/profile/mcp-tokens/' . (int)$t['id'] . '/revoke') ?>" onsubmit="return confirm('Remove this connection? The assistant will lose access immediately.')">
+              <?= Csrf::field() ?>
+              <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+            </form>
+          </td>
+        </tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table></div>
+  <?php else: ?>
+    <p class="text-body-secondary small mb-0">No assistant is connected yet.</p>
+  <?php endif; ?>
+</div></div>
+<?php endif; ?>

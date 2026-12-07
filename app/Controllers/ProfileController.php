@@ -4,7 +4,29 @@ class ProfileController extends Controller
     public function show(): void
     {
         $this->requireLogin();
-        $this->view('profile', ['title' => 'My profile', 'errors' => $this->errors()]);
+        $tokens = Auth::hasRole('teacher', 'admin') ? McpToken::forUser((int)Auth::id()) : null;
+        $this->view('profile', ['title' => 'My profile', 'errors' => $this->errors(), 'mcpTokens' => $tokens]);
+    }
+
+    /** A personal token for the teacher's own AI assistant (MCP). Shown once; only its hash is stored. */
+    public function createMcpToken(): void
+    {
+        $this->requireRole('teacher', 'admin');
+        $name = trim((string)($_POST['name'] ?? '')) ?: 'My AI assistant';
+        $token = McpToken::create((int)Auth::id(), mb_substr($name, 0, 60));
+        $cmd = 'claude mcp add --transport http shikkhabridge ' . McpController::link('/mcp') . ' --header "Authorization: Bearer ' . $token . '"';
+        flash('info', '<strong>Your new AI connection token</strong> (copy it now, it will not be shown again):'
+            . '<pre class="mt-2 mb-2 p-2 bg-body-tertiary rounded user-select-all" style="white-space:pre-wrap">' . e($token) . '</pre>'
+            . 'For Claude Code, run:<pre class="mt-2 mb-0 p-2 bg-body-tertiary rounded user-select-all" style="white-space:pre-wrap">' . e($cmd) . '</pre>');
+        $this->redirect('/profile#ai-connect');
+    }
+
+    public function revokeMcpToken(int $id): void
+    {
+        $this->requireRole('teacher', 'admin');
+        McpToken::revoke($id, (int)Auth::id());
+        flash('success', 'Connection removed. That AI assistant can no longer read your classes.');
+        $this->redirect('/profile#ai-connect');
     }
 
     public function update(): void

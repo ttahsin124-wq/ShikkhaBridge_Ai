@@ -4,16 +4,23 @@ class Auth
     public const ROLES = ['student', 'teacher', 'admin'];
     public const STATUSES = ['pending', 'active', 'suspended'];
 
+    private static array|null|false $user = false;
+
     public static function user(): ?array
     {
-        static $user = false;
-        if ($user === false) {
-            $user = isset($_SESSION['uid']) ? User::find((int)$_SESSION['uid']) : null;
+        if (self::$user === false) {
+            self::$user = isset($_SESSION['uid']) ? User::find((int)$_SESSION['uid']) : null;
             // a suspended (or not yet approved) account is signed out on its next request
-            if ($user !== null && $user['status'] !== 'active') $user = null;
-            if ($user === null) unset($_SESSION['uid']);
+            if (self::$user !== null && self::$user['status'] !== 'active') self::$user = null;
+            if (self::$user === null) unset($_SESSION['uid']);
         }
-        return $user;
+        return self::$user;
+    }
+
+    /** Token-authenticated requests (MCP): act as this user for this request only; the session is not touched. */
+    public static function actAs(array $user): void
+    {
+        self::$user = $user;
     }
 
     public static function check(): bool { return self::user() !== null; }

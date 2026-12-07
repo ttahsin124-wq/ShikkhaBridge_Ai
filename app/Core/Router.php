@@ -22,7 +22,8 @@ class Router
 
         foreach ($this->routes as [$m, $regex, $handler]) {
             if ($m === $method && preg_match($regex, $path, $matches)) {
-                if ($method === 'POST' && !Csrf::verify()) {
+                // /mcp is called by AI clients with a bearer token and no cookies, so CSRF does not apply
+                if ($method === 'POST' && $path !== '/mcp' && !Csrf::verify()) {
                     (new ErrorController())->show(419);
                     return;
                 }

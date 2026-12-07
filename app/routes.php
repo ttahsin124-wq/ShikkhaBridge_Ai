@@ -19,6 +19,12 @@ $router->get('/profile', [ProfileController::class, 'show']);
 $router->post('/profile', [ProfileController::class, 'update']);
 $router->post('/profile/password', [ProfileController::class, 'changePassword']);
 $router->post('/api/theme', [ProfileController::class, 'toggleTheme']);
+$router->post('/profile/mcp-tokens', [ProfileController::class, 'createMcpToken']);
+$router->post('/profile/mcp-tokens/{id}/revoke', [ProfileController::class, 'revokeMcpToken']);
+
+// MCP server: teachers' own AI assistants call this with a personal bearer token (no session, no CSRF)
+$router->get('/mcp', [McpController::class, 'get']);
+$router->post('/mcp', [McpController::class, 'handle']);
 
 // Resource library (read by everyone; managed from the teacher portal)
 $router->get('/resources', [ResourceController::class, 'index']);

@@ -109,8 +109,8 @@ class AssignmentController extends Controller
         $this->redirect('/teacher/courses/' . (int)$a['course_id'] . '/assignments');
     }
 
-    /** @return array{0: array, 1: array, 2: array} cleaned data, rubric rows, errors */
-    private function validated(array $in): array
+    /** @return array{0: array, 1: array, 2: array} cleaned data, rubric rows, errors (also used by the MCP create_assignment tool) */
+    public static function validated(array $in): array
     {
         $v = new Validator($in);
         $v->required('title', 'Title')->max('title', 200, 'Title')

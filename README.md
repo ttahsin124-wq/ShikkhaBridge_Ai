@@ -9,7 +9,7 @@ Built with PHP 8.1+ (OOP, mini MVC), MySQL, Bootstrap 5, vanilla JavaScript (Fet
 2. Create the database and tables: import `sql/schema.sql`, then `sql/seed.sql` (phpMyAdmin > Import).
    Upgrading a database made before the portals existed? Import `sql/migrate_portals.sql` once instead (renames `mentor` to `teacher` and adds `users.status`).
    Upgrading a database made before courses existed? Import `sql/migrate_explore.sql` once (adds the course / exploration tables and the default disciplines; existing data is untouched).
-   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql` and `sql/migrate_assignments.sql` once if your database is older than those features.
+   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql`, `sql/migrate_assignments.sql`, `sql/migrate_ai_grading.sql` and `sql/migrate_mcp.sql` once if your database is older than those features.
    Optional demo content (a DSA, a Medical and a Business course): `php scripts/seed_explore_demo.php teacher@example.com`.
 3. Put your database login in `config/config.local.php`:
    ```php
@@ -100,3 +100,13 @@ Teachers open a course > **Assignments** to post work with instructions, an opti
 
 Teachers grade each submission with the rubric and written feedback. **Draft with AI** pre-fills feedback and rubric scores from the typed answer (never from files); nothing is saved until the teacher presses Save. Uploaded files are stored in `storage/submissions/` (outside `public/`, random names) and are only downloadable by the student who sent them, the course teacher and admins.
 
+
+## Connect your AI assistant (MCP)
+
+ShikkhaBridge is an [MCP](https://modelcontextprotocol.io) server, so a teacher can ask their own AI assistant about their classes in plain language ("Which BFS students need help, and what are they getting wrong?") instead of clicking through pages and pasting data into a chatbot.
+
+1. As a teacher, open **My profile > Connect your AI assistant** and create a connection token (shown once; only its hash is stored).
+2. Connect a client to `http://localhost/shikkhabridge/public/mcp` with header `Authorization: Bearer <token>`. For Claude Code the profile page shows the exact command:
+   `claude mcp add --transport http shikkhabridge http://localhost/shikkhabridge/public/mcp --header "Authorization: Bearer <token>"`
+
+Tools: `list_my_courses`, `class_progress`, `list_assignments`, `list_submissions`, `get_submission` (read-only) and `create_assignment` (always saved as a **hidden draft** the teacher publishes). Every call runs as that teacher through the same course permission checks as the website, is logged (`mcp_calls`, 300 calls/hour per token), and the token can be removed at any time. Student emails and uploaded files are never sent. Over the internet, serve the site over HTTPS before using tokens.
