@@ -67,9 +67,35 @@ foreach ($in['topics'] as $t) {
   <div class="home-section-head">
     <div>
       <h2 class="h5 mb-0" id="att-h">Needs attention <span class="attn-count<?= $k['flagged'] ? ' is-on' : '' ?>"><?= (int)$k['flagged'] ?></span></h2>
-      <p class="small text-body-secondary mb-0">Inactive <?= Insights::INACTIVE_DAYS ?>+ days, check scores below <?= Insights::LOW_SCORE ?>%, or <?= Insights::BEHIND_GAP ?>+ points behind the class.</p>
+      <p class="small text-body-secondary mb-0">Inactive <?= Insights::INACTIVE_DAYS ?>+ days, check scores below <?= Insights::LOW_SCORE ?>%, <?= Insights::BEHIND_GAP ?>+ points behind the class, or missed assignments. A flag only helps if someone acts on it: try the suggested step, then log what you did.</p>
     </div>
+    <?php if ($followupResults['closed'] > 0): ?><span class="small text-body-secondary">Last 90 days: <?= (int)$followupResults['improved'] ?> of <?= (int)$followupResults['closed'] ?> follow-ups helped</span><?php endif; ?>
   </div>
+  <?php
+    $byId = array_column($in['students'], null, 'id');
+    $flaggedIds = array_map('intval', array_column($in['flagged'], 'id'));
+    $dueChecks = array_filter($followups, fn($f) => $f['check_on'] <= date('Y-m-d'));
+  ?>
+  <?php if ($dueChecks): ?>
+    <div class="card mb-3 border-primary" id="followup-checks"><div class="card-body">
+      <h3 class="h6 mb-2"><?= icon('history') ?> Time to check: did your follow-up help?</h3>
+      <ul class="list-unstyled mb-0">
+        <?php foreach ($dueChecks as $f): $st = $byId[(int)$f['user_id']] ?? null; if (!$st) continue; $still = in_array((int)$f['user_id'], $flaggedIds, true); ?>
+          <li class="d-flex flex-wrap align-items-center gap-2 py-2 border-top">
+            <div class="flex-grow-1">
+              <strong><?= e($st['name']) ?></strong>
+              <span class="small text-body-secondary">· <?= e(Followup::ACTIONS[$f['action']] ?? $f['action']) ?> on <?= e(format_date($f['created_at'])) ?><?= $f['reasons'] ? ' · then: ' . e($f['reasons']) : '' ?></span>
+              <div class="small <?= $still ? 'text-danger' : 'text-success' ?>"><?= $still ? 'Still needs help today.' : 'No longer on the list. It looks like it helped.' ?></div>
+            </div>
+            <form method="post" action="<?= url('/teacher/courses/' . (int)$c['id'] . '/followups/' . (int)$f['id'] . '/close') ?>">
+              <?= Csrf::field() ?>
+              <button class="btn btn-sm <?= $still ? 'btn-outline-secondary' : 'btn-success' ?>" type="submit"><?= $still ? 'Close and try something else' : 'Close as helped' ?></button>
+            </form>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+    </div></div>
+  <?php endif; ?>
   <?php if (!$in['flagged']): ?>
     <div class="card"><div class="card-body d-flex align-items-center gap-3">
       <span class="quick-ic"><?= icon('check') ?></span>
@@ -87,13 +113,30 @@ foreach ($in['topics'] as $t) {
             </div>
           </div>
           <ul class="attn-flags list-unstyled">
-            <?php foreach ($s['flags'] as [$text, $sev]): ?><li class="is-<?= e($sev) ?>"><?= e($text) ?></li><?php endforeach; ?>
+            <?php foreach ($s['flags'] as [$text, $sev, $kind]): ?><li class="is-<?= e($sev) ?>"><?= e($text) ?><div class="small text-body-secondary fw-normal">Try: <?= e(Insights::SUGGEST[$kind]) ?></div></li><?php endforeach; ?>
           </ul>
           <div class="attn-meta small text-body-secondary">
             <span><?= (int)$s['done'] ?>/<?= (int)$k['topics'] ?> topics · <?= (int)$s['completion'] ?>%</span>
             <span>Last active: <?= e($ago($s['last_active'])) ?></span>
           </div>
           <a class="btn btn-sm btn-outline-primary align-self-start" href="mailto:<?= e($s['email']) ?>?subject=<?= rawurlencode('About ' . $c['title']) ?>"><?= icon('mail') ?> Email</a>
+          <?php $f = $followups[(int)$s['id']] ?? null; ?>
+          <?php if ($f): ?>
+            <p class="small mb-0"><?= icon('check') ?> <?= e(Followup::ACTIONS[$f['action']] ?? $f['action']) ?> on <?= e(format_date($f['created_at'])) ?><?= $f['note'] ? ': "' . e($f['note']) . '"' : '' ?>. Check again on <?= e(format_date($f['check_on'])) ?>.</p>
+          <?php else: ?>
+            <details class="small">
+              <summary>Log what you did</summary>
+              <form method="post" action="<?= url('/teacher/courses/' . (int)$c['id'] . '/followups') ?>" class="mt-2 d-grid gap-2">
+                <?= Csrf::field() ?>
+                <input type="hidden" name="user_id" value="<?= (int)$s['id'] ?>">
+                <select class="form-select form-select-sm" name="action" aria-label="What did you do?" required>
+                  <?php foreach (Followup::ACTIONS as $key => $label): ?><option value="<?= e($key) ?>"><?= e($label) ?></option><?php endforeach; ?>
+                </select>
+                <input class="form-control form-control-sm" name="note" maxlength="500" placeholder="Short note (optional), e.g. no internet at home this week" aria-label="Note">
+                <button class="btn btn-sm btn-primary" type="submit">Save follow-up</button>
+              </form>
+            </details>
+          <?php endif; ?>
         </article>
       <?php endforeach; ?>
     </div>

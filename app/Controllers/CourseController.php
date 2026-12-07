@@ -150,8 +150,39 @@ class CourseController extends Controller
             'c' => $c,
             'tpl' => ExploreTemplates::get($c['template']),
             'in' => Insights::forCourse($id),
+            'followups' => Followup::openByStudent($id),
+            'followupResults' => Followup::results($id),
             'useExplore' => true,
         ]);
+    }
+
+    /** The teacher records what they did for a flagged student; the reasons are taken from today's flags, not the form. */
+    public function logFollowup(int $id): void
+    {
+        $this->managed($id);
+        $studentId = (int)($_POST['user_id'] ?? 0);
+        $reasons = '';
+        foreach (Insights::forCourse($id)['flagged'] as $s) {
+            if ((int)$s['id'] === $studentId) $reasons = implode('; ', array_column($s['flags'], 0));
+        }
+        $ok = Followup::log($id, $studentId, (int)Auth::id(), (string)($_POST['action'] ?? ''), trim((string)($_POST['note'] ?? '')), $reasons);
+        flash($ok ? 'success' : 'danger', $ok
+            ? 'Follow-up saved. In ' . Followup::CHECK_DAYS . ' days this page will ask you to check whether it helped.'
+            : 'Could not save the follow-up. Choose what you did for a student of this course.');
+        $this->redirect("/teacher/courses/$id/insights#att-h");
+    }
+
+    /** Two weeks later: close the follow-up; it counts as "improved" if the student is no longer flagged. */
+    public function closeFollowup(int $id, int $followupId): void
+    {
+        $this->managed($id);
+        $open = array_column(Followup::openByStudent($id), null, 'id');
+        $f = $open[$followupId] ?? null;
+        $still = $f && in_array((int)$f['user_id'], array_map('intval', array_column(Insights::forCourse($id)['flagged'], 'id')), true);
+        if ($f && Followup::close($followupId, $id, $still)) {
+            flash('success', $still ? 'Closed. The student still needs help, so you may want to try another step.' : 'Closed. The student is no longer on the list.');
+        }
+        $this->redirect("/teacher/courses/$id/insights#att-h");
     }
 
     /** One row per student, ready for a spreadsheet. */

@@ -111,3 +111,4 @@ Table assignment_submissions { id int [pk, increment]  assignment_id int [ref: >
 // ---- Privacy ----
 Table consents { id int [pk, increment]  user_id int [ref: > users.id]  kind enum  version varchar  given_at datetime  withdrawn_at datetime } // kind: privacy, guardian (under 18), ai (18+, can be withdrawn)
 Table review_items { user_id int [ref: > users.id]  question_id int [ref: > topic_questions.id]  box int  due_on date } // spaced review: 1, 3, 7, 21 days
+Table student_followups { id int [pk, increment]  course_id int [ref: > courses.id]  user_id int [ref: > users.id]  teacher_id int [ref: > users.id]  action enum  note varchar  reasons varchar  created_at timestamp  check_on date  closed_at datetime  outcome enum } // teacher follow-up on a flagged student, checked after 14 days

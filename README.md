@@ -9,7 +9,7 @@ Built with PHP 8.1+ (OOP, mini MVC), MySQL, Bootstrap 5, vanilla JavaScript (Fet
 2. Create the database and tables: import `sql/schema.sql`, then `sql/seed.sql` (phpMyAdmin > Import).
    Upgrading a database made before the portals existed? Import `sql/migrate_portals.sql` once instead (renames `mentor` to `teacher` and adds `users.status`).
    Upgrading a database made before courses existed? Import `sql/migrate_explore.sql` once (adds the course / exploration tables and the default disciplines; existing data is untouched).
-   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql`, `sql/migrate_assignments.sql`, `sql/migrate_ai_grading.sql`, `sql/migrate_mcp.sql`, `sql/migrate_review_requests.sql`, `sql/migrate_age.sql`, `sql/migrate_consent.sql`, `sql/migrate_review_queue.sql` and `sql/migrate_resubmit.sql` once if your database is older than those features.
+   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql`, `sql/migrate_assignments.sql`, `sql/migrate_ai_grading.sql`, `sql/migrate_mcp.sql`, `sql/migrate_review_requests.sql`, `sql/migrate_age.sql`, `sql/migrate_consent.sql`, `sql/migrate_review_queue.sql`, `sql/migrate_resubmit.sql` and `sql/migrate_followups.sql` once if your database is older than those features.
    Optional demo content (a DSA, a Medical and a Business course): `php scripts/seed_explore_demo.php teacher@example.com`.
 3. Put your database login in `config/config.local.php`:
    ```php
@@ -55,6 +55,10 @@ A dark navy, glassmorphism theme with violet and cyan accents, layered over Boot
 ## Advanced features built
 
 Admin dashboard, Chart.js charts, CSV export, password reset with one-time token, profile photo upload with type/size checks, separate student/teacher/admin portals with role-based login and teacher approval, CSRF tokens, login attempt limits, password strength rules (8+ characters with a letter and a number, checked in the browser and on the server), strict session cookies and security headers, dark mode saved per user, and a small JSON API used by Fetch (`/api/...`).
+
+## From "needs help" to action
+
+Each reason on the class-progress "Needs attention" list (inactive, never opened, low check scores, behind the class, missed assignments) comes with a suggested step (`Insights::SUGGEST`). The teacher logs what they did (called, messaged, talked in person, contacted a parent) with a short note (`student_followups`). After 14 days the page asks "did it help?": it shows whether the student is still flagged, and the teacher closes the follow-up as helped or not. The page also shows how many follow-ups helped in the last 90 days.
 
 ## Feedback that says what to fix
 

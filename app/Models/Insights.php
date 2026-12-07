@@ -9,6 +9,14 @@ class Insights
     public const LOW_SCORE = 50;        // average check score below this (%) = struggling
     public const BEHIND_GAP = 30;       // this many points below the class's average completion = falling behind
     public const MIN_ANSWERS = 3;       // a question needs this many answers before it counts as "hard"
+    /** What the teacher can do for each kind of flag (shown next to the reason). */
+    public const SUGGEST = [
+        'never'    => 'Call or message them: check they can log in and know where to find the course.',
+        'inactive' => 'Check in personally and ask what is in the way (time, phone or internet, family). Agree one small next step.',
+        'low'      => 'Re-teach the weakest topic in a small group, then ask them to retry its "Check yourself".',
+        'behind'   => 'Agree a catch-up plan: two topics this week, and look again in 7 days.',
+        'missed'   => 'Ask about the missed work and offer a new deadline or a shorter version.',
+    ];
 
     // ---------------- recording ----------------
 
@@ -104,6 +112,17 @@ class Insights
             );
         }
 
+        // published assignments already past due (and due after the student joined) with no submission
+        $missed = [];
+        foreach (Database::all(
+            'SELECT e.user_id, COUNT(*) AS n FROM assignments a
+             JOIN course_enrollments e ON e.course_id = a.course_id
+             LEFT JOIN assignment_submissions s ON s.assignment_id = a.id AND s.user_id = e.user_id
+             WHERE a.course_id = ? AND a.is_published = 1 AND a.due_at < ? AND a.due_at > e.created_at AND s.id IS NULL
+             GROUP BY e.user_id',
+            [$courseId, date('Y-m-d H:i:s')]
+        ) as $r) $missed[(int)$r['user_id']] = (int)$r['n'];
+
         $nTopics = count($topicIds);
         $now = time();
         foreach ($students as &$s) {
@@ -113,6 +132,7 @@ class Insights
             $lasts = array_column($checks[$uid] ?? [], 'last');
             $s['avg_score'] = $lasts ? (int)round(array_sum($lasts) / count($lasts)) : null;
             $s['checks'] = count($lasts);
+            $s['missed'] = $missed[$uid] ?? 0;
             // last sign of life: a visit, a completed topic or a check attempt
             $stamps = array_filter(array_merge([$s['last_seen_at']], array_values($done[$uid] ?? []), array_column($checks[$uid] ?? [], 'at')));
             $s['last_active'] = $stamps ? max(array_map('strtotime', $stamps)) : null;
@@ -171,20 +191,23 @@ class Insights
         ];
     }
 
-    /** Plain-language reasons a student may need help: [text, severity 'high'|'medium']. */
+    /** Plain-language reasons a student may need help: [text, severity 'high'|'medium', kind (a SUGGEST key)]. */
     private static function flags(array $s, int $avgCompletion, int $nTopics): array
     {
         $f = [];
         if ($s['last_active'] === null) {
-            $f[] = ['Has not opened the course yet', 'high'];
+            $f[] = ['Has not opened the course yet', 'high', 'never'];
         } elseif ($s['idle_days'] >= self::INACTIVE_DAYS) {
-            $f[] = ['Inactive for ' . $s['idle_days'] . ' days', $s['idle_days'] >= 14 ? 'high' : 'medium'];
+            $f[] = ['Inactive for ' . $s['idle_days'] . ' days', $s['idle_days'] >= 14 ? 'high' : 'medium', 'inactive'];
         }
         if ($s['avg_score'] !== null && $s['avg_score'] < self::LOW_SCORE) {
-            $f[] = ['Low check scores (' . $s['avg_score'] . '%)', $s['avg_score'] < 35 ? 'high' : 'medium'];
+            $f[] = ['Low check scores (' . $s['avg_score'] . '%)', $s['avg_score'] < 35 ? 'high' : 'medium', 'low'];
         }
         if ($nTopics && $s['last_active'] !== null && $avgCompletion - $s['completion'] >= self::BEHIND_GAP) {
-            $f[] = ['Behind the class (' . $s['completion'] . '% done vs ' . $avgCompletion . '% average)', 'medium'];
+            $f[] = ['Behind the class (' . $s['completion'] . '% done vs ' . $avgCompletion . '% average)', 'medium', 'behind'];
+        }
+        if ($s['missed'] > 0) {
+            $f[] = ['Missed ' . $s['missed'] . ' assignment' . ($s['missed'] > 1 ? 's' : ''), $s['missed'] > 1 ? 'high' : 'medium', 'missed'];
         }
         return $f;
     }

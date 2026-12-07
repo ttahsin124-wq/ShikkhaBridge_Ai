@@ -8,6 +8,7 @@
       <ul>
         <li>Your name, email, password (stored scrambled, never readable), profile picture and short bio.</li>
         <li>For students: date of birth, the courses you join, quiz and checkpoint answers, progress, assignment work you upload, grades and teacher feedback, and messages in study groups.</li>
+        <li>Short notes your teacher writes when they follow up with you (for example "called, no internet this week").</li>
         <li>Security logs: failed logins and password-reset requests.</li>
         <li>We do <strong>not</strong> keep your AI tutor conversations.</li>
       </ul>
@@ -44,6 +45,7 @@
       <ul>
         <li>আপনার নাম, ইমেইল, পাসওয়ার্ড (গোপন সংকেতে রাখা, কেউ পড়তে পারে না), ছবি ও ছোট পরিচিতি।</li>
         <li>শিক্ষার্থীদের জন্য: জন্মতারিখ, যে কোর্সে যোগ দিয়েছেন, কুইজ ও চেকপয়েন্টের উত্তর, অগ্রগতি, জমা দেওয়া অ্যাসাইনমেন্ট, নম্বর ও শিক্ষকের মন্তব্য, স্টাডি গ্রুপের বার্তা।</li>
+        <li>শিক্ষক আপনার খোঁজ নেওয়ার পর যে ছোট নোট লেখেন (যেমন "ফোন করেছি, এই সপ্তাহে ইন্টারনেট নেই")।</li>
         <li>নিরাপত্তা লগ: ব্যর্থ লগইন ও পাসওয়ার্ড রিসেটের অনুরোধ।</li>
         <li>AI টিউটরের সাথে আপনার কথোপকথন আমরা রাখি <strong>না</strong>।</li>
       </ul>

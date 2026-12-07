@@ -106,6 +106,8 @@ $router->post('/teacher/courses/{id}/students/{uid}/remove', [CourseController::
 $router->post('/teacher/courses/{id}/subjects', [CourseController::class, 'storeSubject']);
 $router->get('/teacher/courses/{id}/insights', [CourseController::class, 'insights']);
 $router->get('/teacher/courses/{id}/insights.csv', [CourseController::class, 'insightsCsv']);
+$router->post('/teacher/courses/{id}/followups', [CourseController::class, 'logFollowup']);
+$router->post('/teacher/courses/{id}/followups/{fid}/close', [CourseController::class, 'closeFollowup']);
 $router->get('/teacher/courses/{id}/assignments', [AssignmentController::class, 'index']);
 $router->post('/teacher/courses/{id}/assignments', [AssignmentController::class, 'store']);
 $router->get('/teacher/assignments/{id}', [AssignmentController::class, 'submissions']);
