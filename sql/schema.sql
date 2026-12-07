@@ -337,6 +337,8 @@ CREATE TABLE assignment_submissions (
   ai_report TEXT NULL,
   ai_graded_at DATETIME NULL,
   graded_source ENUM('ai','teacher') NULL,
+  review_requested_at DATETIME NULL,
+  review_note VARCHAR(500) NULL,
   UNIQUE KEY uq_submission (assignment_id, user_id),
   FOREIGN KEY (assignment_id) REFERENCES assignments(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,

@@ -60,7 +60,10 @@ $lang = Auth::user()['language_pref'] ?? 'en';
         </div>
       <?php endforeach; ?>
       <?php if (!empty($rep['steps'])): ?><p class="small text-body-secondary mt-2 mb-0"><?= e(implode(' -> ', $rep['steps'])) ?><?= !empty($rep['file_read']) ? ' · file read by AI' : ($s['file_name'] ? ' · file not readable by AI' : '') ?></p><?php endif; ?>
-      <p class="small mt-2 mb-2"><?= $s['graded_source'] === 'teacher' ? 'You graded this yourself; the student sees your grade.' : ($s['graded_source'] === 'ai' ? 'The student currently sees the AI score. Saving below replaces it with your grade.' : 'The student has no score yet. Grade it below.') ?></p>
+      <?php if ($s['review_requested_at']): ?>
+        <div class="ai-flags mb-2"><?= icon('history') ?> <strong>The student asked you to review this score</strong> (<?= e(format_date($s['review_requested_at'])) ?>)<?= $s['review_note'] ? ': "' . e($s['review_note']) . '"' : '.' ?></div>
+      <?php endif; ?>
+      <p class="small mt-2 mb-2"><?= $s['graded_source'] === 'teacher' ? 'You graded this yourself; the student sees your grade.' : ($s['graded_source'] === 'ai' ? 'The student sees this AI score marked as provisional. Check it, then press Save below to confirm it (or change it first).' : 'The student has no score yet. Grade it below.') ?></p>
       <?php if ($s['graded_source'] !== 'teacher'): ?>
         <form method="post" action="<?= url('/teacher/submissions/' . (int)$s['id'] . '/ai-recheck') ?>"><?= Csrf::field() ?><button class="btn btn-sm btn-outline-secondary" type="submit"><?= icon('history') ?> Re-run AI check</button></form>
       <?php endif; ?>

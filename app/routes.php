@@ -60,6 +60,7 @@ $router->post('/explore/comments/{id}/delete', [ExploreController::class, 'delet
 // Assignments: students view and submit; files only via the permission-checked download route
 $router->get('/assignments/{id}', [AssignmentController::class, 'show']);
 $router->post('/assignments/{id}/submit', [AssignmentController::class, 'submit']);
+$router->post('/assignments/{id}/review-request', [AssignmentController::class, 'requestReview']);
 $router->get('/submissions/{id}/file', [AssignmentController::class, 'download']);
 
 // ---------- Student portal ----------

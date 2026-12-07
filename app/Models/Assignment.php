@@ -8,6 +8,8 @@ class Assignment
 {
     public const MAX_RUBRIC_ROWS = 10;
     public const DUE_SOON_DAYS = 7;
+    /** Work the teacher still has to look at: ungraded, or an AI score that is provisional until the teacher confirms it. */
+    private const NEEDS_TEACHER = "(s.grade IS NULL OR s.graded_source = 'ai')";
     private const OFFICE_EXT = ['docx', 'pptx', 'xlsx'];   // zip-based files finfo may report as zip/octet-stream
 
     // ---------------- assignments ----------------
@@ -30,7 +32,7 @@ class Assignment
         return Database::all(
             'SELECT a.id, a.title, a.due_at, a.max_points, a.is_published, a.allow_late,
                 (SELECT COUNT(*) FROM assignment_submissions s WHERE s.assignment_id = a.id) AS submitted,
-                (SELECT COUNT(*) FROM assignment_submissions s WHERE s.assignment_id = a.id AND s.grade IS NULL) AS to_grade,
+                (SELECT COUNT(*) FROM assignment_submissions s WHERE s.assignment_id = a.id AND ' . self::NEEDS_TEACHER . ') AS to_grade,
                 m.id AS my_submission_id, m.submitted_at AS my_submitted_at, m.is_late AS my_is_late, m.grade AS my_grade
              FROM assignments a
              LEFT JOIN assignment_submissions m ON m.assignment_id = a.id AND m.user_id = ?
@@ -93,9 +95,9 @@ class Assignment
     public static function submissions(int $assignmentId): array
     {
         return Database::all(
-            'SELECT s.id, s.user_id, s.submitted_at, s.is_late, s.grade, s.file_name, s.graded_at, s.graded_source, s.ai_status, s.ai_report, u.name AS student_name, u.email AS student_email
+            'SELECT s.id, s.user_id, s.submitted_at, s.is_late, s.grade, s.file_name, s.graded_at, s.graded_source, s.ai_status, s.ai_report, s.review_requested_at, u.name AS student_name, u.email AS student_email
              FROM assignment_submissions s JOIN users u ON u.id = s.user_id
-             WHERE s.assignment_id = ? ORDER BY s.grade IS NOT NULL, s.submitted_at',
+             WHERE s.assignment_id = ? ORDER BY s.review_requested_at IS NULL, s.grade IS NOT NULL, s.graded_source = \'teacher\', s.submitted_at',
             [$assignmentId]
         );
     }
@@ -115,7 +117,7 @@ class Assignment
     public static function ungradedIds(int $assignmentId): array
     {
         return array_map('intval', array_column(Database::all(
-            'SELECT id FROM assignment_submissions WHERE assignment_id = ? AND grade IS NULL ORDER BY submitted_at, id', [$assignmentId]
+            'SELECT s.id FROM assignment_submissions s WHERE s.assignment_id = ? AND ' . self::NEEDS_TEACHER . ' ORDER BY s.submitted_at, s.id', [$assignmentId]
         ), 'id'));
     }
 
@@ -150,7 +152,8 @@ class Assignment
     public static function grade(int $submissionId, int $teacherId, int $grade, array $scores, string $feedback): void
     {
         Database::execute(
-            "UPDATE assignment_submissions SET grade = ?, rubric_scores = ?, feedback = ?, graded_by = ?, graded_at = ?, graded_source = 'teacher' WHERE id = ?",
+            "UPDATE assignment_submissions SET grade = ?, rubric_scores = ?, feedback = ?, graded_by = ?, graded_at = ?, graded_source = 'teacher',
+               review_requested_at = NULL, review_note = NULL WHERE id = ?",
             [$grade, $scores ? json_encode(array_values($scores)) : null, $feedback !== '' ? $feedback : null, $teacherId, date('Y-m-d H:i:s'), $submissionId]
         );
     }
@@ -166,6 +169,16 @@ class Assignment
      * Stores the AI grading agent's result. A successful check also becomes the grade the student sees
      * (graded_source = 'ai'); a teacher's later grade replaces it. Failed/skipped checks leave the grade empty.
      */
+    /** A student asks the teacher to look at their provisional AI score again; false if not allowed or already asked. */
+    public static function requestReview(int $submissionId, string $note): bool
+    {
+        return Database::execute(
+            "UPDATE assignment_submissions SET review_requested_at = ?, review_note = ?
+             WHERE id = ? AND graded_source = 'ai' AND review_requested_at IS NULL",
+            [date('Y-m-d H:i:s'), $note !== '' ? $note : null, $submissionId]
+        ) > 0;
+    }
+
     public static function saveAiResult(int $submissionId, array $r): void
     {
         $now = date('Y-m-d H:i:s');
@@ -204,7 +217,7 @@ class Assignment
     public static function toGradeCount(int $courseId): int
     {
         return (int)Database::value(
-            'SELECT COUNT(*) FROM assignment_submissions s JOIN assignments a ON a.id = s.assignment_id WHERE a.course_id = ? AND s.grade IS NULL',
+            'SELECT COUNT(*) FROM assignment_submissions s JOIN assignments a ON a.id = s.assignment_id WHERE a.course_id = ? AND ' . self::NEEDS_TEACHER,
             [$courseId]
         );
     }

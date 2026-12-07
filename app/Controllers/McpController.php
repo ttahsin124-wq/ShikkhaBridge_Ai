@@ -180,6 +180,7 @@ class McpController extends Controller
                 'submission_id' => (int)$s['id'], 'student' => $s['student_name'], 'submitted_at' => $s['submitted_at'],
                 'late' => (bool)$s['is_late'], 'grade' => $s['grade'] === null ? null : (int)$s['grade'],
                 'graded_by' => $s['graded_source'], 'ai_check' => $s['ai_status'], 'has_file' => $s['file_name'] !== null,
+                'review_requested' => $s['review_requested_at'] !== null,
             ], Assignment::submissions($assignmentId)),
             'not_submitted' => array_column(Assignment::notSubmitted($assignmentId, (int)$a['course_id']), 'name'),
         ];
@@ -249,7 +250,7 @@ class McpController extends Controller
         $id = fn(string $key, string $desc) => ['type' => 'object', 'properties' => [$key => ['type' => 'integer', 'description' => $desc]], 'required' => [$key]];
         return [
             ['name' => 'list_my_courses', 'title' => 'List my courses', 'annotations' => $read,
-             'description' => 'Courses this teacher manages, with student counts and how many submissions still need grading. Use it first to get course ids.',
+             'description' => 'Courses this teacher manages, with student counts and how many submissions still need the teacher (ungraded, or an AI score waiting for the teacher to confirm). Use it first to get course ids.',
              'inputSchema' => ['type' => 'object', 'properties' => new stdClass()]],
             ['name' => 'class_progress', 'title' => 'Class progress', 'annotations' => $read,
              'description' => 'How a class is doing: summary numbers, students who need help (with reasons), hardest topics, most-missed check questions and every student\'s progress.',

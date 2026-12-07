@@ -271,9 +271,24 @@ class AssignmentController extends Controller
         $r = $this->runAutoGrader($a, $sub, Auth::user()['language_pref'] ?? 'en');
         $late = Assignment::isLate($a) ? ' (late)' : '';
         flash('success', $r['status'] === 'graded'
-            ? "Submitted{$late} and checked by AI: " . (int)$r['grade'] . ' / ' . (int)$a['max_points'] . '. Your teacher can still adjust it.'
+            ? "Submitted{$late} and checked by AI: " . (int)$r['grade'] . ' / ' . (int)$a['max_points'] . ' (provisional). Your teacher will confirm or change it.'
             : "Submitted{$late}. Your teacher will grade it.");
         $this->redirect($back);
+    }
+
+    /** The student asks the teacher to re-check a provisional AI score (once per submission). */
+    public function requestReview(int $id): void
+    {
+        $this->requireRole('student');
+        $this->assignmentForMember($id);
+        $sub = Assignment::submissionFor($id, Auth::id());
+        $note = mb_substr(trim((string)($_POST['note'] ?? '')), 0, 500);
+        if (!$sub || $sub['graded_source'] !== 'ai' || !Assignment::requestReview((int)$sub['id'], $note)) {
+            flash('warning', 'A review can only be requested once, for a score the AI gave.');
+        } else {
+            flash('success', 'Review requested. Your teacher will check your work and confirm or change the score.');
+        }
+        $this->redirect("/assignments/$id");
     }
 
     /** Runs the AI grading agent and stores its result; never throws (a failure just leaves grading to the teacher). */

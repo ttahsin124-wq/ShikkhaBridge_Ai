@@ -46,7 +46,9 @@ foreach ($subs as $s) { if ($s['grade'] === null) { $firstUngraded = $s; break; 
               <td><strong><?= e($s['student_name']) ?></strong><div class="small text-body-secondary"><?= e($s['student_email']) ?></div></td>
               <td>
                 <?php $fl = count(json_decode((string)$s['ai_report'], true)['flags'] ?? []); ?>
-                <?php if ($s['grade'] !== null): ?><span class="asg-status is-graded"><?= $s['graded_source'] === 'ai' ? 'AI graded' : 'Graded' ?></span>
+                <?php if ($s['review_requested_at']): ?><span class="asg-status is-late"><?= icon('history') ?> Review requested</span><?php endif; ?>
+                <?php if ($s['graded_source'] === 'ai'): ?><span class="asg-status is-submitted">AI score · confirm</span>
+                <?php elseif ($s['grade'] !== null): ?><span class="asg-status is-graded">Graded</span>
                 <?php else: ?><span class="asg-status is-submitted">To grade</span><?php endif; ?>
                 <?php if ((int)$s['is_late']): ?><span class="asg-status is-late">Late</span><?php endif; ?>
                 <?php if ($fl): ?><span class="asg-status is-late" title="The AI flagged something to check"><?= icon('target') ?> <?= $fl ?> flag<?= $fl === 1 ? '' : 's' ?></span><?php endif; ?>
@@ -55,7 +57,7 @@ foreach ($subs as $s) { if ($s['grade'] === null) { $firstUngraded = $s; break; 
               <td class="small"><?= e(format_date($s['submitted_at'])) ?></td>
               <td class="small"><?php if ($s['file_name']): ?><a href="<?= url('/submissions/' . (int)$s['id'] . '/file') ?>"><?= icon('book') ?> <?= e($s['file_name']) ?></a><?php else: ?><span class="text-body-secondary">none</span><?php endif; ?></td>
               <td class="text-end"><?= $s['grade'] !== null ? (int)$s['grade'] . ' / ' . (int)$a['max_points'] : '–' ?></td>
-              <td class="text-end"><a class="btn btn-sm <?= $s['grade'] === null ? 'btn-primary' : 'btn-outline-secondary' ?>" href="<?= url('/teacher/submissions/' . (int)$s['id']) ?>"><?= $s['grade'] === null ? 'Grade' : 'Regrade' ?></a></td>
+              <td class="text-end"><a class="btn btn-sm <?= $s['graded_source'] !== 'teacher' ? 'btn-primary' : 'btn-outline-secondary' ?>" href="<?= url('/teacher/submissions/' . (int)$s['id']) ?>"><?= $s['grade'] === null ? 'Grade' : ($s['graded_source'] === 'ai' ? 'Check' : 'Regrade') ?></a></td>
             </tr>
           <?php endforeach; ?>
         </tbody>

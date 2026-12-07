@@ -54,10 +54,10 @@ $accept = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.zip';
 
     <?php if ($graded): ?>
       <section class="card" aria-labelledby="res-h"><div class="card-body">
-        <h2 class="h6 text-body-secondary text-uppercase" id="res-h">Your grade</h2>
-        <div class="grade-big"><?= (int)$sub['grade'] ?><span> / <?= (int)$a['max_points'] ?></span></div>
         <?php $byAi = $sub['graded_source'] === 'ai'; $aiRows = $byAi ? ($sub['ai_report']['criteria'] ?? []) : []; ?>
-        <p class="small mb-2 <?= $byAi ? 'ai-draft-note' : 'text-body-secondary' ?>"><?= $byAi ? icon('sparkles') . ' Checked by AI right after you submitted' . (!empty($sub['ai_report']['file_read']) ? ' (it read your typed answer and your file)' : '') . '. Your teacher can still adjust it.' : icon('check') . ' Graded by your teacher.' ?></p>
+        <h2 class="h6 text-body-secondary text-uppercase" id="res-h"><?= $byAi ? 'Your provisional grade' : 'Your grade' ?></h2>
+        <div class="grade-big"><?= (int)$sub['grade'] ?><span> / <?= (int)$a['max_points'] ?></span><?php if ($byAi): ?> <span class="asg-status is-submitted align-middle">Provisional</span><?php endif; ?></div>
+        <p class="small mb-2 <?= $byAi ? 'ai-draft-note' : 'text-body-secondary' ?>"><?= $byAi ? icon('sparkles') . ' Checked by AI right after you submitted' . (!empty($sub['ai_report']['file_read']) ? ' (it read your typed answer and your file)' : '') . '. AI can make mistakes, so this score is provisional until your teacher confirms or changes it.' : icon('check') . ' Confirmed by your teacher.' ?></p>
         <?php if ($byAi && !empty($sub['ai_report']['file_summary'])): ?><p class="small text-body-secondary mb-2"><?= icon('book') ?> What the AI saw in your file: <?= e($sub['ai_report']['file_summary']) ?></p><?php endif; ?>
         <?php if ($a['rubric'] && $sub['rubric_scores']): ?>
           <ul class="list-unstyled link-list mt-2">
@@ -70,6 +70,21 @@ $accept = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.zip';
           </ul>
         <?php endif; ?>
         <?php if ($sub['feedback']): ?><h3 class="h6 mt-3">Feedback</h3><div class="xp-prose"><?= rich_text($sub['feedback']) ?></div><?php endif; ?>
+        <?php if ($byAi && !$manage): ?>
+          <?php if ($sub['review_requested_at']): ?>
+            <p class="small mt-3 mb-0"><?= icon('history') ?> You asked your teacher to review this score on <?= e(format_date($sub['review_requested_at'])) ?>. They will confirm or change it.</p>
+          <?php else: ?>
+            <details class="mt-3">
+              <summary class="small">Think the AI got something wrong? Ask your teacher to review it</summary>
+              <form method="post" action="<?= url('/assignments/' . (int)$a['id'] . '/review-request') ?>" class="mt-2">
+                <?= Csrf::field() ?>
+                <label class="form-label small" for="review-note">What should your teacher look at? (optional)</label>
+                <textarea class="form-control mb-2" id="review-note" name="note" rows="3" maxlength="500" placeholder="e.g. My file shows the full BFS order on page 2."></textarea>
+                <button class="btn btn-sm btn-outline-primary" type="submit">Request a review</button>
+              </form>
+            </details>
+          <?php endif; ?>
+        <?php endif; ?>
       </div></section>
     <?php endif; ?>
 

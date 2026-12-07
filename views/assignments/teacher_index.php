@@ -38,7 +38,7 @@
         </div>
         <div class="asg-row-stats">
           <span class="small"><strong><?= (int)$it['submitted'] ?></strong> / <?= (int)$students ?> submitted</span>
-          <?php if ((int)$it['to_grade']): ?><span class="score-pill is-mid"><?= (int)$it['to_grade'] ?> to grade</span><?php endif; ?>
+          <?php if ((int)$it['to_grade']): ?><span class="score-pill is-mid"><?= (int)$it['to_grade'] ?> to check</span><?php endif; ?>
         </div>
         <div class="asg-row-actions">
           <a class="btn btn-sm btn-primary" href="<?= url('/teacher/assignments/' . (int)$it['id']) ?>"><?= (int)$it['to_grade'] ? 'Grade' : 'Open' ?></a>

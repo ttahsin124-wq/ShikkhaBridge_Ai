@@ -96,7 +96,7 @@ $hasInsights = $summary['answers'] || $topics || $hardest;
           <span class="course-hint is-<?= $hint[1] ?>"><?= icon($hint[1] === 'ok' ? 'check' : 'arrow-right') ?> <?= e($hint[0]) ?></span>
         </a>
         <?php if ($c['to_grade']): ?>
-          <a class="course-progress-link is-grade" href="<?= url('/teacher/courses/' . (int)$c['id'] . '/assignments') ?>"><?= icon('book') ?> <?= (int)$c['to_grade'] ?> submission<?= $c['to_grade'] === 1 ? '' : 's' ?> to grade</a>
+          <a class="course-progress-link is-grade" href="<?= url('/teacher/courses/' . (int)$c['id'] . '/assignments') ?>"><?= icon('book') ?> <?= (int)$c['to_grade'] ?> submission<?= $c['to_grade'] === 1 ? '' : 's' ?> to check</a>
         <?php endif; ?>
         <?php if ((int)$c['student_count']): ?>
           <a class="course-progress-link<?= $c['attention'] ? ' is-alert' : '' ?>" href="<?= url('/teacher/courses/' . (int)$c['id'] . '/insights') ?>">
