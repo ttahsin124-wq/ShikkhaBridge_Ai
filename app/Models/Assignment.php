@@ -169,6 +169,18 @@ class Assignment
      * Stores the AI grading agent's result. A successful check also becomes the grade the student sees
      * (graded_source = 'ai'); a teacher's later grade replaces it. Failed/skipped checks leave the grade empty.
      */
+    /** Published assignments in the student's published courses (the AI tutor won't solve these). */
+    public static function publishedForStudent(int $userId): array
+    {
+        return Database::all(
+            'SELECT a.title, a.instructions FROM assignments a
+             JOIN course_enrollments e ON e.course_id = a.course_id AND e.user_id = ?
+             JOIN courses c ON c.id = a.course_id
+             WHERE a.is_published = 1 AND c.is_published = 1',
+            [$userId]
+        );
+    }
+
     /** A student asks the teacher to look at their provisional AI score again; false if not allowed or already asked. */
     public static function requestReview(int $submissionId, string $note): bool
     {

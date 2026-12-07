@@ -1,5 +1,5 @@
 <h1 class="h3 mb-1">AI Tutor</h1>
-<p class="text-body-secondary">Answers use <?= Auth::user()['language_pref'] === 'en' ? 'English' : 'Bangla' ?> (change this in your profile). The AI can make mistakes, so verify important facts with your teacher or textbook.</p>
+<p class="text-body-secondary">Answers use <?= Auth::user()['language_pref'] === 'en' ? 'English' : 'Bangla' ?> (change this in your profile). The AI can make mistakes, so verify important facts with your teacher or textbook. For homework problems it gives hints and the first step, not the final answer, so you still learn by solving it.</p>
 
 <div class="row g-4">
   <div class="col-lg-6">
