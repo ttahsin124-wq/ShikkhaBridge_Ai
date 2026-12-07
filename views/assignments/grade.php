@@ -16,6 +16,7 @@ $lang = Auth::user()['language_pref'] ?? 'en';
     <p class="text-body-secondary mb-0">
       Submitted <?= e(format_date($s['submitted_at'])) ?>
       <?php if ((int)$s['is_late']): ?><span class="asg-status is-late ms-1">Late</span><?php endif; ?>
+      <?php if ((int)$s['attempt'] === 2): ?><span class="asg-status is-submitted ms-1">Resubmitted</span><?php endif; ?>
       <?php if ($s['grade'] !== null): ?><span class="asg-status is-graded ms-1">Graded <?= (int)$s['grade'] ?>/<?= (int)$a['max_points'] ?></span><?php endif; ?>
     </p>
   </div>
@@ -33,6 +34,16 @@ $lang = Auth::user()['language_pref'] ?? 'en';
           <span class="flex-grow-1"><strong class="d-block text-break"><?= e($s['file_name']) ?></strong><span class="small text-body-secondary"><?= (int)$s['file_size'] < 1024 ? (int)$s['file_size'] . ' bytes' : ((int)$s['file_size'] < 1048576 ? number_format($s['file_size'] / 1024, 0) . ' KB' : number_format($s['file_size'] / 1048576, 1) . ' MB') ?> · download</span></span>
           <?= icon('external') ?>
         </a>
+      <?php endif; ?>
+      <?php if ((int)$s['attempt'] === 2): ?>
+        <details class="mt-4 border-top pt-3">
+          <summary class="small"><?= icon('history') ?> First version (handed in <?= e(format_date($s['previous_submitted_at'])) ?><?= $s['previous_grade'] !== null ? ', graded ' . (int)$s['previous_grade'] . '/' . (int)$a['max_points'] : '' ?>)</summary>
+          <div class="mt-2">
+            <?php if ($s['previous_body']): ?><div class="xp-prose small"><?= rich_text($s['previous_body']) ?></div><?php endif; ?>
+            <?php if ($s['previous_file_name']): ?><a class="small" href="<?= url('/submissions/' . (int)$s['id'] . '/file?v=1') ?>"><?= icon('book') ?> <?= e($s['previous_file_name']) ?></a><?php endif; ?>
+            <?php if ($s['previous_feedback']): ?><h3 class="h6 mt-3">Feedback on the first version</h3><div class="xp-prose small"><?= rich_text($s['previous_feedback']) ?></div><?php endif; ?>
+          </div>
+        </details>
       <?php endif; ?>
       <details class="mt-4"><summary class="small text-body-secondary">Show the assignment instructions</summary><div class="xp-prose small mt-2"><?= rich_text($a['instructions']) ?></div></details>
     </div></section>

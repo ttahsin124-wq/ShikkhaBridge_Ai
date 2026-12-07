@@ -46,13 +46,13 @@ class Assignment
     {
         $p = [trim($d['title']), trim($d['instructions']), $d['due_at'] ?: null, (int)$d['max_points'],
               $rubric ? json_encode($rubric, JSON_UNESCAPED_UNICODE) : null,
-              !empty($d['allow_late']) ? 1 : 0, !empty($d['allow_file']) ? 1 : 0, !empty($d['is_published']) ? 1 : 0];
+              !empty($d['allow_late']) ? 1 : 0, !empty($d['allow_file']) ? 1 : 0, !empty($d['is_published']) ? 1 : 0, !empty($d['allow_resubmit']) ? 1 : 0];
         if ($id) {
-            Database::execute('UPDATE assignments SET title=?, instructions=?, due_at=?, max_points=?, rubric=?, allow_late=?, allow_file=?, is_published=? WHERE id=?', [...$p, $id]);
+            Database::execute('UPDATE assignments SET title=?, instructions=?, due_at=?, max_points=?, rubric=?, allow_late=?, allow_file=?, is_published=?, allow_resubmit=? WHERE id=?', [...$p, $id]);
             return $id;
         }
         return Database::insert(
-            'INSERT INTO assignments (title, instructions, due_at, max_points, rubric, allow_late, allow_file, is_published, course_id, created_by) VALUES (?,?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO assignments (title, instructions, due_at, max_points, rubric, allow_late, allow_file, is_published, allow_resubmit, course_id, created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
             [...$p, $courseId, $userId]
         );
     }
@@ -62,9 +62,11 @@ class Assignment
     {
         $a = self::find($id);
         if (!$a) return;
-        $files = Database::all('SELECT file_stored FROM assignment_submissions WHERE assignment_id = ? AND file_stored IS NOT NULL', [$id]);
+        $files = Database::all('SELECT file_stored, previous_file_stored FROM assignment_submissions WHERE assignment_id = ?', [$id]);
         Database::execute('DELETE FROM assignments WHERE id = ?', [$id]);
-        foreach ($files as $f) self::removeFile((int)$a['course_id'], $f['file_stored']);
+        foreach ($files as $f) {
+            foreach (array_unique(array_filter([$f['file_stored'], $f['previous_file_stored']])) as $stored) self::removeFile((int)$a['course_id'], $stored);
+        }
     }
 
     public static function toggle(int $id): bool
@@ -95,7 +97,7 @@ class Assignment
     public static function submissions(int $assignmentId): array
     {
         return Database::all(
-            'SELECT s.id, s.user_id, s.submitted_at, s.is_late, s.grade, s.file_name, s.graded_at, s.graded_source, s.ai_status, s.ai_report, s.review_requested_at, u.name AS student_name, u.email AS student_email
+            'SELECT s.id, s.user_id, s.submitted_at, s.is_late, s.grade, s.file_name, s.graded_at, s.graded_source, s.ai_status, s.ai_report, s.review_requested_at, s.attempt, u.name AS student_name, u.email AS student_email
              FROM assignment_submissions s JOIN users u ON u.id = s.user_id
              WHERE s.assignment_id = ? ORDER BY s.review_requested_at IS NULL, s.grade IS NOT NULL, s.graded_source = \'teacher\', s.submitted_at',
             [$assignmentId]
@@ -147,6 +149,34 @@ class Assignment
         if ($stored && $old && $old['file_stored'] && $old['file_stored'] !== $stored['stored']) {
             self::removeFile((int)$assignment['course_id'], $old['file_stored']);
         }
+    }
+
+    /** Graded work can be improved and handed in once more when the teacher allows it. */
+    public static function canResubmit(array $assignment, ?array $sub): bool
+    {
+        return $sub && $sub['grade'] !== null && (int)$assignment['allow_resubmit'] && (int)$sub['attempt'] === 1;
+    }
+
+    /**
+     * Second attempt: the first version (answer, file, grade, feedback) moves to previous_* for the teacher,
+     * and the submission is ungraded again. Lateness of the first attempt is kept.
+     * MySQL applies SET left to right, so previous_* copy the old values before they are replaced.
+     */
+    public static function resubmit(array $sub, string $body, ?array $stored): void
+    {
+        Database::execute(
+            "UPDATE assignment_submissions SET
+               previous_body = body, previous_file_stored = file_stored, previous_file_name = file_name, previous_file_mime = file_mime,
+               previous_grade = grade, previous_feedback = feedback, previous_submitted_at = submitted_at, attempt = 2,
+               body = ?, file_stored = COALESCE(?, file_stored), file_name = COALESCE(?, file_name),
+               file_size = COALESCE(?, file_size), file_mime = COALESCE(?, file_mime), submitted_at = ?,
+               grade = NULL, rubric_scores = NULL, feedback = NULL, graded_by = NULL, graded_at = NULL, graded_source = NULL,
+               ai_status = 'none', ai_grade = NULL, ai_scores = NULL, ai_report = NULL, ai_graded_at = NULL,
+               review_requested_at = NULL, review_note = NULL
+             WHERE id = ? AND attempt = 1",
+            [$body !== '' ? $body : null, $stored['stored'] ?? null, $stored['name'] ?? null, $stored['size'] ?? null, $stored['mime'] ?? null,
+             date('Y-m-d H:i:s'), (int)$sub['id']]
+        );
     }
 
     public static function grade(int $submissionId, int $teacherId, int $grade, array $scores, string $feedback): void

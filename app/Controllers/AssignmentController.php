@@ -148,6 +148,7 @@ class AssignmentController extends Controller
             'title' => trim((string)($in['title'] ?? '')), 'instructions' => trim((string)($in['instructions'] ?? '')),
             'due_at' => $due, 'max_points' => (int)$points,
             'allow_late' => !empty($in['allow_late']), 'allow_file' => !empty($in['allow_file']), 'is_published' => !empty($in['is_published']),
+            'allow_resubmit' => !empty($in['allow_resubmit']),
         ];
         return [$d, $rubric, $errors];
     }
@@ -249,11 +250,12 @@ class AssignmentController extends Controller
         [$a, $c] = $this->assignmentForMember($id);
         $back = "/assignments/$id";
         $old = Assignment::submissionFor($id, Auth::id());
-        if ($old && $old['grade'] !== null) {
+        $again = Assignment::canResubmit($a, $old);
+        if ($old && $old['grade'] !== null && !$again) {
             flash('danger', 'This assignment is already graded. Ask your teacher if you need to resubmit.');
             $this->redirect($back);
         }
-        if (Assignment::isLate($a) && !(int)$a['allow_late']) {
+        if (!$again && Assignment::isLate($a) && !(int)$a['allow_late']) {
             flash('danger', 'The deadline has passed and this assignment does not accept late work.');
             $this->redirect($back);
         }
@@ -268,11 +270,13 @@ class AssignmentController extends Controller
         if ($body === '' && !$stored && !($old && $old['file_stored'])) {
             $this->withErrors(['body' => 'Write your answer or attach a file.'], $_POST, $back);
         }
-        Assignment::submit($a, Auth::id(), $body, $stored);
+        if ($again) Assignment::resubmit($old, $body, $stored);
+        else Assignment::submit($a, Auth::id(), $body, $stored);
         // the AI grading agent checks the work right away; the student sees the score on the next page
         $sub = Assignment::submissionFor($id, Auth::id()) + ['course_id' => (int)$c['id']];
         $r = $this->runAutoGrader($a, $sub, Auth::user()['language_pref'] ?? 'en');
-        $late = Assignment::isLate($a) ? ' (late)' : '';
+        $late = Assignment::isLate($a) && !$again ? ' (late)' : '';
+        if ($again) $late = ' your improved work';
         flash('success', $r['status'] === 'graded'
             ? "Submitted{$late} and checked by AI: " . (int)$r['grade'] . ' / ' . (int)$a['max_points'] . ' (provisional). Your teacher will confirm or change it.'
             : "Submitted{$late}. Your teacher will grade it.");
@@ -340,6 +344,9 @@ class AssignmentController extends Controller
         $s = Assignment::submission($id) ?? $this->abort(404);
         $c = Course::find((int)$s['course_id']) ?? $this->abort(404);
         if ((int)$s['user_id'] !== Auth::id() && !Course::canManage($c)) $this->abort(403, 'You cannot open this file.');
+        if (($_GET['v'] ?? '') === '1') {   // the first version of a resubmitted assignment
+            $s = ['file_stored' => $s['previous_file_stored'], 'file_name' => $s['previous_file_name'], 'file_mime' => $s['previous_file_mime'], 'course_id' => $s['course_id']];
+        }
         $path = Assignment::filePath($s) ?? $this->abort(404, 'The file is no longer available.');
         $name = $s['file_name'] ?: basename($path);
         header('Content-Type: ' . ($s['file_mime'] ?: 'application/octet-stream'));

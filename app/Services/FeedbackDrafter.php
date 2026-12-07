@@ -29,7 +29,7 @@ class FeedbackDrafter
             $raw = $this->ai->generate($prompt . "\n\nIMPORTANT: write the feedback in Bengali script (বাংলা), not Latin letters.", true, 75, $model);
         }
         $data = $this->parse($raw);
-        $feedback = mb_substr(trim(strip_tags((string)($data['feedback'] ?? ''))), 0, 3000);
+        $feedback = mb_substr(trim(strip_tags(is_scalar($data['feedback'] ?? null) ? (string)$data['feedback'] : '')), 0, 3000);
         if ($feedback === '') throw new RuntimeException('The AI answer did not contain feedback.');
 
         $scores = null;
@@ -55,17 +55,19 @@ class FeedbackDrafter
             ? '{"feedback":"...","scores":[' . implode(',', array_fill(0, count($rubric), 'n')) . ']}  (one score per rubric row, in order)'
             : '{"feedback":"...","scores":null}';
 
-        return "You are an experienced, kind university teacher in Bangladesh giving feedback on a student's assignment.\n"
+        return "You are an experienced, kind teacher in Bangladesh giving feedback on a student's assignment.\n"
             . 'Assignment: ' . $a['title'] . "\n"
             . "Instructions:\n" . mb_substr($a['instructions'], 0, 4000) . "\n\n"
             . "Rubric:\n" . $rubricText . "\n\n"
             . "Student's typed answer:\n--- ANSWER START ---\n" . mb_substr($answer, 0, 8000) . "\n--- ANSWER END ---\n"
             . ($hasFile ? "The student also uploaded a file, which you cannot see. Do not comment on its contents.\n" : '')
             . "\nWrite feedback in {$language}:\n"
-            . "- 3 to 6 sentences, addressed to the student as \"you\".\n"
-            . "- Start with one specific strength, then the most important improvements with concrete suggestions.\n"
+            . "- Address the student as \"you\".\n"
+            . "- First line: one specific strength.\n"
+            . "- Then the 1 to 3 most important fixes, each on its own line starting with \"- \", in the form: what is missing or wrong. Why it matters. Next step: one concrete thing to do.\n"
+            . "- If the task has working steps (a calculation, proof, code or an algorithm trace), check them in order and name the FIRST wrong step.\n"
             . "- Be honest: do not praise work that does not meet the instructions. Be encouraging, never harsh.\n"
-            . "- Plain text, no markdown, no headings.\n"
+            . "- Plain text: no headings, no bold; only the \"- \" lines for fixes.\n"
             . ($rubric ? "- Give each rubric row a whole-number score between 0 and its maximum, based only on the answer.\n" : '')
             . "\nAnswer with JSON only, exactly in this shape: " . $shape;
     }

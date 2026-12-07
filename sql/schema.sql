@@ -308,6 +308,7 @@ CREATE TABLE assignments (
   rubric TEXT NULL,
   allow_late TINYINT(1) NOT NULL DEFAULT 1,
   allow_file TINYINT(1) NOT NULL DEFAULT 1,
+  allow_resubmit TINYINT(1) NOT NULL DEFAULT 0,
   is_published TINYINT(1) NOT NULL DEFAULT 1,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE,
@@ -315,7 +316,7 @@ CREATE TABLE assignments (
   INDEX idx_asg_course_due (course_id, due_at)
 ) ENGINE=InnoDB;
 
--- one row per student per assignment; a resubmission replaces the previous answer
+-- one row per student per assignment; updating before grading replaces the answer, a resubmission after grading keeps the first version in previous_*
 CREATE TABLE assignment_submissions (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   assignment_id INT UNSIGNED NOT NULL,
@@ -340,6 +341,14 @@ CREATE TABLE assignment_submissions (
   graded_source ENUM('ai','teacher') NULL,
   review_requested_at DATETIME NULL,
   review_note VARCHAR(500) NULL,
+  attempt TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  previous_body TEXT NULL,
+  previous_file_stored VARCHAR(64) NULL,
+  previous_file_name VARCHAR(255) NULL,
+  previous_file_mime VARCHAR(100) NULL,
+  previous_grade INT NULL,
+  previous_feedback TEXT NULL,
+  previous_submitted_at DATETIME NULL,
   UNIQUE KEY uq_submission (assignment_id, user_id),
   FOREIGN KEY (assignment_id) REFERENCES assignments(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,

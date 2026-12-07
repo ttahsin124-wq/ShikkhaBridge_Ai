@@ -46,6 +46,7 @@ foreach ($subs as $s) { if ($s['grade'] === null) { $firstUngraded = $s; break; 
               <td><strong><?= e($s['student_name']) ?></strong><div class="small text-body-secondary"><?= e($s['student_email']) ?> · Student <?= (int)$s['user_id'] ?></div></td>
               <td>
                 <?php $fl = count(json_decode((string)$s['ai_report'], true)['flags'] ?? []); ?>
+                <?php if ((int)$s['attempt'] === 2): ?><span class="asg-status is-submitted"><?= icon('history') ?> Resubmitted</span><?php endif; ?>
                 <?php if ($s['review_requested_at']): ?><span class="asg-status is-late"><?= icon('history') ?> Review requested</span><?php endif; ?>
                 <?php if ($s['graded_source'] === 'ai'): ?><span class="asg-status is-submitted">AI score · confirm</span>
                 <?php elseif ($s['grade'] !== null): ?><span class="asg-status is-graded">Graded</span>

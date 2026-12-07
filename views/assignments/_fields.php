@@ -38,6 +38,7 @@ $chk = fn($k, $def) => ($old ? !empty($old[$k]) : (isset($a[$k]) ? (bool)(int)$a
   <div class="col-12 d-flex flex-wrap gap-4">
     <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="asg-file" name="allow_file" value="1" <?= $chk('allow_file', true) ?>><label class="form-check-label" for="asg-file">Students can attach a file</label></div>
     <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="asg-late" name="allow_late" value="1" <?= $chk('allow_late', true) ?>><label class="form-check-label" for="asg-late">Accept late work (marked "late")</label></div>
+    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="asg-resubmit" name="allow_resubmit" value="1" <?= $chk('allow_resubmit', false) ?>><label class="form-check-label" for="asg-resubmit">Students can improve and resubmit once after feedback</label></div>
     <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="asg-pub" name="is_published" value="1" <?= $chk('is_published', true) ?>><label class="form-check-label" for="asg-pub">Visible to students</label></div>
   </div>
 </div>

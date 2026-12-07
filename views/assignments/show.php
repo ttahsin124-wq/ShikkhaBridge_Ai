@@ -2,6 +2,7 @@
 /* Student (and teacher preview): instructions, deadline, submit form, and the result once graded. */
 $graded = $sub && $sub['grade'] !== null;
 $late = Assignment::isLate($a);
+$again = Assignment::canResubmit($a, $sub);
 $closed = $late && !(int)$a['allow_late'];
 $maxMb = (int)round(config('assignments.max_size') / 1048576);
 $accept = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.zip';
@@ -99,11 +100,18 @@ $accept = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.zip';
           <?php if ($sub['file_name']): ?><a class="asg-file mb-2" href="<?= url('/submissions/' . (int)$sub['id'] . '/file') ?>"><span class="quick-ic"><?= icon('book') ?></span><span class="flex-grow-1 text-break"><?= e($sub['file_name']) ?></span><?= icon('external') ?></a><?php endif; ?>
         <?php endif; ?>
 
-        <?php if ($graded): ?>
-          <p class="small text-body-secondary mb-0">Graded work can't be changed. Ask your teacher if you need to resubmit.</p>
-        <?php elseif ($closed): ?>
+        <?php if ($sub && (int)$sub['attempt'] === 2): ?>
+          <p class="small mb-2"><?= icon('history') ?> This is your improved version. Your first version<?= $sub['previous_grade'] !== null ? ' got ' . (int)$sub['previous_grade'] . ' / ' . (int)$a['max_points'] : '' ?>; your teacher can see both.</p>
+        <?php endif; ?>
+        <?php if ($graded && !$again): ?>
+          <p class="small text-body-secondary mb-0"><?= (int)$a['allow_resubmit'] ? 'You have already used your one resubmission.' : "Graded work can't be changed. Ask your teacher if you need to resubmit." ?></p>
+        <?php elseif ($closed && !$again): ?>
           <p class="small text-body-secondary mb-0">The deadline has passed and this assignment does not accept late work.</p>
         <?php else: ?>
+          <?php if ($again): ?>
+            <h3 class="h6 mt-2">Improve and resubmit</h3>
+            <p class="small text-body-secondary">Use the feedback above to fix your work, then hand it in once more. Your first version and its grade are kept for your teacher.</p>
+          <?php endif; ?>
           <form method="post" action="<?= url('/assignments/' . (int)$a['id'] . '/submit') ?>" enctype="multipart/form-data" data-validate novalidate data-submit-check>
             <?= Csrf::field() ?>
             <label class="form-label" for="body">Your answer<?= (int)$a['allow_file'] ? ' (optional if you attach a file)' : '' ?></label>
@@ -117,7 +125,7 @@ $accept = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.zip';
             <?php endif; ?>
             <button class="btn btn-primary w-100 mt-3" type="submit">
               <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
-              <span class="btn-label"><?= $sub ? 'Update submission' : 'Submit' ?></span>
+              <span class="btn-label"><?= $again ? 'Resubmit improved work' : ($sub ? 'Update submission' : 'Submit') ?></span>
             </button>
             <p class="small text-body-secondary mt-2 mb-0"><?= icon('sparkles') ?> When you submit, an AI checks your work against the rubric and shows your score right away. Your teacher can adjust it.</p>
             <?php if ($late): ?><p class="small text-body-secondary mt-2 mb-0">This will be marked late.</p><?php endif; ?>
