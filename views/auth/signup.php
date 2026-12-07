@@ -60,6 +60,12 @@
               </div>
               <?= err($errors, 'email') ?>
             </div>
+            <div class="mb-3" data-role-show="student" <?= $isTeacher ? 'hidden' : '' ?>>
+              <label class="form-label" for="date_of_birth">Date of birth</label>
+              <input class="form-control" type="date" id="date_of_birth" name="date_of_birth" max="<?= date('Y-m-d') ?>" autocomplete="bday" value="<?= old('date_of_birth') ?>">
+              <div class="form-text">AI features are for students aged 18 or over. This can't be changed later.</div>
+              <?= err($errors, 'date_of_birth') ?>
+            </div>
             <div class="mb-3">
               <label class="form-label" for="password">Password</label>
               <div class="field has-toggle">

@@ -18,6 +18,7 @@ CREATE TABLE users (
   bio VARCHAR(500) NULL,
   avatar VARCHAR(255) NULL,
   language_pref ENUM('bn','en') NOT NULL DEFAULT 'bn',
+  date_of_birth DATE NULL,
   dark_mode TINYINT(1) NOT NULL DEFAULT 1,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;

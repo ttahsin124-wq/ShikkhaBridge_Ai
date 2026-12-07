@@ -20,7 +20,7 @@
       <div>Correct answer: <strong><?= e($a['correct_option'] . '. ' . $correctText) ?></strong></div>
     <?php endif; ?>
     <?php if ($a['explanation']): ?><div class="small mt-1"><?= e($a['explanation']) ?></div><?php endif; ?>
-    <?php if (!$a['is_correct']): ?>
+    <?php if (!$a['is_correct'] && Auth::canUseAi()): ?>
       <form class="mt-2" data-ai-form action="<?= url('/api/ai/explain') ?>" data-target="#ai-<?= (int)$a['question_id'] ?>">
         <input type="hidden" name="topic" value="<?= e('Explain why the answer to this question is "' . $correctText . '": ' . $a['question_text']) ?>">
         <button class="btn btn-sm btn-outline-primary" type="submit">

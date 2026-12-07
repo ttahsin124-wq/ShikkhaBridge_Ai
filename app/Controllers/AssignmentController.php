@@ -206,6 +206,9 @@ class AssignmentController extends Controller
     public function aiFeedback(int $id): void
     {
         [$s, $a] = $this->submissionManaged($id);
+        if (!Auth::canUseAi(User::find((int)$s['user_id']))) {
+            $this->json(['ok' => false, 'message' => 'AI is off for this student (under 18 or no date of birth), so their work is not sent to the AI. Please write the feedback yourself.'], 403);
+        }
         if (!GeminiService::takeQuota()) {
             $this->json(['ok' => false, 'message' => 'You have used many AI requests this hour. Please try again later.'], 429);
         }
@@ -294,7 +297,10 @@ class AssignmentController extends Controller
     /** Runs the AI grading agent and stores its result; never throws (a failure just leaves grading to the teacher). */
     private function runAutoGrader(array $a, array $sub, string $lang): array
     {
-        if (!GeminiService::takeQuota(2)) {
+        $student = User::find((int)$sub['user_id']);
+        if (!$student || !Auth::canUseAi($student)) {
+            $r = ['status' => 'skipped', 'reason' => 'AI checking is off for students under 18 (or without a date of birth).'];
+        } elseif (!GeminiService::takeQuota(2)) {
             $r = ['status' => 'skipped', 'reason' => 'AI request limit reached for this hour.'];
         } else {
             @set_time_limit(240);

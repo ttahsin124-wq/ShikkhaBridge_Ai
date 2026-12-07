@@ -64,7 +64,10 @@ $lang = Auth::user()['language_pref'] ?? 'en';
         <div class="ai-flags mb-2"><?= icon('history') ?> <strong>The student asked you to review this score</strong> (<?= e(format_date($s['review_requested_at'])) ?>)<?= $s['review_note'] ? ': "' . e($s['review_note']) . '"' : '.' ?></div>
       <?php endif; ?>
       <p class="small mt-2 mb-2"><?= $s['graded_source'] === 'teacher' ? 'You graded this yourself; the student sees your grade.' : ($s['graded_source'] === 'ai' ? 'The student sees this AI score marked as provisional. Check it, then press Save below to confirm it (or change it first).' : 'The student has no score yet. Grade it below.') ?></p>
-      <?php if ($s['graded_source'] !== 'teacher'): ?>
+      <?php $aiOk = Auth::canUseAi(User::find((int)$s['user_id'])); ?>
+      <?php if (!$aiOk): ?>
+        <p class="small text-body-secondary mb-0"><?= icon('shield') ?> AI is off for this student (under 18 or no date of birth), so their work is never sent to the AI.</p>
+      <?php elseif ($s['graded_source'] !== 'teacher'): ?>
         <form method="post" action="<?= url('/teacher/submissions/' . (int)$s['id'] . '/ai-recheck') ?>"><?= Csrf::field() ?><button class="btn btn-sm btn-outline-secondary" type="submit"><?= icon('history') ?> Re-run AI check</button></form>
       <?php endif; ?>
     </div></section>
@@ -93,10 +96,12 @@ $lang = Auth::user()['language_pref'] ?? 'en';
 
       <div class="d-flex justify-content-between align-items-center mt-3 mb-1">
         <label class="form-label mb-0" for="feedback">Feedback for the student</label>
+        <?php if ($aiOk): ?>
         <button class="btn btn-sm btn-outline-primary" type="button" data-ai-draft <?= $s['body'] ? '' : 'disabled title="The AI can only read typed answers"' ?>>
           <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
           <span class="btn-label"><?= icon('sparkles') ?> Draft with AI</span>
         </button>
+        <?php endif; ?>
       </div>
       <textarea class="form-control" id="feedback" name="feedback" rows="8" maxlength="5000" placeholder="What did they do well? What should they improve?"><?= e($old['feedback'] ?? $s['feedback'] ?? '') ?></textarea>
       <?= err($errors, 'feedback') ?>

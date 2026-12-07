@@ -16,7 +16,7 @@ $accept = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.zip';
       const b = f.querySelector('button[type=submit]');
       b.disabled = true;
       b.querySelector('.spinner-border').classList.remove('d-none');
-      b.querySelector('.btn-label').textContent = 'Submitting and checking with AI...';
+      b.querySelector('.btn-label').textContent = <?= json_encode(Auth::canUseAi() ? 'Submitting and checking with AI...' : 'Submitting...') ?>;
     }, 0);
   });
 </script>

@@ -1,6 +1,13 @@
 <h1 class="h3 mb-1">AI Tutor</h1>
 <p class="text-body-secondary">Answers use <?= Auth::user()['language_pref'] === 'en' ? 'English' : 'Bangla' ?> (change this in your profile). The AI can make mistakes, so verify important facts with your teacher or textbook. For homework problems it gives hints and the first step, not the final answer, so you still learn by solving it.</p>
 
+<?php if (!Auth::canUseAi()): ?>
+<div class="card"><div class="card-body">
+  <h2 class="h5"><?= icon('shield') ?> The AI tutor is for students aged 18 or over</h2>
+  <p class="mb-2">AI features are only for students aged 18 or over, because the AI service we use (Google Gemini) requires users to be 18+.</p>
+  <p class="mb-0 text-body-secondary"><?= empty(Auth::user()['date_of_birth']) ? 'If you are 18 or older, add your date of birth on your <a href="' . url('/profile') . '">profile</a>.' : 'Until then, your teacher, the practice quizzes and the library are here to help you.' ?></p>
+</div></div>
+<?php else: ?>
 <div class="row g-4">
   <div class="col-lg-6">
     <div class="card h-100"><div class="card-body">
@@ -38,3 +45,4 @@
     </div></div>
   </div>
 </div>
+<?php endif; ?>

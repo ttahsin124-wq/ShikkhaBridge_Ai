@@ -94,6 +94,9 @@ class AiController extends Controller
 
     private function respond(string $prompt, string $prefix = ''): never
     {
+        if (!Auth::canUseAi()) {
+            $this->json(['ok' => false, 'message' => 'AI features are only for students aged 18 or over, because the AI service we use (Google Gemini) requires users to be 18+. Please ask your teacher for help.'], 403);
+        }
         // per-session rate limit (shared with the question generator) so one account cannot burn the whole API quota
         if (!GeminiService::takeQuota()) {
             $this->json(['ok' => false, 'message' => 'You have used many AI requests this hour. Please try again later.'], 429);

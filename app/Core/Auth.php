@@ -23,6 +23,21 @@ class Auth
         self::$user = $user;
     }
 
+    public const AI_MIN_AGE = 18;
+
+    /**
+     * May this user's own text or work be sent to the AI (Google Gemini)? Gemini's terms require users to be 18+.
+     * Teachers and admins are adults; a student needs a date of birth showing 18 or older.
+     */
+    public static function canUseAi(?array $u = null): bool
+    {
+        $u ??= self::user();
+        if ($u === null) return false;
+        if ($u['role'] !== 'student') return true;
+        return !empty($u['date_of_birth'])
+            && (new DateTime($u['date_of_birth']))->diff(new DateTime('today'))->y >= self::AI_MIN_AGE;
+    }
+
     public static function check(): bool { return self::user() !== null; }
     public static function id(): ?int { return self::user()['id'] ?? null; }
 

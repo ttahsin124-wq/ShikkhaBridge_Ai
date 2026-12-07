@@ -26,10 +26,12 @@ class AuthController extends Controller
           ->required('password', 'Password')->min('password', 8, 'Password')->password('password')
           ->matches('password_confirm', 'password', 'Password confirmation');
         $errors = $v->errors;
+        $dob = User::validDob((string)($d['date_of_birth'] ?? ''));
+        if ($portal === 'student' && $dob === null) $errors['date_of_birth'] = 'Enter your real date of birth.';
         if (!$errors && User::findByEmail(trim($d['email']))) {
             $errors['email'] = 'This email is already registered.';
         }
-        if ($errors) $this->withErrors($errors, ['name' => $d['name'] ?? '', 'email' => $d['email'] ?? '', 'portal' => $portal], '/signup?as=' . $portal);
+        if ($errors) $this->withErrors($errors, ['name' => $d['name'] ?? '', 'email' => $d['email'] ?? '', 'date_of_birth' => $d['date_of_birth'] ?? '', 'portal' => $portal], '/signup?as=' . $portal);
 
         $hash = password_hash($d['password'], PASSWORD_DEFAULT);
         if ($portal === 'teacher') {
@@ -39,7 +41,7 @@ class AuthController extends Controller
             $this->redirect('/login?as=teacher');
         }
 
-        $id = User::create(trim($d['name']), trim($d['email']), $hash, 'student', 'active');
+        $id = User::create(trim($d['name']), trim($d['email']), $hash, 'student', 'active', $dob);
         Auth::login(User::find($id));
         flash('success', 'Welcome to ShikkhaBridge AI! Your student account is ready.');
         $this->redirect('/student');

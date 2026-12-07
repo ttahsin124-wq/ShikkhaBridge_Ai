@@ -51,7 +51,7 @@ $hasQuizData = $progress || $weak;
 <!-- 2. Shortcuts -->
 <nav class="quick-grid mb-4" aria-label="Shortcuts">
   <a class="quick-tile" href="<?= url('/student/quiz') ?>"><span class="quick-ic"><?= icon('target') ?></span><span><strong>Practice quiz</strong><small>Test yourself and find weak topics</small></span></a>
-  <a class="quick-tile" href="<?= url('/ai') ?>"><span class="quick-ic"><?= icon('sparkles') ?></span><span><strong>Ask the AI tutor</strong><small>Explanations in Bangla or English</small></span></a>
+  <?php if (Auth::canUseAi()): ?><a class="quick-tile" href="<?= url('/ai') ?>"><span class="quick-ic"><?= icon('sparkles') ?></span><span><strong>Ask the AI tutor</strong><small>Explanations in Bangla or English</small></span></a><?php endif; ?>
   <a class="quick-tile" href="<?= url('/resources') ?>"><span class="quick-ic"><?= icon('book') ?></span><span><strong>Library</strong><small>Notes and links from teachers</small></span></a>
   <a class="quick-tile" href="<?= url('/groups') ?>"><span class="quick-ic"><?= icon('users') ?></span><span><strong>Study groups</strong><small>Learn together with classmates</small></span></a>
 </nav>
@@ -159,7 +159,7 @@ $hasQuizData = $progress || $weak;
                   <div class="small text-body-secondary"><?= e($w['subject_name']) ?> · <?= (int)$w['correct'] ?>/<?= (int)$w['answered'] ?> correct</div>
                   <div class="d-flex gap-2 mt-1">
                     <a class="btn btn-sm btn-outline-primary" href="<?= url('/student/quiz/start?subject_id=' . (int)$w['subject_id'] . '&topic_id=' . (int)$w['id']) ?>">Practise</a>
-                    <a class="btn btn-sm btn-ghost" href="<?= url('/ai') ?>">Ask AI</a>
+                    <?php if (Auth::canUseAi()): ?><a class="btn btn-sm btn-ghost" href="<?= url('/ai') ?>">Ask AI</a><?php endif; ?>
                   </div>
                 </li>
               <?php endforeach; ?>

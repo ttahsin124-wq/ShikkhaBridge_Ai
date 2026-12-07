@@ -11,12 +11,27 @@ class User
         return Database::one('SELECT * FROM users WHERE email = ?', [strtolower($email)]);
     }
 
-    public static function create(string $name, string $email, string $hash, string $role = 'student', string $status = 'active'): int
+    public static function create(string $name, string $email, string $hash, string $role = 'student', string $status = 'active', ?string $dob = null): int
     {
         return Database::insert(
-            'INSERT INTO users (name, email, password_hash, role, status, dark_mode) VALUES (?, ?, ?, ?, ?, 1)',
-            [$name, strtolower($email), $hash, $role, $status]
+            'INSERT INTO users (name, email, password_hash, role, status, dark_mode, date_of_birth) VALUES (?, ?, ?, ?, ?, 1, ?)',
+            [$name, strtolower($email), $hash, $role, $status, $dob]
         );
+    }
+
+    /** "YYYY-MM-DD" for a real date giving an age of 5 to 100, else null. */
+    public static function validDob(string $s): ?string
+    {
+        $d = DateTime::createFromFormat('!Y-m-d', trim($s));
+        if (!$d || $d->format('Y-m-d') !== trim($s)) return null;
+        $age = $d->diff(new DateTime('today'))->y;
+        return $d <= new DateTime('today') && $age >= 5 && $age <= 100 ? $d->format('Y-m-d') : null;
+    }
+
+    /** Set once only (a student cannot change it later to unlock AI); returns false if it was already set. */
+    public static function setDob(int $id, string $dob): bool
+    {
+        return Database::execute('UPDATE users SET date_of_birth = ? WHERE id = ? AND date_of_birth IS NULL', [$dob, $id]) > 0;
     }
 
     public static function updateProfile(int $id, string $name, string $bio, string $lang, ?string $avatar): void

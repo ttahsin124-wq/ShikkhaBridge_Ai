@@ -29,6 +29,19 @@
             <option value="en" <?= $u['language_pref'] === 'en' ? 'selected' : '' ?>>English</option>
           </select>
         </div>
+        <?php if ($u['role'] === 'student'): ?>
+          <div class="mb-3">
+            <label class="form-label" for="date_of_birth">Date of birth</label>
+            <?php if ($u['date_of_birth']): ?>
+              <input class="form-control" id="date_of_birth" value="<?= e(date('j F Y', strtotime($u['date_of_birth']))) ?>" disabled>
+              <div class="form-text"><?= Auth::canUseAi($u) ? 'AI features are on for you.' : 'AI features are off for you until you are 18.' ?> Ask an admin if your date of birth is wrong.</div>
+            <?php else: ?>
+              <input class="form-control" type="date" id="date_of_birth" name="date_of_birth" max="<?= date('Y-m-d') ?>" value="<?= old('date_of_birth') ?>">
+              <div class="form-text">Needed for AI features, which are for students aged 18 or over. It can be set only once.</div>
+            <?php endif; ?>
+            <?= err($errors, 'date_of_birth') ?>
+          </div>
+        <?php endif; ?>
         <div class="mb-3">
           <label class="form-label" for="bio">About me</label>
           <textarea class="form-control" id="bio" name="bio" rows="3" maxlength="500"><?= old('bio', $u['bio'] ?? '') ?></textarea>

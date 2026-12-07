@@ -37,11 +37,18 @@ class ProfileController extends Controller
         $v->required('name', 'Name')->max('name', 100, 'Name')->max('bio', 500, 'Bio')->in('language_pref', ['bn', 'en'], 'Language');
         $errors = $v->errors;
 
+        $dob = null;
+        if ($user['role'] === 'student' && empty($user['date_of_birth']) && trim((string)($_POST['date_of_birth'] ?? '')) !== '') {
+            $dob = User::validDob((string)$_POST['date_of_birth']);
+            if ($dob === null) $errors['date_of_birth'] = 'Enter your real date of birth.';
+        }
+
         [$avatar, $avatarError] = $this->handleAvatar($_FILES['avatar'] ?? null);
         if ($avatarError) $errors['avatar'] = $avatarError;
         if ($errors) $this->withErrors($errors, ['name' => $_POST['name'] ?? '', 'bio' => $_POST['bio'] ?? ''], '/profile');
 
         User::updateProfile((int)$user['id'], trim($_POST['name']), trim($_POST['bio'] ?? ''), $_POST['language_pref'], $avatar);
+        if ($dob !== null) User::setDob((int)$user['id'], $dob);
         if ($avatar !== null && $user['avatar']) {
             $oldFile = APP_ROOT . '/public/uploads/avatars/' . basename($user['avatar']);
             if (is_file($oldFile)) @unlink($oldFile);

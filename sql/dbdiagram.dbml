@@ -9,6 +9,7 @@ Table users {
   bio varchar
   avatar varchar
   language_pref enum // bn, en
+  date_of_birth date // AI features only for students 18+
   dark_mode boolean
   created_at timestamp
 }

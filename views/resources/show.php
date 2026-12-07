@@ -25,6 +25,7 @@
       <?php endif; ?>
     </div></div>
 
+    <?php if (Auth::canUseAi()): ?>
     <div class="card mt-3"><div class="card-body">
       <h2 class="h5">Summarize with AI</h2>
       <form data-ai-form action="<?= url('/api/ai/summarize') ?>" data-target="#ai-out">
@@ -37,5 +38,6 @@
       <div id="ai-out" class="ai-output mt-3 d-none" aria-live="polite"></div>
       <p class="small text-body-secondary mt-2 mb-0">AI summaries can contain mistakes. Check them against the original text.</p>
     </div></div>
+    <?php endif; ?>
   </div>
 </div>
