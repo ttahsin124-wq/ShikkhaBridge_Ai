@@ -208,6 +208,7 @@ $studyMode = $studyMode ?? (bool)preg_match('#^/(explore/\d+/topics/\d+|resource
         <ul>
           <li><a href="<?= url('/#contact') ?>">Contact</a></li>
           <li><a href="<?= url('/forgot-password') ?>">Reset password</a></li>
+          <li><a href="<?= url('/privacy') ?>">Privacy notice</a></li>
         </ul>
       </div>
     </div>
@@ -219,7 +220,7 @@ $studyMode = $studyMode ?? (bool)preg_match('#^/(explore/\d+/topics/\d+|resource
 </footer>
 <?php elseif ($shell === 'app'): ?>
 <footer class="app-footer border-top py-3 text-center small">
-  <div class="container">ShikkhaBridge AI supports learning, it does not replace teachers. AI answers can be wrong, so please verify them with your teacher or textbook.</div>
+  <div class="container">ShikkhaBridge AI supports learning, it does not replace teachers. AI answers can be wrong, so please verify them with your teacher or textbook. <a href="<?= url('/privacy') ?>">Privacy notice</a></div>
 </footer>
 <?php endif; ?>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

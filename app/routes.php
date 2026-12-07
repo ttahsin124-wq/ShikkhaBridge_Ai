@@ -18,6 +18,8 @@ $router->post('/reset-password/{token}', [AuthController::class, 'reset']);
 $router->get('/profile', [ProfileController::class, 'show']);
 $router->post('/profile', [ProfileController::class, 'update']);
 $router->post('/profile/password', [ProfileController::class, 'changePassword']);
+$router->post('/profile/ai-consent', [ProfileController::class, 'aiConsent']);
+$router->get('/privacy', [HomeController::class, 'privacy']);
 $router->post('/api/theme', [ProfileController::class, 'toggleTheme']);
 $router->post('/profile/mcp-tokens', [ProfileController::class, 'createMcpToken']);
 $router->post('/profile/mcp-tokens/{id}/revoke', [ProfileController::class, 'revokeMcpToken']);

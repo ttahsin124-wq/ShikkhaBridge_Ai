@@ -87,6 +87,25 @@
               <?= err($errors, 'password_confirm') ?>
             </div>
 
+            <div class="mb-3 small">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="agree_privacy" name="agree_privacy" value="1" required>
+                <label class="form-check-label" for="agree_privacy">I have read the <a href="<?= url('/privacy') ?>" target="_blank">privacy notice</a> and agree to it.</label>
+              </div>
+              <?= err($errors, 'agree_privacy') ?>
+              <div data-role-show="student" <?= $isTeacher ? 'hidden' : '' ?>>
+                <div class="form-check mt-2">
+                  <input class="form-check-input" type="checkbox" id="agree_guardian" name="agree_guardian" value="1">
+                  <label class="form-check-label" for="agree_guardian"><strong>Under 18?</strong> My parent or guardian has read the privacy notice and agrees I can use ShikkhaBridge.</label>
+                </div>
+                <?= err($errors, 'agree_guardian') ?>
+                <div class="form-check mt-2">
+                  <input class="form-check-input" type="checkbox" id="agree_ai" name="agree_ai" value="1">
+                  <label class="form-check-label" for="agree_ai"><strong>18 or over?</strong> Switch on AI features: my tutor questions and assignment work may be sent to Google Gemini. Optional, and I can switch it off later.</label>
+                </div>
+              </div>
+            </div>
+
             <button class="btn btn-primary btn-lg w-100" type="submit">
               <span data-role-text data-student="Create student account" data-teacher="Request teacher account"><?= $isTeacher ? 'Request teacher account' : 'Create student account' ?></span> <?= icon('arrow-right') ?>
             </button>

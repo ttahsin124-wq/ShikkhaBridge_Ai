@@ -207,7 +207,7 @@ class AssignmentController extends Controller
     {
         [$s, $a] = $this->submissionManaged($id);
         if (!Auth::canUseAi(User::find((int)$s['user_id']))) {
-            $this->json(['ok' => false, 'message' => 'AI is off for this student (under 18 or no date of birth), so their work is not sent to the AI. Please write the feedback yourself.'], 403);
+            $this->json(['ok' => false, 'message' => 'AI is off for this student (under 18, no date of birth, or they have not switched AI on), so their work is not sent to the AI. Please write the feedback yourself.'], 403);
         }
         if (!GeminiService::takeQuota()) {
             $this->json(['ok' => false, 'message' => 'You have used many AI requests this hour. Please try again later.'], 429);
@@ -299,7 +299,7 @@ class AssignmentController extends Controller
     {
         $student = User::find((int)$sub['user_id']);
         if (!$student || !Auth::canUseAi($student)) {
-            $r = ['status' => 'skipped', 'reason' => 'AI checking is off for students under 18 (or without a date of birth).'];
+            $r = ['status' => 'skipped', 'reason' => 'AI checking is off for this student (under 18, no date of birth, or AI not switched on).'];
         } elseif (!GeminiService::takeQuota(2)) {
             $r = ['status' => 'skipped', 'reason' => 'AI request limit reached for this hour.'];
         } else {

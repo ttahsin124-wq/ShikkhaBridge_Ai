@@ -34,7 +34,7 @@
             <label class="form-label" for="date_of_birth">Date of birth</label>
             <?php if ($u['date_of_birth']): ?>
               <input class="form-control" id="date_of_birth" value="<?= e(date('j F Y', strtotime($u['date_of_birth']))) ?>" disabled>
-              <div class="form-text"><?= Auth::canUseAi($u) ? 'AI features are on for you.' : 'AI features are off for you until you are 18.' ?> Ask an admin if your date of birth is wrong.</div>
+              <div class="form-text"><?= Auth::isAdult($u) ? 'You can choose whether to use AI features below.' : 'AI features are off for you until you are 18.' ?> Ask an admin if your date of birth is wrong.</div>
             <?php else: ?>
               <input class="form-control" type="date" id="date_of_birth" name="date_of_birth" max="<?= date('Y-m-d') ?>" value="<?= old('date_of_birth') ?>">
               <div class="form-text">Needed for AI features, which are for students aged 18 or over. It can be set only once.</div>
@@ -50,6 +50,23 @@
         <button class="btn btn-primary" type="submit">Save changes</button>
       </form>
     </div></div>
+    <?php if ($u['role'] === 'student' && Auth::isAdult($u)): ?>
+      <div class="card mt-4" id="ai-consent"><div class="card-body p-4">
+        <h2 class="h5 mb-2">AI features</h2>
+        <p class="small text-muted">When AI is on, your tutor questions and assignment work are sent to Google Gemini to give answers, hints and provisional grades. <a href="<?= url('/privacy') ?>">Read the privacy notice</a>.</p>
+        <form method="post" action="<?= url('/profile/ai-consent') ?>">
+          <?= Csrf::field() ?>
+          <?php if (Auth::canUseAi($u)): ?>
+            <p class="mb-2"><strong>AI is on.</strong></p>
+            <button class="btn btn-outline-danger btn-sm" type="submit">Switch AI off</button>
+          <?php else: ?>
+            <p class="mb-2"><strong>AI is off.</strong></p>
+            <input type="hidden" name="ai" value="1">
+            <button class="btn btn-primary btn-sm" type="submit">I agree, switch AI on</button>
+          <?php endif; ?>
+        </form>
+      </div></div>
+    <?php endif; ?>
   </div>
   <div class="col-lg-5">
     <div class="card"><div class="card-body p-4">

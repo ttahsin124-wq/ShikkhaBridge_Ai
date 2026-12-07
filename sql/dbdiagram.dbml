@@ -107,3 +107,6 @@ Table checkpoint_attempts { id int [pk, increment]  user_id int [ref: > users.id
 Table checkpoint_answers { id int [pk, increment]  attempt_id int [ref: > checkpoint_attempts.id]  question_id int [ref: > topic_questions.id]  selected_option char  is_correct boolean }
 Table assignments { id int [pk, increment]  course_id int [ref: > courses.id]  created_by int [ref: > users.id]  title varchar  instructions text  due_at datetime  max_points int  rubric text  allow_late boolean  allow_file boolean  is_published boolean  created_at timestamp }
 Table assignment_submissions { id int [pk, increment]  assignment_id int [ref: > assignments.id]  user_id int [ref: > users.id]  body text  file_stored varchar  file_name varchar  file_size int  file_mime varchar  submitted_at timestamp  is_late boolean  grade int  rubric_scores text  feedback text  graded_by int [ref: > users.id]  graded_at datetime  ai_status enum  ai_grade int  ai_scores text  ai_report text  ai_graded_at datetime  graded_source enum  review_requested_at datetime  review_note varchar }
+
+// ---- Privacy ----
+Table consents { id int [pk, increment]  user_id int [ref: > users.id]  kind enum  version varchar  given_at datetime  withdrawn_at datetime } // kind: privacy, guardian (under 18), ai (18+, can be withdrawn)

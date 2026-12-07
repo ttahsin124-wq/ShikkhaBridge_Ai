@@ -28,6 +28,11 @@ class AuthController extends Controller
         $errors = $v->errors;
         $dob = User::validDob((string)($d['date_of_birth'] ?? ''));
         if ($portal === 'student' && $dob === null) $errors['date_of_birth'] = 'Enter your real date of birth.';
+        if (empty($d['agree_privacy'])) $errors['agree_privacy'] = 'Please read and accept the privacy notice.';
+        $adult = $dob !== null && Auth::isAdult(['date_of_birth' => $dob]);
+        if ($portal === 'student' && $dob !== null && !$adult && empty($d['agree_guardian'])) {
+            $errors['agree_guardian'] = 'Students under 18 need a parent or guardian to agree first.';
+        }
         if (!$errors && User::findByEmail(trim($d['email']))) {
             $errors['email'] = 'This email is already registered.';
         }
@@ -36,12 +41,15 @@ class AuthController extends Controller
         $hash = password_hash($d['password'], PASSWORD_DEFAULT);
         if ($portal === 'teacher') {
             // teacher accounts can publish content, so an admin approves them first
-            User::create(trim($d['name']), trim($d['email']), $hash, 'teacher', 'pending');
+            Consent::give(User::create(trim($d['name']), trim($d['email']), $hash, 'teacher', 'pending'), 'privacy');
             flash('info', 'Thanks for signing up as a teacher. An admin will review your account; you can log in once it is approved.');
             $this->redirect('/login?as=teacher');
         }
 
         $id = User::create(trim($d['name']), trim($d['email']), $hash, 'student', 'active', $dob);
+        Consent::give($id, 'privacy');
+        if (!$adult) Consent::give($id, 'guardian');
+        if ($adult && !empty($d['agree_ai'])) Consent::give($id, 'ai');
         Auth::login(User::find($id));
         flash('success', 'Welcome to ShikkhaBridge AI! Your student account is ready.');
         $this->redirect('/student');

@@ -12,6 +12,11 @@ class HomeController extends Controller
         $this->view('home', ['title' => 'AI-powered personalised learning', 'shell' => 'landing', 'stats' => $stats]);
     }
 
+    public function privacy(): void
+    {
+        $this->view('privacy', ['title' => 'Privacy notice', 'shell' => Auth::check() ? 'app' : 'landing']);
+    }
+
     /** Old /dashboard link: send each user to their own portal. */
     public function dashboard(): void
     {

@@ -34,6 +34,12 @@ class Auth
         $u ??= self::user();
         if ($u === null) return false;
         if ($u['role'] !== 'student') return true;
+        return self::isAdult($u) && Consent::has((int)($u['id'] ?? 0), 'ai');
+    }
+
+    /** Student has a date of birth showing AI_MIN_AGE or over. */
+    public static function isAdult(array $u): bool
+    {
         return !empty($u['date_of_birth'])
             && (new DateTime($u['date_of_birth']))->diff(new DateTime('today'))->y >= self::AI_MIN_AGE;
     }

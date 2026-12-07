@@ -29,6 +29,22 @@ class ProfileController extends Controller
         $this->redirect('/profile#ai-connect');
     }
 
+    /** Students 18+ switch AI on or off at any time; switching off stops AI straight away. */
+    public function aiConsent(): void
+    {
+        $this->requireRole('student');
+        $user = Auth::user();
+        if (!empty($_POST['ai'])) {
+            if (!Auth::isAdult($user)) $this->redirect('/profile');
+            Consent::give((int)$user['id'], 'ai');
+            flash('success', 'AI features are on. You can switch them off here at any time.');
+        } else {
+            Consent::withdraw((int)$user['id'], 'ai');
+            flash('success', 'AI features are off. Your new questions and work will not be sent to the AI.');
+        }
+        $this->redirect('/profile#ai-consent');
+    }
+
     public function update(): void
     {
         $this->requireLogin();

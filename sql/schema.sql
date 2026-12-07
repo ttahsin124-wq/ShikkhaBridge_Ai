@@ -3,7 +3,7 @@ CREATE DATABASE IF NOT EXISTS shikkhabridge CHARACTER SET utf8mb4 COLLATE utf8mb
 USE shikkhabridge;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS assignment_submissions, assignments, checkpoint_answers, checkpoint_attempts, course_activity, topic_questions, topic_comments, topic_progress, course_materials, course_topics, course_subjects,
+DROP TABLE IF EXISTS consents, assignment_submissions, assignments, checkpoint_answers, checkpoint_attempts, course_activity, topic_questions, topic_comments, topic_progress, course_materials, course_topics, course_subjects,
   course_enrollments, courses, disciplines, login_attempts, password_resets, group_messages, group_members, study_groups,
   attempt_answers, quiz_attempts, questions, resources, topics, subjects, users;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -364,4 +364,15 @@ CREATE TABLE IF NOT EXISTS mcp_calls (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_token_time (token_id, created_at),
   FOREIGN KEY (token_id) REFERENCES mcp_tokens(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS consents (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  kind ENUM('privacy','guardian','ai') NOT NULL,
+  version VARCHAR(20) NOT NULL,
+  given_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  withdrawn_at DATETIME NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_user_kind (user_id, kind)
 ) ENGINE=InnoDB;

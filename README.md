@@ -9,7 +9,7 @@ Built with PHP 8.1+ (OOP, mini MVC), MySQL, Bootstrap 5, vanilla JavaScript (Fet
 2. Create the database and tables: import `sql/schema.sql`, then `sql/seed.sql` (phpMyAdmin > Import).
    Upgrading a database made before the portals existed? Import `sql/migrate_portals.sql` once instead (renames `mentor` to `teacher` and adds `users.status`).
    Upgrading a database made before courses existed? Import `sql/migrate_explore.sql` once (adds the course / exploration tables and the default disciplines; existing data is untouched).
-   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql`, `sql/migrate_assignments.sql`, `sql/migrate_ai_grading.sql`, `sql/migrate_mcp.sql`, `sql/migrate_review_requests.sql` and `sql/migrate_age.sql` once if your database is older than those features.
+   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql`, `sql/migrate_assignments.sql`, `sql/migrate_ai_grading.sql`, `sql/migrate_mcp.sql`, `sql/migrate_review_requests.sql`, `sql/migrate_age.sql` and `sql/migrate_consent.sql` once if your database is older than those features.
    Optional demo content (a DSA, a Medical and a Business course): `php scripts/seed_explore_demo.php teacher@example.com`.
 3. Put your database login in `config/config.local.php`:
    ```php
@@ -55,6 +55,14 @@ A dark navy, glassmorphism theme with violet and cyan accents, layered over Boot
 ## Advanced features built
 
 Admin dashboard, Chart.js charts, CSV export, password reset with one-time token, profile photo upload with type/size checks, separate student/teacher/admin portals with role-based login and teacher approval, CSRF tokens, login attempt limits, password strength rules (8+ characters with a letter and a number, checked in the browser and on the server), strict session cookies and security headers, dark mode saved per user, and a small JSON API used by Fetch (`/api/...`).
+
+## Privacy and consent
+
+- Plain privacy notice in English and Bangla at `/privacy`, linked from signup and every footer.
+- Signup records consent (`consents` table): everyone accepts the notice; students under 18 need a parent/guardian to agree; students 18+ choose whether to switch AI on.
+- AI runs for a student only if they are 18+ **and** have AI switched on. They can switch it off on their profile at any time (`Auth::canUseAi`).
+- `php scripts/retention_cleanup.php` deletes old logs (failed logins and reset links after 30 days, MCP logs after a year). Run it daily.
+- Admin guide (data map, user requests, breach response): `docs/PRIVACY_OPERATIONS.md`.
 
 ## Real-world rules in the code
 
