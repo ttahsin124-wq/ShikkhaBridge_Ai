@@ -74,7 +74,7 @@
     assignments that you publish yourself. Grades are never changed by the assistant.
   </p>
   <div class="alert alert-warning py-2 small mb-3">
-    The class data your assistant reads (student names, answers, scores) is sent to that AI company. Only connect assistants you trust,
+    The class data your assistant reads (student answers and scores, and names only if you tick the box below) is sent to that AI company. Only connect assistants you trust,
     and remove a connection here the moment you stop using it.
   </div>
   <form method="post" action="<?= url('/profile/mcp-tokens') ?>" class="row g-2 align-items-end mb-3">
@@ -84,17 +84,24 @@
       <input class="form-control" id="mcp-name" name="name" maxlength="60" placeholder="e.g. Claude on my laptop">
     </div>
     <div class="col-sm-5"><button class="btn btn-primary w-100" type="submit">Create connection token</button></div>
+    <div class="col-12">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="mcp-names" name="share_names" value="1">
+        <label class="form-check-label small" for="mcp-names">Show real student names to this assistant. If unchecked, students appear as "Student 61" (you see the same label next to each name in Class progress and Submissions).</label>
+      </div>
+    </div>
   </form>
   <p class="small mb-3">Server address: <code class="user-select-all"><?= e(McpController::link('/mcp')) ?></code></p>
   <?php if ($mcpTokens): ?>
     <div class="table-responsive"><table class="table table-sm align-middle mb-0">
-      <thead><tr><th scope="col">Connection</th><th scope="col">Created</th><th scope="col">Last used</th><th scope="col">Requests</th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead>
+      <thead><tr><th scope="col">Connection</th><th scope="col">Created</th><th scope="col">Last used</th><th scope="col">Student names</th><th scope="col">Requests</th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead>
       <tbody>
       <?php foreach ($mcpTokens as $t): ?>
         <tr>
           <td><?= e($t['name']) ?></td>
           <td><?= e(date('j M Y', strtotime($t['created_at']))) ?></td>
           <td><?= $t['last_used_at'] ? e(date('j M Y, g:i a', strtotime($t['last_used_at']))) : 'Never' ?></td>
+          <td><?= (int)$t['share_names'] ? 'Shown' : 'Hidden' ?></td>
           <td><?= (int)$t['calls'] ?></td>
           <td class="text-end">
             <form method="post" action="<?= url('/profile/mcp-tokens/' . (int)$t['id'] . '/revoke') ?>" onsubmit="return confirm('Remove this connection? The assistant will lose access immediately.')">

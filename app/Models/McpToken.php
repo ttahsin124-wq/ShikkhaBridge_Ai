@@ -8,17 +8,18 @@ class McpToken
     public const CALLS_PER_HOUR = 300;
 
     /** @return string the plain token, to show the teacher once */
-    public static function create(int $userId, string $name): string
+    public static function create(int $userId, string $name, bool $shareNames = false): string
     {
         $plain = 'sbmcp_' . bin2hex(random_bytes(24));
-        Database::insert('INSERT INTO mcp_tokens (user_id, name, token_hash) VALUES (?, ?, ?)', [$userId, $name, hash('sha256', $plain)]);
+        Database::insert('INSERT INTO mcp_tokens (user_id, name, token_hash, share_names) VALUES (?, ?, ?, ?)',
+            [$userId, $name, hash('sha256', $plain), $shareNames ? 1 : 0]);
         return $plain;
     }
 
     public static function forUser(int $userId): array
     {
         return Database::all(
-            'SELECT t.id, t.name, t.created_at, t.last_used_at,
+            'SELECT t.id, t.name, t.created_at, t.last_used_at, t.share_names,
                 (SELECT COUNT(*) FROM mcp_calls c WHERE c.token_id = t.id) AS calls
              FROM mcp_tokens t WHERE t.user_id = ? AND t.revoked_at IS NULL ORDER BY t.id DESC',
             [$userId]
@@ -35,7 +36,7 @@ class McpToken
     {
         if (!preg_match('/^sbmcp_[a-f0-9]{48}$/', $plain)) return null;
         return Database::one(
-            "SELECT t.id AS token_id, u.* FROM mcp_tokens t JOIN users u ON u.id = t.user_id
+            "SELECT t.id AS token_id, t.share_names, u.* FROM mcp_tokens t JOIN users u ON u.id = t.user_id
              WHERE t.token_hash = ? AND t.revoked_at IS NULL AND u.status = 'active' AND u.role IN ('teacher', 'admin')",
             [hash('sha256', $plain)]
         );

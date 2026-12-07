@@ -83,7 +83,7 @@ foreach ($in['topics'] as $t) {
             <span class="attn-avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($s['name'], 0, 1))) ?></span>
             <div class="attn-id">
               <strong class="d-block text-truncate"><?= e($s['name']) ?></strong>
-              <span class="small text-body-secondary d-block text-truncate"><?= e($s['email']) ?></span>
+              <span class="small text-body-secondary d-block text-truncate"><?= e($s['email']) ?> · Student <?= (int)$s['id'] ?></span>
             </div>
           </div>
           <ul class="attn-flags list-unstyled">
@@ -132,7 +132,7 @@ foreach ($in['topics'] as $t) {
         <tbody>
           <?php foreach ($in['students'] as $s): $uid = (int)$s['id']; ?>
             <tr>
-              <th scope="row" class="pg-name"><?= e($s['name']) ?><?php if ($s['flags']): ?> <span class="pg-flag" title="<?= e(implode('; ', array_column($s['flags'], 0))) ?>">!</span><?php endif; ?></th>
+              <th scope="row" class="pg-name" title="Student <?= $uid ?>"><?= e($s['name']) ?><?php if ($s['flags']): ?> <span class="pg-flag" title="<?= e(implode('; ', array_column($s['flags'], 0))) ?>">!</span><?php endif; ?></th>
               <td class="pg-total"><?= (int)$s['completion'] ?>%</td>
               <?php foreach ($in['topics'] as $t):
                 $tid = (int)$t['id'];

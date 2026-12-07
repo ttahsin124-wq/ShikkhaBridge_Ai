@@ -43,7 +43,7 @@ foreach ($subs as $s) { if ($s['grade'] === null) { $firstUngraded = $s; break; 
         <tbody>
           <?php foreach ($subs as $s): ?>
             <tr>
-              <td><strong><?= e($s['student_name']) ?></strong><div class="small text-body-secondary"><?= e($s['student_email']) ?></div></td>
+              <td><strong><?= e($s['student_name']) ?></strong><div class="small text-body-secondary"><?= e($s['student_email']) ?> · Student <?= (int)$s['user_id'] ?></div></td>
               <td>
                 <?php $fl = count(json_decode((string)$s['ai_report'], true)['flags'] ?? []); ?>
                 <?php if ($s['review_requested_at']): ?><span class="asg-status is-late"><?= icon('history') ?> Review requested</span><?php endif; ?>

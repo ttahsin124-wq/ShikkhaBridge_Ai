@@ -11,8 +11,12 @@ CREATE TABLE IF NOT EXISTS mcp_tokens (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   last_used_at DATETIME NULL,
   revoked_at DATETIME NULL,
+  share_names TINYINT(1) NOT NULL DEFAULT 0,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- Added later: students appear as "Student 61" unless the teacher opts in to real names for that token.
+ALTER TABLE mcp_tokens ADD COLUMN IF NOT EXISTS share_names TINYINT(1) NOT NULL DEFAULT 0 AFTER revoked_at;
 
 CREATE TABLE IF NOT EXISTS mcp_calls (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

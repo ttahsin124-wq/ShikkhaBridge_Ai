@@ -13,7 +13,7 @@ class ProfileController extends Controller
     {
         $this->requireRole('teacher', 'admin');
         $name = trim((string)($_POST['name'] ?? '')) ?: 'My AI assistant';
-        $token = McpToken::create((int)Auth::id(), mb_substr($name, 0, 60));
+        $token = McpToken::create((int)Auth::id(), mb_substr($name, 0, 60), !empty($_POST['share_names']));
         $cmd = 'claude mcp add --transport http shikkhabridge ' . McpController::link('/mcp') . ' --header "Authorization: Bearer ' . $token . '"';
         flash('info', '<strong>Your new AI connection token</strong> (copy it now, it will not be shown again):'
             . '<pre class="mt-2 mb-2 p-2 bg-body-tertiary rounded user-select-all" style="white-space:pre-wrap">' . e($token) . '</pre>'
