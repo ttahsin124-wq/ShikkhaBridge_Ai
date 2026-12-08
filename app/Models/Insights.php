@@ -68,10 +68,12 @@ class Insights
     public static function forCourse(int $courseId): array
     {
         $students = Database::all(
-            'SELECT u.id, u.name, u.email, e.created_at AS enrolled_at, a.last_seen_at, a.visits
+            "SELECT u.id, u.name, u.email, e.created_at AS enrolled_at, a.last_seen_at, a.visits,
+                CASE WHEN EXISTS (SELECT 1 FROM consents k WHERE k.user_id = u.id AND k.kind = 'contact' AND k.withdrawn_at IS NULL)
+                     THEN u.guardian_phone END AS guardian_phone
              FROM course_enrollments e JOIN users u ON u.id = e.user_id
              LEFT JOIN course_activity a ON a.user_id = u.id AND a.course_id = e.course_id
-             WHERE e.course_id = ? ORDER BY u.name',
+             WHERE e.course_id = ? ORDER BY u.name",
             [$courseId]
         );
         // published topics in teacher order, grouped by subject (what students can actually see)

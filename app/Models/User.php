@@ -34,6 +34,12 @@ class User
         return Database::execute('UPDATE users SET date_of_birth = ? WHERE id = ? AND date_of_birth IS NULL', [$dob, $id]) > 0;
     }
 
+    /** Parent/guardian mobile (01XXXXXXXXX) or null to remove it. */
+    public static function setGuardianPhone(int $id, ?string $phone): void
+    {
+        Database::execute('UPDATE users SET guardian_phone = ? WHERE id = ?', [$phone, $id]);
+    }
+
     public static function updateProfile(int $id, string $name, string $bio, string $lang, ?string $avatar): void
     {
         if ($avatar !== null) {

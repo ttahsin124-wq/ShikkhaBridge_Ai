@@ -12,6 +12,7 @@ The public notice is at `/privacy` (`views/privacy.php`). If you change what the
 | Assignment work, grades, feedback | `assignment_submissions`, uploads | student, course teacher | To Google Gemini **only** if the student is 18+ and AI consent is on; via a teacher's MCP assistant |
 | AI tutor questions | not stored | n/a | To Google Gemini (18+ with consent only) |
 | Group messages | `group_messages` | group members | No |
+| Parent/guardian phone (optional) | `users.guardian_phone` + `consents.kind = 'contact'` | the student's course teachers, only while consent is active; never sent to AI or MCP | No (the teacher sends SMS/WhatsApp from their own phone) |
 | Teacher follow-up notes | `student_followups` | the course teacher, admins | No |
 | Consent history | `consents` | admins | No |
 | Security logs | `login_attempts`, `password_resets`, `mcp_calls` | admins | No |

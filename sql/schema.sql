@@ -19,6 +19,7 @@ CREATE TABLE users (
   avatar VARCHAR(255) NULL,
   language_pref ENUM('bn','en') NOT NULL DEFAULT 'bn',
   date_of_birth DATE NULL,
+  guardian_phone VARCHAR(11) NULL,
   dark_mode TINYINT(1) NOT NULL DEFAULT 1,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
@@ -379,7 +380,7 @@ CREATE TABLE IF NOT EXISTS mcp_calls (
 CREATE TABLE IF NOT EXISTS consents (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NOT NULL,
-  kind ENUM('privacy','guardian','ai') NOT NULL,
+  kind ENUM('privacy','guardian','ai','contact') NOT NULL,
   version VARCHAR(20) NOT NULL,
   given_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   withdrawn_at DATETIME NULL,

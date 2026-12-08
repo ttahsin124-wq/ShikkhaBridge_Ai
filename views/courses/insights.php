@@ -120,6 +120,20 @@ foreach ($in['topics'] as $t) {
             <span>Last active: <?= e($ago($s['last_active'])) ?></span>
           </div>
           <a class="btn btn-sm btn-outline-primary align-self-start" href="mailto:<?= e($s['email']) ?>?subject=<?= rawurlencode('About ' . $c['title']) ?>"><?= icon('mail') ?> Email</a>
+          <?php if ($s['guardian_phone']): $msg = ParentContact::message($s, $c['title'], Auth::user()['name']); $ln = ParentContact::links($s['guardian_phone'], $msg); ?>
+            <details class="small parent-contact">
+              <summary><?= icon('users') ?> Contact parent (<?= e($s['guardian_phone']) ?>)</summary>
+              <p class="mt-2 mb-1 text-body-secondary">Message in Bangla (check it, then send it from your phone):</p>
+              <textarea class="form-control form-control-sm" rows="5" readonly lang="bn"><?= e($msg) ?></textarea>
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                <a class="btn btn-sm btn-outline-primary" href="<?= e($ln['sms']) ?>">SMS</a>
+                <a class="btn btn-sm btn-outline-primary" href="<?= e($ln['whatsapp']) ?>" target="_blank" rel="noopener">WhatsApp</a>
+                <a class="btn btn-sm btn-outline-primary" href="<?= e($ln['call']) ?>">Call</a>
+              </div>
+              <p class="mt-2 mb-1 text-body-secondary">If you call:</p>
+              <ol class="mb-0 ps-3"><?php foreach (ParentContact::CALL_SCRIPT as $step): ?><li><?= e($step) ?></li><?php endforeach; ?></ol>
+            </details>
+          <?php endif; ?>
           <?php $f = $followups[(int)$s['id']] ?? null; ?>
           <?php if ($f): ?>
             <p class="small mb-0"><?= icon('check') ?> <?= e(Followup::ACTIONS[$f['action']] ?? $f['action']) ?> on <?= e(format_date($f['created_at'])) ?><?= $f['note'] ? ': "' . e($f['note']) . '"' : '' ?>. Check again on <?= e(format_date($f['check_on'])) ?>.</p>

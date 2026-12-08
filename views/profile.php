@@ -50,6 +50,27 @@
         <button class="btn btn-primary" type="submit">Save changes</button>
       </form>
     </div></div>
+    <?php if ($u['role'] === 'student'): $gOn = $u['guardian_phone'] && Consent::has((int)$u['id'], 'contact'); ?>
+      <div class="card mt-4" id="guardian"><div class="card-body p-4">
+        <h2 class="h5 mb-2">Parent or guardian contact</h2>
+        <p class="small text-muted">Optional. If you add a number, your course teachers can call or message your parent or guardian when you need help (for example missed work). Only your teachers see it.</p>
+        <form method="post" action="<?= url('/profile/guardian-contact') ?>">
+          <?= Csrf::field() ?>
+          <label class="form-label" for="guardian_phone">Mobile number</label>
+          <input class="form-control" type="tel" id="guardian_phone" name="guardian_phone" inputmode="tel" maxlength="20" placeholder="01712345678" value="<?= e($_SESSION['old']['guardian_phone'] ?? ($gOn ? $u['guardian_phone'] : '')) ?>">
+          <?= err($errors, 'guardian_phone') ?>
+          <div class="form-check mt-2">
+            <input class="form-check-input" type="checkbox" id="agree_contact" name="agree_contact" value="1" <?= $gOn ? 'checked' : '' ?>>
+            <label class="form-check-label small" for="agree_contact">My parent or guardian agrees that my teachers may contact them about my studies.</label>
+          </div>
+          <?= err($errors, 'agree_contact') ?>
+          <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-primary btn-sm" type="submit">Save</button>
+            <?php if ($gOn): ?><button class="btn btn-outline-danger btn-sm" type="submit" name="guardian_phone" value="">Remove</button><?php endif; ?>
+          </div>
+        </form>
+      </div></div>
+    <?php endif; ?>
     <?php if ($u['role'] === 'student' && Auth::isAdult($u)): ?>
       <div class="card mt-4" id="ai-consent"><div class="card-body p-4">
         <h2 class="h5 mb-2">AI features</h2>

@@ -45,6 +45,29 @@ class ProfileController extends Controller
         $this->redirect('/profile#ai-consent');
     }
 
+    /** Student adds or removes a parent/guardian phone; it is only shown to teachers while the guardian agrees. */
+    public function guardianContact(): void
+    {
+        $this->requireRole('student');
+        $id = (int)Auth::id();
+        $raw = trim((string)($_POST['guardian_phone'] ?? ''));
+        if ($raw === '') {
+            User::setGuardianPhone($id, null);
+            Consent::withdraw($id, 'contact');
+            flash('success', 'Parent contact removed. Teachers can no longer see the number.');
+            $this->redirect('/profile#guardian');
+        }
+        $phone = ParentContact::normalize($raw);
+        $errors = [];
+        if ($phone === null) $errors['guardian_phone'] = 'Enter a Bangladesh mobile number, for example 01712345678.';
+        if (empty($_POST['agree_contact'])) $errors['agree_contact'] = 'Your parent or guardian must agree to be contacted.';
+        if ($errors) $this->withErrors($errors, ['guardian_phone' => $raw], '/profile#guardian');
+        User::setGuardianPhone($id, $phone);
+        Consent::give($id, 'contact');
+        flash('success', 'Saved. Your teachers can now contact your parent or guardian about your progress.');
+        $this->redirect('/profile#guardian');
+    }
+
     public function update(): void
     {
         $this->requireLogin();

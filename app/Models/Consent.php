@@ -2,7 +2,7 @@
 /** Consent history: rows are never edited except to mark them withdrawn, so we keep a record of what was agreed and when. */
 class Consent
 {
-    public const VERSION = '2026-12.2';   // bump when the privacy notice changes
+    public const VERSION = '2026-12.3';   // bump when the privacy notice changes
 
     public static function give(int $userId, string $kind): void
     {

@@ -9,7 +9,7 @@ Built with PHP 8.1+ (OOP, mini MVC), MySQL, Bootstrap 5, vanilla JavaScript (Fet
 2. Create the database and tables: import `sql/schema.sql`, then `sql/seed.sql` (phpMyAdmin > Import).
    Upgrading a database made before the portals existed? Import `sql/migrate_portals.sql` once instead (renames `mentor` to `teacher` and adds `users.status`).
    Upgrading a database made before courses existed? Import `sql/migrate_explore.sql` once (adds the course / exploration tables and the default disciplines; existing data is untouched).
-   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql`, `sql/migrate_assignments.sql`, `sql/migrate_ai_grading.sql`, `sql/migrate_mcp.sql`, `sql/migrate_review_requests.sql`, `sql/migrate_age.sql`, `sql/migrate_consent.sql`, `sql/migrate_review_queue.sql`, `sql/migrate_resubmit.sql`, `sql/migrate_followups.sql` and `sql/migrate_levels.sql` once if your database is older than those features.
+   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql`, `sql/migrate_assignments.sql`, `sql/migrate_ai_grading.sql`, `sql/migrate_mcp.sql`, `sql/migrate_review_requests.sql`, `sql/migrate_age.sql`, `sql/migrate_consent.sql`, `sql/migrate_review_queue.sql`, `sql/migrate_resubmit.sql`, `sql/migrate_followups.sql`, `sql/migrate_levels.sql` and `sql/migrate_guardian_contact.sql` once if your database is older than those features.
    Optional demo content (a DSA, a Medical and a Business course): `php scripts/seed_explore_demo.php teacher@example.com`.
 3. Put your database login in `config/config.local.php`:
    ```php
@@ -55,6 +55,10 @@ A dark navy, glassmorphism theme with violet and cyan accents, layered over Boot
 ## Advanced features built
 
 Admin dashboard, Chart.js charts, CSV export, password reset with one-time token, profile photo upload with type/size checks, separate student/teacher/admin portals with role-based login and teacher approval, CSRF tokens, login attempt limits, password strength rules (8+ characters with a letter and a number, checked in the browser and on the server), strict session cookies and security headers, dark mode saved per user, and a small JSON API used by Fetch (`/api/...`).
+
+## Reaching parents
+
+43% of households have no internet, but nearly every family has a phone. A student can add a parent or guardian's mobile number on their profile, with a tick that the guardian agrees to be contacted (`consents.kind = 'contact'`; removing the number withdraws it). On the class-progress page, a flagged student's card then shows **Contact parent**: a ready message in Bangla built from the student's flags (fixed template, no AI, e.g. "… ২টি অ্যাসাইনমেন্ট জমা দেয়নি"), SMS / WhatsApp / Call buttons that open the teacher's own phone, and a short call script. The app never sends anything itself. The teacher logs the contact as a follow-up, so the 14-day check shows whether it helped (`ParentContact`).
 
 ## Teaching at the right level
 
