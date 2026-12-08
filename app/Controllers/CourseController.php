@@ -151,6 +151,7 @@ class CourseController extends Controller
             'tpl' => ExploreTemplates::get($c['template']),
             'in' => Insights::forCourse($id),
             'followups' => Followup::openByStudent($id),
+            'levels' => Level::groups($id),
             'followupResults' => Followup::results($id),
             'useExplore' => true,
         ]);
@@ -246,6 +247,29 @@ class CourseController extends Controller
     }
 
     // ================= Shared course page =================
+    /** Enrolled student: short placement check that finds where to start. */
+    private function placementCourse(int $id): array
+    {
+        $this->requirePortal('student');
+        $c = Course::find($id) ?? $this->abort(404);
+        if (!Course::canView($c) || Course::canManage($c)) $this->abort(403, 'Join this course with its code first.');
+        return $c;
+    }
+
+    public function placement(int $id): void
+    {
+        $c = $this->placementCourse($id);
+        $this->view('courses/placement', ['title' => 'Find your level · ' . $c['title'], 'c' => $c, 'questions' => Level::placementQuestions($id), 'result' => null, 'useExplore' => true]);
+    }
+
+    public function placementSubmit(int $id): void
+    {
+        $c = $this->placementCourse($id);
+        $answers = $_POST['answers'] ?? [];
+        Level::recordPlacement(Auth::id(), $id, is_array($answers) ? $answers : []);
+        $this->view('courses/placement', ['title' => 'Your level · ' . $c['title'], 'c' => $c, 'questions' => [], 'result' => Level::forStudent($id, Auth::id()), 'useExplore' => true]);
+    }
+
     public function show(int $id): void
     {
         $this->requireLogin();
@@ -259,6 +283,7 @@ class CourseController extends Controller
             'tpl' => ExploreTemplates::get($c['template']),
             'subjects' => Explore::subjects($id, $canManage, Auth::id()),
             'assignments' => Assignment::forCourse($id, $canManage, Auth::id()),
+            'level' => $canManage ? null : Level::forStudent($id, Auth::id()),
             'canManage' => $canManage,
             'useExplore' => true,
         ]);

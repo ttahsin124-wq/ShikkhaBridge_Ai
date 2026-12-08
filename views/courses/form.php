@@ -53,6 +53,12 @@ $published = !empty($_SESSION['old']) ?!empty($_SESSION['old']['is_published']) 
               <input class="form-check-input" type="checkbox" role="switch" id="is_published" name="is_published" value="1" <?= $published ? 'checked' : '' ?>>
               <label class="form-check-label" for="is_published">Open to students (enrolled students can see it)</label>
             </div>
+            <?php if ($editing): ?>
+              <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" role="switch" id="mastery_gate" name="mastery_gate" value="1" <?= (!empty($_SESSION['old']) ? !empty($_SESSION['old']['mastery_gate']) : (int)($c['mastery_gate'] ?? 0)) ? 'checked' : '' ?>>
+                <label class="form-check-label" for="mastery_gate">Unlock topics in order: a student opens the next topic after <?= Level::MASTERY ?>%+ on the previous "Check yourself"</label>
+              </div>
+            <?php endif; ?>
           </div>
         </div>
         <div class="d-flex gap-2 mt-4">

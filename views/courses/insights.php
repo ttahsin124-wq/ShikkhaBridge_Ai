@@ -143,6 +143,36 @@ foreach ($in['topics'] as $t) {
   <?php endif; ?>
 </section>
 
+<!-- Level groups (teaching at the right level) -->
+<?php if (count($levels) > 0 && $k['topics'] > 0): ?>
+<section class="home-section" aria-labelledby="lvl-h">
+  <div class="home-section-head">
+    <div>
+      <h2 class="h5 mb-0" id="lvl-h">Level groups</h2>
+      <p class="small text-body-secondary mb-0">Each student's level is the first topic they have not mastered yet (<?= Level::MASTERY ?>%+ on "Check yourself"). Teach each group at its level, not at the class's level.<?= (int)$c['mastery_gate'] ? ' Topics unlock in order for students.' : '' ?></p>
+    </div>
+  </div>
+  <div class="row g-3">
+    <?php foreach ($levels as $g): ?>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100"><div class="card-body">
+          <?php if ($g['topic']): ?>
+            <div class="small text-body-secondary">Topic <?= (int)$g['index'] + 1 ?> of <?= (int)$k['topics'] ?></div>
+            <h3 class="h6 mb-2"><?= e($g['topic']['title']) ?></h3>
+          <?php else: ?>
+            <h3 class="h6 mb-2">All topics mastered</h3>
+          <?php endif; ?>
+          <p class="small mb-2"><strong><?= count($g['students']) ?></strong> student<?= count($g['students']) === 1 ? '' : 's' ?>: <?= e(implode(', ', array_column($g['students'], 'name'))) ?></p>
+          <p class="small text-body-secondary mb-0">Try: <?= $g['topic']
+            ? 'teach "' . e($g['topic']['title']) . '" to this group together (pairs work well), then have them retry its "Check yourself".'
+            : 'give them harder problems, or let them help a group that is earlier on the path.' ?></p>
+        </div></div>
+      </div>
+    <?php endforeach; ?>
+  </div>
+</section>
+<?php endif; ?>
+
 <!-- 3. Progress grid -->
 <section class="home-section" aria-labelledby="grid-h">
   <div class="home-section-head">

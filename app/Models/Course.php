@@ -102,9 +102,9 @@ class Course
     public static function update(int $id, array $d): void
     {
         Database::execute(
-            'UPDATE courses SET discipline_id=?, title=?, code=?, description=?, is_published=? WHERE id=?',
+            'UPDATE courses SET discipline_id=?, title=?, code=?, description=?, is_published=?, mastery_gate=? WHERE id=?',
             [(int)$d['discipline_id'], trim($d['title']), trim($d['code'] ?? '') ?: null,
-             trim($d['description'] ?? '') ?: null, !empty($d['is_published']) ? 1 : 0, $id]
+             trim($d['description'] ?? '') ?: null, !empty($d['is_published']) ? 1 : 0, !empty($d['mastery_gate']) ? 1 : 0, $id]
         );
     }
 

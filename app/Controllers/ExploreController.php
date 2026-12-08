@@ -37,6 +37,10 @@ class ExploreController extends Controller
         [$s, $c, $canManage, $tpl] = $this->load($subjectId);
         $t = Explore::topic($topicId);
         if (!$t || (int)$t['subject_id'] !== $subjectId || (!$canManage && !(int)$t['is_published'])) $this->abort(404);
+        if (!$canManage && ($need = Level::lockedFor($c, Auth::id(), $topicId))) {
+            flash('info', 'This topic opens after you master the one before it. First get ' . Level::MASTERY . '% or more on "Check yourself" in <strong>' . e($need['title']) . '</strong>.');
+            $this->redirect('/explore/' . (int)$need['subject_id'] . '/topics/' . (int)$need['id']);
+        }
 
         $topics = Explore::topics($subjectId, $canManage, Auth::id());
         $ids = array_column($topics, 'id');

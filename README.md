@@ -9,7 +9,7 @@ Built with PHP 8.1+ (OOP, mini MVC), MySQL, Bootstrap 5, vanilla JavaScript (Fet
 2. Create the database and tables: import `sql/schema.sql`, then `sql/seed.sql` (phpMyAdmin > Import).
    Upgrading a database made before the portals existed? Import `sql/migrate_portals.sql` once instead (renames `mentor` to `teacher` and adds `users.status`).
    Upgrading a database made before courses existed? Import `sql/migrate_explore.sql` once (adds the course / exploration tables and the default disciplines; existing data is untouched).
-   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql`, `sql/migrate_assignments.sql`, `sql/migrate_ai_grading.sql`, `sql/migrate_mcp.sql`, `sql/migrate_review_requests.sql`, `sql/migrate_age.sql`, `sql/migrate_consent.sql`, `sql/migrate_review_queue.sql`, `sql/migrate_resubmit.sql` and `sql/migrate_followups.sql` once if your database is older than those features.
+   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql`, `sql/migrate_assignments.sql`, `sql/migrate_ai_grading.sql`, `sql/migrate_mcp.sql`, `sql/migrate_review_requests.sql`, `sql/migrate_age.sql`, `sql/migrate_consent.sql`, `sql/migrate_review_queue.sql`, `sql/migrate_resubmit.sql`, `sql/migrate_followups.sql` and `sql/migrate_levels.sql` once if your database is older than those features.
    Optional demo content (a DSA, a Medical and a Business course): `php scripts/seed_explore_demo.php teacher@example.com`.
 3. Put your database login in `config/config.local.php`:
    ```php
@@ -55,6 +55,14 @@ A dark navy, glassmorphism theme with violet and cyan accents, layered over Boot
 ## Advanced features built
 
 Admin dashboard, Chart.js charts, CSV export, password reset with one-time token, profile photo upload with type/size checks, separate student/teacher/admin portals with role-based login and teacher approval, CSRF tokens, login attempt limits, password strength rules (8+ characters with a letter and a number, checked in the browser and on the server), strict session cookies and security headers, dark mode saved per user, and a small JSON API used by Fetch (`/api/...`).
+
+## Teaching at the right level
+
+A course's published topics, in the teacher's order, form a path. A topic is mastered at 80%+ on its best "Check yourself" (or, with no questions, when marked done). A student's level is the first topic they have not mastered (`Level`).
+
+- Students see "Your level" on the course page, and can take a short **placement check** (up to 2 questions per topic) so they start at the right place instead of at topic 1. Placement answers are graded like normal checks, so misses also go to the review queue.
+- Teachers see **level groups** on the class-progress page: students grouped by the topic they are on, with a suggested group activity.
+- Optional **mastery gate** (course settings): later topics open only after the earlier ones are mastered; a student opening a locked topic is sent to the one they need first.
 
 ## From "needs help" to action
 

@@ -94,7 +94,7 @@ Table login_attempts {
 
 // ---- Courses & subject exploration ----
 Table disciplines { id int [pk, increment]  name varchar [unique]  short_name varchar  template varchar  accent varchar  description varchar  sort_order int  is_active boolean }
-Table courses { id int [pk, increment]  teacher_id int [ref: > users.id]  discipline_id int [ref: > disciplines.id]  title varchar  code varchar  description varchar  join_code char [unique]  is_published boolean  created_at timestamp }
+Table courses { id int [pk, increment]  teacher_id int [ref: > users.id]  discipline_id int [ref: > disciplines.id]  title varchar  code varchar  description varchar  join_code char [unique]  is_published boolean  mastery_gate boolean  created_at timestamp }
 Table course_enrollments { id int [pk, increment]  course_id int [ref: > courses.id]  user_id int [ref: > users.id]  created_at timestamp }
 Table course_subjects { id int [pk, increment]  course_id int [ref: > courses.id]  title varchar  summary varchar  sort_order int  is_published boolean  created_at timestamp }
 Table course_topics { id int [pk, increment]  subject_id int [ref: > course_subjects.id]  title varchar  summary varchar  difficulty enum  meta text  sort_order int  is_published boolean  created_at timestamp }

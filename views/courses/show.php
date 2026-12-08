@@ -27,6 +27,22 @@ $theme = 'xp-' . $tpl['key']; ?>
     </div>
   </header>
 
+  <?php if ($level && $level['path']): $lt = $level['topic']; ?>
+    <section class="card mb-4" aria-labelledby="lvl-h"><div class="card-body d-flex flex-wrap align-items-center gap-3">
+      <div class="flex-grow-1">
+        <h2 class="h6 text-body-secondary text-uppercase mb-1" id="lvl-h">Your level</h2>
+        <?php if ($lt): ?>
+          <div><strong><?= e($lt['title']) ?></strong> <span class="small text-body-secondary">· topic <?= (int)$level['index'] + 1 ?> of <?= count($level['path']) ?></span></div>
+          <div class="small text-body-secondary">A topic counts as mastered at <?= Level::MASTERY ?>%+ on its "Check yourself".<?= (int)$c['mastery_gate'] ? ' Later topics open as you master each one.' : '' ?></div>
+        <?php else: ?>
+          <div><strong>All <?= count($level['path']) ?> topics mastered.</strong> Well done!</div>
+        <?php endif; ?>
+      </div>
+      <?php if ($lt): ?><a class="btn btn-primary" href="<?= url('/explore/' . (int)$lt['subject_id'] . '/topics/' . (int)$lt['id']) ?>">Continue here</a><?php endif; ?>
+      <?php if ((int)$level['index'] === 0): ?><a class="btn btn-outline-primary" href="<?= url('/courses/' . (int)$c['id'] . '/placement') ?>">Know some of this already? Find your level</a><?php endif; ?>
+    </div></section>
+  <?php endif; ?>
+
   <?php if ($assignments || $canManage): ?>
     <section class="mb-4" aria-labelledby="asg-h">
       <div class="home-section-head">

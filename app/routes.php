@@ -52,6 +52,8 @@ $router->post('/api/groups/{id}/messages', [GroupController::class, 'postMessage
 
 // Courses & subject exploration (access is checked per course: owner teacher, admin, or enrolled student)
 $router->get('/courses/{id}', [CourseController::class, 'show']);
+$router->get('/courses/{id}/placement', [CourseController::class, 'placement']);
+$router->post('/courses/{id}/placement', [CourseController::class, 'placementSubmit']);
 $router->get('/explore/{id}', [ExploreController::class, 'subject']);
 $router->get('/explore/{id}/topics/{tid}', [ExploreController::class, 'topic']);
 $router->post('/api/explore/topics/{id}/progress', [ExploreController::class, 'progress']);
