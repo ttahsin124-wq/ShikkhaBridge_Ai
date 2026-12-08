@@ -100,15 +100,20 @@ class Level
         return $out;
     }
 
-    /** Grades a placement check through the normal checkpoint code (so misses also go to the review queue). */
+    /**
+     * Grades a placement check through the normal checkpoint code (so misses also go to the review queue).
+     * A topic counts only when all its placement questions were answered: 1 right + 1 skipped must not read as 100%.
+     */
     public static function recordPlacement(int $userId, int $courseId, array $picks): int
     {
-        $byTopic = [];
+        $byTopic = $asked = [];
         foreach (self::placementQuestions($courseId) as $q) {
-            if (isset($picks[$q['id']])) $byTopic[(int)$q['topic_id']][$q['id']] = $picks[$q['id']];
+            $asked[(int)$q['topic_id']] = ($asked[(int)$q['topic_id']] ?? 0) + 1;
+            if (in_array(strtoupper((string)($picks[$q['id']] ?? '')), ['A', 'B', 'C', 'D'], true)) $byTopic[(int)$q['topic_id']][$q['id']] = $picks[$q['id']];
         }
         $answered = 0;
         foreach ($byTopic as $topicId => $sel) {
+            if (count($sel) < $asked[$topicId]) continue;
             if ($r = Insights::recordCheckpoint($userId, $topicId, $sel)) $answered += $r['total'];
         }
         return $answered;
