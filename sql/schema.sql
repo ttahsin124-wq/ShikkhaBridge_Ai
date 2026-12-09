@@ -159,6 +159,7 @@ CREATE TABLE courses (
   title VARCHAR(150) NOT NULL,
   code VARCHAR(30) NULL,
   description VARCHAR(1000) NULL,
+  level VARCHAR(12) NULL,
   join_code CHAR(8) NOT NULL UNIQUE,
   is_published TINYINT(1) NOT NULL DEFAULT 1,
   mastery_gate TINYINT(1) NOT NULL DEFAULT 0,
@@ -259,6 +260,21 @@ CREATE TABLE topic_questions (
   FOREIGN KEY (topic_id) REFERENCES course_topics(id) ON DELETE CASCADE,
   FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
   INDEX idx_tq_topic (topic_id)
+) ENGINE=InnoDB;
+
+-- Teacher-only lesson plan per topic (AI-drafted or typed; saved only after the teacher reviews it)
+CREATE TABLE lesson_plans (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  topic_id INT UNSIGNED NOT NULL UNIQUE,
+  teacher_id INT UNSIGNED NOT NULL,
+  minutes SMALLINT UNSIGNED NOT NULL DEFAULT 40,
+  lang CHAR(2) NOT NULL DEFAULT 'en',
+  body TEXT NOT NULL,
+  source ENUM('ai','manual') NOT NULL DEFAULT 'manual',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (topic_id) REFERENCES course_topics(id) ON DELETE CASCADE,
+  FOREIGN KEY (teacher_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- Class progress: activity and graded "Check yourself" attempts

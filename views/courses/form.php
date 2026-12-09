@@ -43,6 +43,18 @@ $published = !empty($_SESSION['old']) ?!empty($_SESSION['old']['is_published']) 
             <input class="form-control" id="code" name="code" maxlength="30" value="<?= old('code', $c['code'] ?? '') ?>" placeholder="e.g. CSE-221">
             <?= err($errors, 'code') ?>
           </div>
+          <div class="col-md-6">
+            <label class="form-label" for="level">Level</label>
+            <?php $selLevel = (string)($_SESSION['old']['level'] ?? $c['level'] ?? ''); ?>
+            <select class="form-select" id="level" name="level" aria-describedby="level-help">
+              <option value="">Not set</option>
+              <?php foreach (Course::LEVELS as $k => $label): ?>
+                <option value="<?= e($k) ?>" <?= $selLevel === $k ? 'selected' : '' ?>><?= e($label) ?></option>
+              <?php endforeach; ?>
+            </select>
+            <div class="form-text" id="level-help">Classes 6–12 follow the NCTB national curriculum. AI lesson plans and questions are written for this level.</div>
+            <?= err($errors, 'level') ?>
+          </div>
           <div class="col-12">
             <label class="form-label" for="description">Description (optional)</label>
             <textarea class="form-control" id="description" name="description" rows="3" maxlength="1000"><?= old('description', $c['description'] ?? '') ?></textarea>

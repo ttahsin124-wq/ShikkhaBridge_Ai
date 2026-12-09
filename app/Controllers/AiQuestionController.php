@@ -30,7 +30,7 @@ class AiQuestionController extends Controller
         ];
     }
 
-    private function run(string $title, string $context, string $source): never
+    private function run(string $title, string $context, string $source, string $audience = 'students in Bangladesh'): never
     {
         if (!GeminiService::takeQuota()) {
             $this->json(['ok' => false, 'message' => 'You have used many AI requests this hour. Please try again later.'], 429);
@@ -40,7 +40,7 @@ class AiQuestionController extends Controller
         @set_time_limit(180);
         session_write_close();   // don't block the teacher's other tabs while we wait for the AI
         try {
-            $res = (new QuestionGenerator())->generate($title, $context, $source, $count, $difficulty, $lang, $focus);
+            $res = (new QuestionGenerator())->generate($title, $context, $source, $count, $difficulty, $lang, $focus, $audience);
         } catch (Throwable $e) {
             error_log('[AI questions] ' . $e->getMessage());
             $busy = in_array($e->getCode(), [429, 500, 502, 503, 504], true);
@@ -76,7 +76,7 @@ class AiQuestionController extends Controller
         if (trim($source) === '' && trim((string)($_POST['focus'] ?? '')) === '') {
             $this->json(['ok' => false, 'message' => 'This topic has no material yet. Add an explanation first, or type what the questions should cover.'], 422);
         }
-        $this->run($t['title'], $c['title'] . ' > ' . $s['title'], $source);
+        $this->run($t['title'], $c['title'] . ' > ' . $s['title'], $source, Course::audience($c));
     }
 
     public function saveForTopic(int $id): void

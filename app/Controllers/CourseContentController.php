@@ -70,9 +70,44 @@ class CourseContentController extends Controller
             'tpl' => ExploreTemplates::get($c['template']),
             'materials' => Explore::materials($id, true),
             'questions' => TopicQuestion::forTopic($id, true),
+            'plan' => LessonPlan::forTopic($id),
             'errors' => $this->errors(),
             'useExplore' => true,
         ]);
+    }
+
+    // ---------- lesson plan (teacher only) ----------
+    /** AI draft of a lesson plan for this topic; returns text for the teacher to edit. Saves nothing. */
+    public function lessonPlanDraft(int $id): void
+    {
+        $c = $this->guard('topic', $id);
+        $t = Explore::topic($id);
+        if (!GeminiService::takeQuota()) $this->json(['ok' => false, 'message' => 'You have used many AI requests this hour. Please try again later.'], 429);
+        $minutes = (int)($_POST['minutes'] ?? 40);
+        $minutes = in_array($minutes, LessonPlan::MINUTES, true) ? $minutes : 40;
+        $lang = ($_POST['lang'] ?? 'en') === 'bn' ? 'bn' : 'en';
+        $s = Explore::subject((int)$t['subject_id']);
+        @set_time_limit(180);
+        session_write_close();   // don't block the teacher's other tabs while the AI writes
+        try {
+            $res = (new LessonPlanner())->draft($t['title'], $c['title'] . ' > ' . $s['title'],
+                TopicQuestion::sourceText($t, Explore::materials($id, true)), Course::audience($c), Course::isSchool($c),
+                $minutes, $lang, trim(mb_substr((string)($_POST['focus'] ?? ''), 0, 500)));
+        } catch (Throwable $e) {
+            error_log('[lesson plan] ' . $e->getMessage());
+            $this->json(['ok' => false, 'message' => 'The AI could not write a plan right now. Please try again in a minute.'], 502);
+        }
+        $this->json(['ok' => true, 'plan' => $res['plan'], 'demo' => $res['demo']]);
+    }
+
+    public function lessonPlanSave(int $id): void
+    {
+        $this->guard('topic', $id);
+        $body = (string)($_POST['plan'] ?? '');
+        if (mb_strlen($body) > LessonPlan::MAX_LEN) $this->withErrors(['plan' => 'The plan is too long (max ' . LessonPlan::MAX_LEN . ' characters).'], $_POST, "/teacher/topics/$id#lesson-plan");
+        LessonPlan::save($id, (int)Auth::id(), $body, (int)($_POST['minutes'] ?? 40), (string)($_POST['lang'] ?? 'en'), ($_POST['source'] ?? '') === 'ai' ? 'ai' : 'manual');
+        flash('success', trim($body) === '' ? 'Lesson plan removed.' : 'Lesson plan saved. Only teachers of this course can see it.');
+        $this->redirect("/teacher/topics/$id#lesson-plan");
     }
 
     public function updateTopic(int $id): void

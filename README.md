@@ -9,7 +9,7 @@ Built with PHP 8.1+ (OOP, mini MVC), MySQL, Bootstrap 5, vanilla JavaScript (Fet
 2. Create the database and tables: import `sql/schema.sql`, then `sql/seed.sql` (phpMyAdmin > Import).
    Upgrading a database made before the portals existed? Import `sql/migrate_portals.sql` once instead (renames `mentor` to `teacher` and adds `users.status`).
    Upgrading a database made before courses existed? Import `sql/migrate_explore.sql` once (adds the course / exploration tables and the default disciplines; existing data is untouched).
-   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql`, `sql/migrate_assignments.sql`, `sql/migrate_ai_grading.sql`, `sql/migrate_mcp.sql`, `sql/migrate_review_requests.sql`, `sql/migrate_age.sql`, `sql/migrate_consent.sql`, `sql/migrate_review_queue.sql`, `sql/migrate_resubmit.sql`, `sql/migrate_followups.sql`, `sql/migrate_levels.sql` and `sql/migrate_guardian_contact.sql` once if your database is older than those features.
+   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql`, `sql/migrate_assignments.sql`, `sql/migrate_ai_grading.sql`, `sql/migrate_mcp.sql`, `sql/migrate_review_requests.sql`, `sql/migrate_age.sql`, `sql/migrate_consent.sql`, `sql/migrate_review_queue.sql`, `sql/migrate_resubmit.sql`, `sql/migrate_followups.sql`, `sql/migrate_levels.sql`, `sql/migrate_guardian_contact.sql` and `sql/migrate_curriculum.sql` once if your database is older than those features.
    Optional demo content (a DSA, a Medical and a Business course): `php scripts/seed_explore_demo.php teacher@example.com`.
 3. Put your database login in `config/config.local.php`:
    ```php
@@ -59,6 +59,12 @@ Admin dashboard, Chart.js charts, CSV export, password reset with one-time token
 ## Reaching parents
 
 43% of households have no internet, but nearly every family has a phone. A student can add a parent or guardian's mobile number on their profile, with a tick that the guardian agrees to be contacted (`consents.kind = 'contact'`; removing the number withdraws it). On the class-progress page, a flagged student's card then shows **Contact parent**: a ready message in Bangla built from the student's flags (fixed template, no AI, e.g. "… ২টি অ্যাসাইনমেন্ট জমা দেয়নি"), SMS / WhatsApp / Call buttons that open the teacher's own phone, and a short call script. The app never sends anything itself. The teacher logs the contact as a follow-up, so the 14-day check shows whether it helped (`ParentContact`).
+
+## Lesson plans for the course level
+
+Each course has a **level** (Class 6–12 on the NCTB national curriculum, with SSC/HSC marked, or University). The AI question generator and the lesson planner write for that level instead of assuming university students (`Course::audience`).
+
+On a topic's teacher page, **Lesson plan → Draft with AI** writes a plan for a 35–90 minute class from the topic's own materials (`LessonPlanner`): learning outcomes, low-cost materials, a timed lesson flow built around pair and group work for 40–60 students, tasks for students who are behind or ahead, an exit check with answers, a homework task, and either a board-style **creative question (CQ)** with marking points (school levels) or an exam-style question (university). English or Bangla. Nothing is saved until the teacher reads, edits and presses Save (`lesson_plans`, one per topic). Plans are for teachers only and have a Print button. Only topic material is sent to Gemini, never student data.
 
 ## Teaching at the right level
 

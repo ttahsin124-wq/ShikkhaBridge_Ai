@@ -132,6 +132,8 @@ $router->post('/teacher/topics/{id}/update', [CourseContentController::class, 'u
 $router->post('/teacher/topics/{id}/delete', [CourseContentController::class, 'deleteTopic']);
 $router->post('/teacher/topics/{id}/toggle', [CourseContentController::class, 'toggleTopic']);
 $router->post('/teacher/topics/{id}/materials', [CourseContentController::class, 'storeMaterial']);
+$router->post('/api/teacher/topics/{id}/lesson-plan/draft', [CourseContentController::class, 'lessonPlanDraft']);
+$router->post('/teacher/topics/{id}/lesson-plan', [CourseContentController::class, 'lessonPlanSave']);
 $router->get('/teacher/materials/{id}/edit', [CourseContentController::class, 'editMaterial']);
 $router->post('/teacher/materials/{id}/update', [CourseContentController::class, 'updateMaterial']);
 $router->post('/teacher/materials/{id}/delete', [CourseContentController::class, 'deleteMaterial']);

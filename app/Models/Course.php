@@ -2,6 +2,35 @@
 /** Teacher-owned courses, their enrollment, and the access rules every course page uses. */
 class Course
 {
+    /** Who the course is for; the AI writes plans and questions at this level. Classes 6-12 follow the NCTB national curriculum. */
+    public const LEVELS = [
+        'class6' => 'Class 6', 'class7' => 'Class 7', 'class8' => 'Class 8',
+        'class9' => 'Class 9 (SSC)', 'class10' => 'Class 10 (SSC)',
+        'class11' => 'Class 11 (HSC)', 'class12' => 'Class 12 (HSC)',
+        'university' => 'University',
+    ];
+
+    /** One line for AI prompts describing the learners of a course. */
+    public static function audience(array $c): string
+    {
+        $l = $c['level'] ?? null;
+        if (!isset(self::LEVELS[$l])) return 'students in Bangladesh (judge the level from the course title)';
+        if ($l === 'university') return 'university students in Bangladesh';
+        $exam = str_contains(self::LEVELS[$l], 'SSC') ? ', preparing for the SSC board exam' : (str_contains(self::LEVELS[$l], 'HSC') ? ', preparing for the HSC board exam' : '');
+        return preg_replace('/ \(.*\)/', '', self::LEVELS[$l]) . ' students in Bangladesh following the NCTB national curriculum' . $exam;
+    }
+
+    /** School levels (Class 6-12) use board-style creative questions (CQ). */
+    public static function isSchool(array $c): bool
+    {
+        return isset(self::LEVELS[$c['level'] ?? null]) && $c['level'] !== 'university';
+    }
+
+    private static function level(array $d): ?string
+    {
+        return isset(self::LEVELS[$d['level'] ?? '']) ? $d['level'] : null;
+    }
+
     private const SELECT = 'SELECT c.*, d.name AS discipline_name, d.short_name AS discipline_short, d.template, d.accent,
             u.name AS teacher_name,
             (SELECT COUNT(*) FROM course_enrollments e WHERE e.course_id = c.id) AS student_count,
@@ -93,18 +122,18 @@ class Course
     public static function create(int $teacherId, array $d): int
     {
         return Database::insert(
-            'INSERT INTO courses (teacher_id, discipline_id, title, code, description, join_code, is_published) VALUES (?,?,?,?,?,?,?)',
+            'INSERT INTO courses (teacher_id, discipline_id, title, code, description, level, join_code, is_published) VALUES (?,?,?,?,?,?,?,?)',
             [$teacherId, (int)$d['discipline_id'], trim($d['title']), trim($d['code'] ?? '') ?: null,
-             trim($d['description'] ?? '') ?: null, self::newJoinCode(), !empty($d['is_published']) ? 1 : 0]
+             trim($d['description'] ?? '') ?: null, self::level($d), self::newJoinCode(), !empty($d['is_published']) ? 1 : 0]
         );
     }
 
     public static function update(int $id, array $d): void
     {
         Database::execute(
-            'UPDATE courses SET discipline_id=?, title=?, code=?, description=?, is_published=?, mastery_gate=? WHERE id=?',
+            'UPDATE courses SET discipline_id=?, title=?, code=?, description=?, level=?, is_published=?, mastery_gate=? WHERE id=?',
             [(int)$d['discipline_id'], trim($d['title']), trim($d['code'] ?? '') ?: null,
-             trim($d['description'] ?? '') ?: null, !empty($d['is_published']) ? 1 : 0, !empty($d['mastery_gate']) ? 1 : 0, $id]
+             trim($d['description'] ?? '') ?: null, self::level($d), !empty($d['is_published']) ? 1 : 0, !empty($d['mastery_gate']) ? 1 : 0, $id]
         );
     }
 

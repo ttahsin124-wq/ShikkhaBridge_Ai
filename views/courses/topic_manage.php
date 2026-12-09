@@ -103,3 +103,61 @@
                    'save' => url('/teacher/topics/' . (int)$t['id'] . '/questions'), 'materials' => count($materials)];
         require APP_ROOT . '/views/partials/ai_question_studio.php'; ?>
 </div></section>
+
+<!-- Lesson plan: teacher-only, AI drafts it, the teacher edits and saves -->
+<?php $lpLang = (string)($_SESSION['old']['lang'] ?? $plan['lang'] ?? (Auth::user()['language_pref'] ?? 'en'));
+      $lpMin = (int)($_SESSION['old']['minutes'] ?? $plan['minutes'] ?? 40); ?>
+<style>@media print { body * { visibility: hidden; } #lp-print, #lp-print * { visibility: visible; } #lp-print { position: absolute; inset: 0 auto auto 0; width: 100%; } }</style>
+<section class="card mt-4" id="lesson-plan" aria-labelledby="lp-h"><div class="card-body">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <div>
+      <h2 class="h5 mb-0" id="lp-h">Lesson plan <span class="badge text-bg-light border fw-normal">Teachers only</span></h2>
+      <p class="small text-body-secondary mb-0">For <?= e(Course::LEVELS[$c['level'] ?? ''] ?? 'the course level (not set: choose it in the course settings)') ?>. Students never see this plan.</p>
+    </div>
+    <?php if ($plan): ?><button class="btn btn-sm btn-outline-secondary" type="button" onclick="window.print()"><?= icon('book') ?> Print plan</button><?php endif; ?>
+  </div>
+
+  <?php if ($plan): ?>
+    <article id="lp-print" class="xp-prose border rounded p-3 mb-3">
+      <h3 class="h5"><?= e($t['title']) ?> <span class="small text-body-secondary fw-normal">· <?= (int)$plan['minutes'] ?> min · <?= e($c['title']) ?></span></h3>
+      <?= rich_text($plan['body']) ?>
+      <p class="small text-body-secondary mb-0">Saved <?= e(date('j M Y', strtotime($plan['updated_at']))) ?><?= $plan['source'] === 'ai' ? ' · drafted with AI, reviewed by the teacher' : '' ?></p>
+    </article>
+  <?php endif; ?>
+
+  <form method="post" action="<?= url('/teacher/topics/' . (int)$t['id'] . '/lesson-plan') ?>" data-lesson-plan data-ai-url="<?= url('/api/teacher/topics/' . (int)$t['id'] . '/lesson-plan/draft') ?>">
+    <?= Csrf::field() ?>
+    <input type="hidden" name="source" value="<?= e($plan['source'] ?? 'manual') ?>" data-lp-source>
+    <div class="row g-2 align-items-end mb-2">
+      <div class="col-sm-3">
+        <label class="form-label small" for="lp-minutes">Class length</label>
+        <select class="form-select form-select-sm" id="lp-minutes" name="minutes">
+          <?php foreach (LessonPlan::MINUTES as $m): ?><option value="<?= $m ?>" <?= $lpMin === $m ? 'selected' : '' ?>><?= $m ?> minutes</option><?php endforeach; ?>
+        </select>
+      </div>
+      <div class="col-sm-3">
+        <label class="form-label small" for="lp-lang">Language</label>
+        <select class="form-select form-select-sm" id="lp-lang" name="lang">
+          <option value="en" <?= $lpLang === 'bn' ? '' : 'selected' ?>>English</option>
+          <option value="bn" <?= $lpLang === 'bn' ? 'selected' : '' ?>>বাংলা</option>
+        </select>
+      </div>
+      <div class="col-sm-6">
+        <label class="form-label small" for="lp-focus">Focus (optional)</label>
+        <input class="form-control form-control-sm" id="lp-focus" name="focus" maxlength="500" placeholder="e.g. students struggle with fractions; include a group game">
+      </div>
+    </div>
+    <button class="btn btn-outline-primary btn-sm" type="button" data-lp-draft>
+      <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> <?= icon('sparkles') ?> Draft with AI
+    </button>
+    <p class="small mt-1 mb-2 text-body-secondary" data-lp-note role="status">The AI uses this topic's materials and the course level. Check every fact and timing before you teach; nothing is saved until you press Save.</p>
+    <label class="form-label small" for="lp-plan">Plan (use "## " for headings and "- " for bullet points)</label>
+    <textarea class="form-control font-monospace small" id="lp-plan" name="plan" rows="14" maxlength="<?= LessonPlan::MAX_LEN ?>"><?= e($_SESSION['old']['plan'] ?? $plan['body'] ?? '') ?></textarea>
+    <?= err($errors, 'plan') ?>
+    <div class="d-flex flex-wrap gap-2 mt-2">
+      <button class="btn btn-primary" type="submit">Save plan</button>
+      <?php if ($plan): ?><span class="small text-body-secondary align-self-center">To delete the plan, empty the box and save.</span><?php endif; ?>
+    </div>
+  </form>
+</div></section>
+<script src="<?= asset('js/lesson-plan.js') ?>" defer></script>

@@ -16,15 +16,16 @@ class QuestionGenerator
      * @param string $title   topic name (e.g. "Binary Search")
      * @param string $context where it sits (e.g. "Data Structures & Algorithms > Sorting & Searching")
      * @param string $source  the teacher's material the questions must be based on ('' = general knowledge)
+     * @param string $audience who the learners are (Course::audience), e.g. "Class 9 students ... SSC board exam"
      * @return array{questions: array, demo: bool}
      */
-    public function generate(string $title, string $context, string $source, int $count, string $difficulty, string $lang, string $focus = ''): array
+    public function generate(string $title, string $context, string $source, int $count, string $difficulty, string $lang, string $focus = '', string $audience = 'students in Bangladesh'): array
     {
         $count = max(1, min(self::MAX_COUNT, $count));
         $difficulty = in_array($difficulty, self::DIFFICULTIES, true) ? $difficulty : 'mixed';
         if (!GeminiService::configured()) return ['questions' => $this->demo($title, $source, $count), 'demo' => true];
 
-        $prompt = $this->prompt($title, $context, $source, $count, $difficulty, $lang, $focus);
+        $prompt = $this->prompt($title, $context, $source, $count, $difficulty, $lang, $focus, $audience);
         $raw = $this->ai->generate($prompt, true, 75, config('gemini.question_model') ?: null);
         // Bangla must come back in Bengali script; models occasionally answer in "Banglish". Ask once more if so.
         if ($lang === 'bn' && !preg_match('/\p{Bengali}/u', $raw)) {
@@ -42,7 +43,7 @@ class QuestionGenerator
         return ['questions' => $out, 'demo' => false];
     }
 
-    private function prompt(string $title, string $context, string $source, int $count, string $difficulty, string $lang, string $focus): string
+    private function prompt(string $title, string $context, string $source, int $count, string $difficulty, string $lang, string $focus, string $audience): string
     {
         $language = $lang === 'bn'
             ? 'Bangla written in Bengali script (বাংলা অক্ষর). Never write Bangla with English/Latin letters (no "Banglish" such as "ki" or "hoy"). Keep technical terms, code, variable names and formulas in English'
@@ -56,9 +57,9 @@ class QuestionGenerator
         $source = trim(mb_substr($source, 0, self::SOURCE_LIMIT));
         $basis = $source !== ''
             ? "Base every question ONLY on the teacher's material below. Do not ask about anything the material does not cover.\n\n--- TEACHER MATERIAL START ---\n" . $source . "\n--- TEACHER MATERIAL END ---"
-            : 'No material was provided, so use standard textbook knowledge of this topic at university level.';
+            : 'No material was provided, so use standard textbook knowledge of this topic at the level of these learners.';
 
-        return "You are an experienced teacher writing a multiple-choice quiz for university students in Bangladesh.\n"
+        return "You are an experienced teacher writing a multiple-choice quiz for {$audience}. Match their level; for SSC/HSC, write in the style of board-exam MCQs.\n"
             . "Topic: {$title}\n" . ($context !== '' ? "Course context: {$context}\n" : '')
             . "Write exactly {$count} questions. Difficulty: {$level}. Language: {$language}.\n"
             . ($focus !== '' ? 'The teacher asks you to focus on: ' . mb_substr($focus, 0, 500) . "\n" : '')

@@ -138,6 +138,7 @@ class CourseController extends Controller
         $errors = $v->errors;
         $disc = Discipline::find((int)($d['discipline_id'] ?? 0));
         if (!$disc) $errors['discipline_id'] = 'Please choose a department.';
+        if (($d['level'] ?? '') !== '' && !isset(Course::LEVELS[$d['level']])) $errors['level'] = 'Please choose a level from the list.';
         return $errors;
     }
 
