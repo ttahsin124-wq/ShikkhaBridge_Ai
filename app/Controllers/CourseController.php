@@ -30,7 +30,7 @@ class CourseController extends Controller
     public function create(): void
     {
         $this->requirePortal('teacher');
-        $this->view('courses/form', ['title' => 'New course', 'c' => null, 'disciplines' => Discipline::all(true), 'errors' => $this->errors()]);
+        $this->view('courses/form', ['title' => 'New course', 'c' => null, 'disciplines' => Discipline::all(true), 'errors' => $this->errors(), 'useExplore' => true]);
     }
 
     public function store(): void
@@ -63,7 +63,7 @@ class CourseController extends Controller
     public function edit(int $id): void
     {
         $c = $this->managed($id);
-        $this->view('courses/form', ['title' => 'Edit course', 'c' => $c, 'disciplines' => Discipline::all(), 'errors' => $this->errors()]);
+        $this->view('courses/form', ['title' => 'Edit course', 'c' => $c, 'disciplines' => Discipline::all(), 'errors' => $this->errors(), 'useExplore' => true]);
     }
 
     public function update(int $id): void
