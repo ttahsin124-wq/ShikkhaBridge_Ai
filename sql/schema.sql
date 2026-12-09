@@ -160,6 +160,7 @@ CREATE TABLE courses (
   code VARCHAR(30) NULL,
   description VARCHAR(1000) NULL,
   level VARCHAR(12) NULL,
+  stream VARCHAR(12) NULL,
   join_code CHAR(8) NOT NULL UNIQUE,
   is_published TINYINT(1) NOT NULL DEFAULT 1,
   mastery_gate TINYINT(1) NOT NULL DEFAULT 0,
@@ -260,6 +261,13 @@ CREATE TABLE topic_questions (
   FOREIGN KEY (topic_id) REFERENCES course_topics(id) ON DELETE CASCADE,
   FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
   INDEX idx_tq_topic (topic_id)
+) ENGINE=InnoDB;
+
+-- Saved AI lesson-plan drafts keyed by a hash of the prompt (no student data); deleted after 30 days
+CREATE TABLE ai_drafts (
+  hash CHAR(64) PRIMARY KEY,
+  body MEDIUMTEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
 -- Teacher-only lesson plan per topic (AI-drafted or typed; saved only after the teacher reviews it)

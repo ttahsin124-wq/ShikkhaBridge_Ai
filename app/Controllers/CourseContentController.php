@@ -82,22 +82,25 @@ class CourseContentController extends Controller
     {
         $c = $this->guard('topic', $id);
         $t = Explore::topic($id);
-        if (!GeminiService::takeQuota()) $this->json(['ok' => false, 'message' => 'You have used many AI requests this hour. Please try again later.'], 429);
         $minutes = (int)($_POST['minutes'] ?? 40);
         $minutes = in_array($minutes, LessonPlan::MINUTES, true) ? $minutes : 40;
         $lang = ($_POST['lang'] ?? 'en') === 'bn' ? 'bn' : 'en';
         $s = Explore::subject((int)$t['subject_id']);
-        @set_time_limit(180);
-        session_write_close();   // don't block the teacher's other tabs while the AI writes
+        // runs only when Gemini is really called (a saved draft costs no quota)
+        $beforeAi = function () {
+            if (!GeminiService::takeQuota()) $this->json(['ok' => false, 'message' => 'You have used many AI requests this hour. Please try again later.'], 429);
+            @set_time_limit(180);
+            session_write_close();   // don't block the teacher's other tabs while the AI writes
+        };
         try {
             $res = (new LessonPlanner())->draft($t['title'], $c['title'] . ' > ' . $s['title'],
                 TopicQuestion::sourceText($t, Explore::materials($id, true)), Course::audience($c), Course::isSchool($c),
-                $minutes, $lang, trim(mb_substr((string)($_POST['focus'] ?? ''), 0, 500)));
+                $minutes, $lang, trim(mb_substr((string)($_POST['focus'] ?? ''), 0, 500)), !empty($_POST['fresh']), $beforeAi);
         } catch (Throwable $e) {
             error_log('[lesson plan] ' . $e->getMessage());
             $this->json(['ok' => false, 'message' => 'The AI could not write a plan right now. Please try again in a minute.'], 502);
         }
-        $this->json(['ok' => true, 'plan' => $res['plan'], 'demo' => $res['demo']]);
+        $this->json(['ok' => true, 'plan' => $res['plan'], 'demo' => $res['demo'], 'cached' => $res['cached']]);
     }
 
     public function lessonPlanSave(int $id): void

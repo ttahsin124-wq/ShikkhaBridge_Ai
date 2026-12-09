@@ -13,7 +13,9 @@
   box.addEventListener('input', () => { if (source.value === 'ai' && !box.value.trim()) source.value = 'manual'; });
 
   btn.addEventListener('click', async () => {
-    if (box.value.trim() && !window.confirm('Replace the plan in the box with a new AI draft?')) return;
+    // something already in the box = the teacher wants a new version, not the saved draft
+    const fresh = box.value.trim() !== '';
+    if (fresh && !window.confirm('Replace the plan in the box with a new AI draft?')) return;
     btn.disabled = true;
     spin.classList.remove('d-none');
     note.className = 'small mt-1 mb-2 text-body-secondary';
@@ -22,7 +24,7 @@
       const res = await fetch(form.dataset.aiUrl, {
         method: 'POST',
         headers: { 'X-CSRF-Token': csrf, 'X-Requested-With': 'fetch', 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ minutes: form.elements.minutes.value, lang: form.elements.lang.value, focus: form.elements.focus.value }).toString()
+        body: new URLSearchParams({ minutes: form.elements.minutes.value, lang: form.elements.lang.value, focus: form.elements.focus.value, fresh: fresh ? '1' : '' }).toString()
       });
       let data;
       try { data = await res.json(); } catch (e) { data = { ok: false, message: 'Something went wrong (HTTP ' + res.status + ').' }; }
@@ -30,7 +32,7 @@
       box.value = data.plan;
       source.value = 'ai';
       note.className = 'small mt-1 mb-2 ai-draft-note';
-      note.textContent = (data.demo ? 'Demo plan (no API key). ' : 'AI draft: ') + 'read it, fix anything wrong for your class, then press Save. Nothing is saved yet.';
+      note.textContent = (data.demo ? 'Demo plan (no API key). ' : data.cached ? 'Saved AI draft from an earlier request (no AI cost; press Draft with AI again for a new version): ' : 'AI draft: ') + 'read it, fix anything wrong for your class, then press Save. Nothing is saved yet.';
       box.focus();
     } catch (e) {
       note.className = 'small mt-1 mb-2 text-danger-emphasis';

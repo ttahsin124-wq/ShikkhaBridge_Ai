@@ -7,20 +7,32 @@
 class LessonPlanner
 {
     private const SOURCE_LIMIT = 12000;
+    public const CACHE_DAYS = 30;
 
     public function __construct(private GeminiService $ai = new GeminiService()) {}
 
-    /** @return array{plan: string, demo: bool} */
-    public function draft(string $topic, string $context, string $source, string $audience, bool $school, int $minutes, string $lang, string $focus = ''): array
+    /**
+     * The same request (same prompt: topic material, level, minutes, language, focus) is answered from a saved draft
+     * for CACHE_DAYS, unless $fresh asks for a new version. $beforeAi runs only when Gemini is really called
+     * (the caller charges the hourly AI quota there).
+     * @return array{plan: string, demo: bool, cached: bool}
+     */
+    public function draft(string $topic, string $context, string $source, string $audience, bool $school, int $minutes, string $lang, string $focus = '', bool $fresh = false, ?callable $beforeAi = null): array
     {
-        if (!GeminiService::configured()) return ['plan' => $this->demo($topic, $minutes, $school), 'demo' => true];
+        if (!GeminiService::configured()) return ['plan' => $this->demo($topic, $minutes, $school), 'demo' => true, 'cached' => false];
         $prompt = $this->prompt($topic, $context, $source, $audience, $school, $minutes, $lang, $focus);
+        $hash = hash('sha256', $prompt);
+        if (!$fresh && ($saved = Database::value('SELECT body FROM ai_drafts WHERE hash = ? AND created_at > NOW() - INTERVAL ' . self::CACHE_DAYS . ' DAY', [$hash]))) {
+            return ['plan' => $saved, 'demo' => false, 'cached' => true];
+        }
+        if ($beforeAi) $beforeAi();
         $plan = self::clean($this->ai->generate($prompt, false, 90));
         if ($lang === 'bn' && !preg_match('/\p{Bengali}/u', $plan)) {   // the model sometimes answers in English or "Banglish"
             $plan = self::clean($this->ai->generate($prompt . "\n\nIMPORTANT: write the whole plan in Bengali script (বাংলা).", false, 90));
         }
         if (mb_strlen($plan) < 200 || !str_contains($plan, '## ')) throw new RuntimeException('The AI answer was not a usable lesson plan.');
-        return ['plan' => $plan, 'demo' => false];
+        Database::execute('REPLACE INTO ai_drafts (hash, body) VALUES (?, ?)', [$hash, $plan]);
+        return ['plan' => $plan, 'demo' => false, 'cached' => false];
     }
 
     private function prompt(string $topic, string $context, string $source, string $audience, bool $school, int $minutes, string $lang, string $focus): string

@@ -139,6 +139,7 @@ class CourseController extends Controller
         $disc = Discipline::find((int)($d['discipline_id'] ?? 0));
         if (!$disc) $errors['discipline_id'] = 'Please choose a department.';
         if (($d['level'] ?? '') !== '' && !isset(Course::LEVELS[$d['level']])) $errors['level'] = 'Please choose a level from the list.';
+        if (($d['stream'] ?? '') !== '' && !isset(Course::STREAMS[$d['stream']])) $errors['stream'] = 'Please choose a group from the list.';
         return $errors;
     }
 

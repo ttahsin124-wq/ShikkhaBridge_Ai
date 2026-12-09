@@ -95,7 +95,7 @@ Table login_attempts {
 
 // ---- Courses & subject exploration ----
 Table disciplines { id int [pk, increment]  name varchar [unique]  short_name varchar  template varchar  accent varchar  description varchar  sort_order int  is_active boolean }
-Table courses { id int [pk, increment]  teacher_id int [ref: > users.id]  discipline_id int [ref: > disciplines.id]  title varchar  code varchar  description varchar  level varchar  join_code char [unique]  is_published boolean  mastery_gate boolean  created_at timestamp }
+Table courses { id int [pk, increment]  teacher_id int [ref: > users.id]  discipline_id int [ref: > disciplines.id]  title varchar  code varchar  description varchar  level varchar  stream varchar  join_code char [unique]  is_published boolean  mastery_gate boolean  created_at timestamp }
 Table course_enrollments { id int [pk, increment]  course_id int [ref: > courses.id]  user_id int [ref: > users.id]  created_at timestamp }
 Table course_subjects { id int [pk, increment]  course_id int [ref: > courses.id]  title varchar  summary varchar  sort_order int  is_published boolean  created_at timestamp }
 Table course_topics { id int [pk, increment]  subject_id int [ref: > course_subjects.id]  title varchar  summary varchar  difficulty enum  meta text  sort_order int  is_published boolean  created_at timestamp }
@@ -103,6 +103,7 @@ Table course_materials { id int [pk, increment]  topic_id int [ref: > course_top
 Table topic_progress { id int [pk, increment]  user_id int [ref: > users.id]  topic_id int [ref: > course_topics.id]  completed_at timestamp }
 Table topic_comments { id int [pk, increment]  topic_id int [ref: > course_topics.id]  user_id int [ref: > users.id]  body varchar  created_at timestamp }
 Table topic_questions { id int [pk, increment]  topic_id int [ref: > course_topics.id]  created_by int [ref: > users.id]  question_text varchar  option_a varchar  option_b varchar  option_c varchar  option_d varchar  correct_option char  explanation varchar  source enum  is_published boolean  created_at timestamp }
+Table ai_drafts { hash char [pk]  body text  created_at timestamp }
 Table lesson_plans { id int [pk, increment]  topic_id int [ref: - course_topics.id, unique]  teacher_id int [ref: > users.id]  minutes int  lang char  body text  source enum  created_at timestamp  updated_at timestamp }
 Table course_activity { user_id int [ref: > users.id]  course_id int [ref: > courses.id]  first_seen_at timestamp  last_seen_at timestamp  visits int }
 Table checkpoint_attempts { id int [pk, increment]  user_id int [ref: > users.id]  topic_id int [ref: > course_topics.id]  score int  total int  created_at timestamp }

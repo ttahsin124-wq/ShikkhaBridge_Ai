@@ -11,6 +11,8 @@ $rules = [
         'DELETE FROM password_resets WHERE expires_at < NOW() - INTERVAL 30 DAY',
     'AI-assistant (MCP) access logs older than 365 days' =>
         'DELETE FROM mcp_calls WHERE created_at < NOW() - INTERVAL 365 DAY',
+    'saved AI lesson-plan drafts older than ' . LessonPlanner::CACHE_DAYS . ' days' =>
+        'DELETE FROM ai_drafts WHERE created_at < NOW() - INTERVAL ' . LessonPlanner::CACHE_DAYS . ' DAY',
 ];
 foreach ($rules as $what => $sql) {
     echo 'Deleted ' . Database::execute($sql) . " $what\n";

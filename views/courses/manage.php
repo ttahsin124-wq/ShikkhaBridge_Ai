@@ -38,6 +38,12 @@
   else { $stepHere = 'students'; $stepNext = ['Everything is set up. Check what your students see.', url('/courses/' . (int)$c['id']), 'Student view']; }
   require __DIR__ . '/_steps.php';
 ?>
+<?php if (!isset(Course::LEVELS[$c['level'] ?? ''])): ?>
+  <div class="alert alert-info d-flex flex-wrap align-items-center gap-2" role="status">
+    <span class="flex-grow-1"><strong>Set this course's level.</strong> Choose a class (6–12) or University so AI lesson plans and questions are written at the right level.</span>
+    <a class="btn btn-sm btn-primary" href="<?= url('/teacher/courses/' . (int)$c['id'] . '/edit') ?>#level">Set level</a>
+  </div>
+<?php endif; ?>
 
 <div id="delete-alert"></div>
 

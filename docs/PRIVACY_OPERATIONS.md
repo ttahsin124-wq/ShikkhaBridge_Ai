@@ -11,7 +11,7 @@ The public notice is at `/privacy` (`views/privacy.php`). If you change what the
 | Quiz, checkpoint answers, progress | `quiz_attempts`, `checkpoint_*`, `topic_progress`, `course_activity` | student, their course teachers | Only via a teacher's MCP assistant (pseudonymous by default) |
 | Assignment work, grades, feedback | `assignment_submissions`, uploads | student, course teacher | To Google Gemini **only** if the student is 18+ and AI consent is on; via a teacher's MCP assistant |
 | AI tutor questions | not stored | n/a | To Google Gemini (18+ with consent only) |
-| Teacher lesson plans | `lesson_plans` | the course teachers, admins | Topic material is sent to Google Gemini to draft a plan; no student data |
+| Teacher lesson plans | `lesson_plans`; saved AI drafts in `ai_drafts` (deleted after 30 days) | the course teachers, admins | Topic material is sent to Google Gemini to draft a plan; no student data |
 | Group messages | `group_messages` | group members | No |
 | Parent/guardian phone (optional) | `users.guardian_phone` + `consents.kind = 'contact'` | the student's course teachers, only while consent is active; never sent to AI or MCP | No (the teacher sends SMS/WhatsApp from their own phone) |
 | Teacher follow-up notes | `student_followups` | the course teacher, admins | No |

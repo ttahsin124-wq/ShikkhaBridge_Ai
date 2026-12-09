@@ -55,6 +55,18 @@ $published = !empty($_SESSION['old']) ?!empty($_SESSION['old']['is_published']) 
             <div class="form-text" id="level-help">Classes 6–12 follow the NCTB national curriculum. AI lesson plans and questions are written for this level.</div>
             <?= err($errors, 'level') ?>
           </div>
+          <div class="col-md-6">
+            <label class="form-label" for="stream">Group (Class 9–12 only)</label>
+            <?php $selStream = (string)($_SESSION['old']['stream'] ?? $c['stream'] ?? ''); ?>
+            <select class="form-select" id="stream" name="stream" aria-describedby="stream-help">
+              <option value="">None</option>
+              <?php foreach (Course::STREAMS as $k => $label): ?>
+                <option value="<?= e($k) ?>" <?= $selStream === $k ? 'selected' : '' ?>><?= e($label) ?></option>
+              <?php endforeach; ?>
+            </select>
+            <div class="form-text" id="stream-help">Science, Business Studies or Humanities. Ignored for other levels.</div>
+            <?= err($errors, 'stream') ?>
+          </div>
           <div class="col-12">
             <label class="form-label" for="description">Description (optional)</label>
             <textarea class="form-control" id="description" name="description" rows="3" maxlength="1000"><?= old('description', $c['description'] ?? '') ?></textarea>
