@@ -82,6 +82,16 @@
     </div>
     <a class="btn btn-sm btn-outline-primary" href="<?= url('/explore/' . (int)$s['id'] . '/topics/' . (int)$t['id']) ?>#check-yourself"><?= icon('eye') ?> See it as a student</a>
   </div>
+  <?php $drafts = count(array_filter($questions, fn($q) => !(int)$q['is_published'])); ?>
+  <?php if ($drafts): ?>
+    <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
+      <span class="small"><?= icon('sparkles') ?> <strong><?= $drafts ?> draft question<?= $drafts === 1 ? '' : 's' ?> from your AI assistant.</strong> Students can't see them yet. Delete any you don't want, then publish the rest.</span>
+      <form method="post" action="<?= url('/teacher/topics/' . (int)$t['id'] . '/questions/publish') ?>">
+        <?= Csrf::field() ?>
+        <button class="btn btn-sm btn-primary" type="submit"><?= icon('check') ?> Publish drafts</button>
+      </form>
+    </div>
+  <?php endif; ?>
   <?php if ($questions): ?>
     <ol class="tq-list mb-4">
       <?php foreach ($questions as $q): ?>
@@ -90,7 +100,8 @@
             <div class="fw-semibold"><?= inline_code($q['question_text']) ?></div>
             <div class="small text-body-secondary">
               Answer <?= e($q['correct_option']) ?>: <?= inline_code($q['option_' . strtolower($q['correct_option'])]) ?>
-              <?php if ($q['source'] === 'ai'): ?><span class="aiq-badge is-ai ms-1">AI, reviewed</span><?php endif; ?>
+              <?php if (!(int)$q['is_published']): ?><span class="badge text-bg-warning ms-1">Draft</span>
+              <?php elseif ($q['source'] === 'ai'): ?><span class="aiq-badge is-ai ms-1">AI, reviewed</span><?php endif; ?>
             </div>
           </div>
           <button class="btn btn-sm btn-ghost text-danger" type="button" aria-label="Delete question"
