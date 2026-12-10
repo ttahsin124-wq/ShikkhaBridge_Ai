@@ -50,6 +50,7 @@ $router->post('/groups', [GroupController::class, 'store']);
 $router->get('/groups/{id}', [GroupController::class, 'show']);
 $router->post('/groups/{id}/join', [GroupController::class, 'join']);
 $router->post('/groups/{id}/delete', [GroupController::class, 'delete']);
+$router->post('/groups/{id}/members', [GroupController::class, 'addMember']);
 $router->post('/groups/{id}/requests/{mid}/approve', [GroupController::class, 'approve']);
 $router->post('/groups/{id}/requests/{mid}/reject', [GroupController::class, 'reject']);
 $router->get('/api/groups/{id}/messages', [GroupController::class, 'messages']);
