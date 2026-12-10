@@ -487,6 +487,9 @@ a { text-underline-offset: 3px; }
 .step p { color: var(--sb-muted); max-width: 320px; margin: 0 auto; }
 
 /* statistics band */
+.faq-item { border-radius: 18px; padding: 1.1rem 1.4rem; }
+.faq-item summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; }
+.faq-item p { margin: .75rem 0 0; color: var(--sb-muted); }
 .stats-band { padding: 2.5rem 1.5rem; border-radius: 28px; position: relative; overflow: hidden; }
 .stats-band::after { content: ""; position: absolute; inset: auto -10% -60% -10%; height: 120%; background: radial-gradient(50% 50% at 50% 50%, rgba(31, 58, 138, .25), transparent 70%); pointer-events: none; }
 .stat { text-align: center; position: relative; z-index: 1; }
