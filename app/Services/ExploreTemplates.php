@@ -86,6 +86,7 @@ class ExploreTemplates
                         'pk' => 'How long a drug stays in the body (pharmacokinetics)',
                         'dose-response' => 'Dose-response curve (agonist / antagonist)',
                         'adme' => 'Journey of a drug through the body (ADME, step by step)',
+                        'body-map' => 'Body map: which drugs act on each organ, and how',
                     ]],
                     ['pk_drug', 'Drug for the pharmacokinetics visual', 'select', 'Starting values; students can change them with sliders', [
                         '' => 'A typical drug',
