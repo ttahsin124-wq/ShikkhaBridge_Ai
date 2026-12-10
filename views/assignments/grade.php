@@ -114,7 +114,10 @@ $lang = Auth::user()['language_pref'] ?? 'en';
         </button>
         <?php endif; ?>
       </div>
-      <textarea class="form-control" id="feedback" name="feedback" rows="8" maxlength="5000" placeholder="What did they do well? What should they improve?"><?= e($old['feedback'] ?? $s['feedback'] ?? '') ?></textarea>
+      <?php if (!empty($s['feedback_draft']) && !isset($old['feedback'])): ?>
+        <div class="alert alert-info small py-2 mb-2"><?= icon('sparkles') ?> <strong>Draft from your AI assistant.</strong> Read and edit it below. The student sees nothing until you save the grade.</div>
+      <?php endif; ?>
+      <textarea class="form-control" id="feedback" name="feedback" rows="8" maxlength="5000" placeholder="What did they do well? What should they improve?"><?= e($old['feedback'] ?? ($s['feedback_draft'] ?: null) ?? $s['feedback'] ?? '') ?></textarea>
       <?= err($errors, 'feedback') ?>
       <p class="small mt-1 mb-0" data-ai-note aria-live="polite"></p>
       <button class="btn btn-primary w-100 mt-3" type="submit"><?= icon('check') ?> Save grade<?= $nextId ? ' and open the next one' : '' ?></button>
