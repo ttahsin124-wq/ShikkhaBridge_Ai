@@ -8,7 +8,7 @@ class AiController extends Controller
     public function index(): void
     {
         $this->requireLogin();
-        $this->view('ai/index', ['title' => 'AI Tutor', 'topics' => Catalog::topics()]);
+        $this->view('ai/index', ['title' => 'AI Tutor', 'topics' => Catalog::topics(), 'subjects' => Catalog::subjects()]);
     }
 
     public function explain(): void
