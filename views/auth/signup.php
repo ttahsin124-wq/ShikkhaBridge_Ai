@@ -110,6 +110,7 @@
               <span data-role-text data-student="Create student account" data-teacher="Request teacher account"><?= $isTeacher ? 'Request teacher account' : 'Create student account' ?></span> <?= icon('arrow-right') ?>
             </button>
           </form>
+          <?php require APP_ROOT . '/views/partials/google_button.php'; ?>
 
           <p class="auth-switch">Already have an account?
             <a href="<?= url('/login?as=' . $portal) ?>" data-role-href data-student="<?= url('/login?as=student') ?>" data-teacher="<?= url('/login?as=teacher') ?>">Log in</a>
