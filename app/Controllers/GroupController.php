@@ -11,7 +11,7 @@ class GroupController extends Controller
             'title' => 'Study groups',
             'groups' => Group::search($q, $subjectId, $pager['perPage'], $pager['offset']),
             'pager' => $pager,
-            'subjects' => Catalog::subjects(),
+            'subjects' => Catalog::groupSubjects(),
             'q' => $q,
             'subjectId' => $subjectId,
         ]);
@@ -20,7 +20,14 @@ class GroupController extends Controller
     public function create(): void
     {
         $this->requireLogin();
-        $this->view('groups/form', ['title' => 'Create study group', 'subjects' => Catalog::subjects(), 'errors' => $this->errors()]);
+        $this->view('groups/form', ['title' => 'Create study group', 'subjects' => Catalog::suggestions((int)Auth::id()),
+            'canAddSubject' => self::canAddSubject(), 'errors' => $this->errors()]);
+    }
+
+    /** Teachers and admins may start a group on any subject; students pick one that already exists. */
+    private static function canAddSubject(): bool
+    {
+        return Auth::hasRole('teacher') || Auth::hasRole('admin');
     }
 
     public function store(): void
@@ -32,10 +39,17 @@ class GroupController extends Controller
         $errors = $v->errors;
         $max = (int)($d['max_members'] ?? 0);
         if ($max < 2 || $max > 50) $errors['max_members'] = 'Group size must be between 2 and 50.';
-        if (!Catalog::subject((int)($d['subject_id'] ?? 0))) $errors['subject_id'] = 'Please choose a subject.';
+        $subjectName = trim((string)($d['subject'] ?? ''));
+        $subject = null;
+        if (mb_strlen($subjectName) < 2 || mb_strlen($subjectName) > Catalog::SUBJECT_MAX) {
+            $errors['subject'] = 'Please enter a subject (2 to ' . Catalog::SUBJECT_MAX . ' characters).';
+        } elseif (!$errors) {
+            $subject = Catalog::subjectByName($subjectName, self::canAddSubject());
+            if (!$subject) $errors['subject'] = 'Choose a subject from the list. Ask your teacher to start a group for a new subject.';
+        }
         if ($errors) $this->withErrors($errors, $d, '/groups/create');
 
-        $id = Group::create(Auth::id(), (int)$d['subject_id'], trim($d['name']), trim($d['description'] ?? ''), trim($d['meeting_time'] ?? ''), $max);
+        $id = Group::create(Auth::id(), (int)$subject['id'], trim($d['name']), trim($d['description'] ?? ''), trim($d['meeting_time'] ?? ''), $max);
         flash('success', 'Study group created.');
         $this->redirect('/groups/' . $id);
     }
