@@ -165,6 +165,8 @@ What the assistant can do:
 | **Prompts** | `weekly_class_review`, `prepare_next_class`, `feedback_round` | Ready-made jobs in the assistant's prompt menu that chain the tools above |
 | **Resources** | `shikkha://course/{id}/syllabus`, `shikkha://assignment/{id}/rubric` | Read-only context: topics with summaries and key points, assignment instructions and rubric |
 
+All drafts also wait in one place: **Teacher dashboard > AI drafts** (`/teacher/drafts`) lists hidden assignments, draft quiz questions and feedback drafts with preview, **Publish** and **Discard**, and every draft tool returns an `all_drafts_inbox` link to it.
+
 Tool results also return `structuredContent` (the same JSON as the text), and `class_progress`, `list_submissions` and `list_topics` page long lists with `offset` / `limit` (default 50, max 100; pass `paging.next_offset` back to get the next page).
 
 Every call runs as that teacher through the same course permission checks as the website, is logged (`mcp_calls`, 300 calls/hour per token), and the token can be removed at any time. Students appear as "Student 61" unless the teacher opts in to real names for that token, student-written text is marked untrusted (capped, invisible characters removed), and student emails, parent phone numbers and uploaded files are never sent. No MCP tool may send messages or publish anything. Over the internet, serve the site over HTTPS before using tokens.
