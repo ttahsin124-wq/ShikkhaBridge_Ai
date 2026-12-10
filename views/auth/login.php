@@ -53,6 +53,7 @@
               Log in as <span data-role-text data-student="student" data-teacher="teacher"><?= e($portal) ?></span> <?= icon('arrow-right') ?>
             </button>
           </form>
+          <?php require APP_ROOT . '/views/partials/google_button.php'; ?>
 
           <p class="auth-switch">New to ShikkhaBridge?
             <a href="<?= url('/signup?as=' . $portal) ?>" data-role-href data-student="<?= url('/signup?as=student') ?>" data-teacher="<?= url('/signup?as=teacher') ?>">Create an account</a>
