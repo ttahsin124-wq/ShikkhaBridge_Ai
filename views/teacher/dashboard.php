@@ -88,7 +88,7 @@ $hasInsights = $summary['answers'] || $topics || $hardest;
             : (!(int)$c['subject_count'] ? ['Next: add a subject', 'warn']
             : (!(int)$c['topic_count'] ? ['Next: add topics to a subject', 'warn']
             : (!(int)$c['student_count'] ? ['Next: share join code ' . $c['join_code'], 'warn'] : [(int)$c['student_count'] . ' student' . ((int)$c['student_count'] === 1 ? '' : 's') . ' enrolled', 'ok']))); ?>
-      <div class="col-md-6 col-xl-4">
+      <div class="col-md-6 col-xl-4 course-col">
         <a class="xp-subject-card" href="<?= url('/teacher/courses/' . (int)$c['id']) ?>" style="<?= accent_style($c['accent']) ?>">
           <span class="xp-kicker mb-1"><?= e($c['discipline_short'] ?: $c['discipline_name']) ?><?= $c['code'] ? ' · ' . e($c['code']) : '' ?></span>
           <strong class="fs-6 mb-1"><?= e($c['title']) ?></strong>
