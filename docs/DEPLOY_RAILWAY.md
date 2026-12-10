@@ -16,11 +16,7 @@ creates the database tables if the database is empty (`scripts/install_db.php`) 
 Paste this, then put in your own values for the last four lines:
 
 ```
-MYSQLHOST=${{MySQL.MYSQLHOST}}
-MYSQLPORT=${{MySQL.MYSQLPORT}}
-MYSQLDATABASE=${{MySQL.MYSQLDATABASE}}
-MYSQLUSER=${{MySQL.MYSQLUSER}}
-MYSQLPASSWORD=${{MySQL.MYSQLPASSWORD}}
+MYSQL_URL=${{MySQL.MYSQL_URL}}
 GEMINI_API_KEY=your-gemini-api-key
 ADMIN_NAME=Your Name
 ADMIN_EMAIL=you@example.com
@@ -29,7 +25,7 @@ ADMIN_PASSWORD=a-strong-password-of-8-or-more-characters
 
 | Variable | Needed? | What it does |
 |---|---|---|
-| `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD` | **Required** | Database connection. The `${{MySQL.…}}` form copies them from the MySQL service, so you never type the password. |
+| `MYSQL_URL` | **Required** | Database connection in one value. Add it with **New Variable → Add Reference → MySQL → `MYSQL_URL`**, so you never type the password. (The separate `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD` also work instead.) |
 | `GEMINI_API_KEY` | **Required for AI** | AI tutor, AI question generator, AI grading of PDF/image submissions, AI feedback drafts and AI lesson plans. Without it these show clearly labelled demo answers. Get a key at https://aistudio.google.com/ . Use a paid (billing-enabled) key for real students: on the free plan Google may use prompts to improve its products. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | **Required once** | Creates the first admin account on start (only if that email does not exist yet). Password at least 8 characters. Admins approve teacher signups. You may delete these two after the first successful deploy. |
 | `ADMIN_NAME` | Optional | Admin display name (default `Admin`). |
