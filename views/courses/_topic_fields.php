@@ -59,6 +59,20 @@ $published = $old ? !empty($old['is_published']) : ($t === null || (int)$t['is_p
         <div class="form-text"><?= e($hint) ?></div>
       </div>
       <?php continue; endif; ?>
+    <?php if ($kind === 'checks'):
+      $cur = $old['meta'][$key] ?? $t['meta'][$key] ?? '';
+      $cur = is_array($cur) ? $cur : explode(',', (string)$cur); ?>
+      <fieldset class="col-12">
+        <legend class="form-label fs-6"><?= e($label) ?></legend>
+        <?php foreach ($f[4] as $ov => $ol): ?>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="<?= $id . '-' . e($ov) ?>" name="meta[<?= e($key) ?>][]" value="<?= e($ov) ?>" <?= in_array((string)$ov, $cur, true) ? 'checked' : '' ?>>
+            <label class="form-check-label" for="<?= $id . '-' . e($ov) ?>"><?= e($ol) ?></label>
+          </div>
+        <?php endforeach; ?>
+        <div class="form-text"><?= e($hint) ?></div>
+      </fieldset>
+      <?php continue; endif; ?>
     <div class="<?= $kind === 'textarea' ? 'col-12' : 'col-md-6' ?>">
       <label class="form-label" for="<?= $id ?>"><?= e($label) ?></label>
       <?php if ($kind === 'select'):$cur = $old['meta'][$key] ?? $t['meta'][$key] ?? ''; ?>
