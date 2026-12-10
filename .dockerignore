@@ -1,0 +1,11 @@
+# never build secrets or local data into the image
+.git
+.claude
+reports
+research_notes
+config/config.local.php
+storage/error.log
+storage/submissions
+public/uploads/avatars/*
+!public/uploads/avatars/.gitkeep
+AI_LOG.md
