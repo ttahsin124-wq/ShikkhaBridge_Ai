@@ -14,11 +14,25 @@ class ProfileController extends Controller
         $this->requireRole('teacher', 'admin');
         $name = trim((string)($_POST['name'] ?? '')) ?: 'My AI assistant';
         $token = McpToken::create((int)Auth::id(), mb_substr($name, 0, 60), !empty($_POST['share_names']));
-        $cmd = 'claude mcp add --transport http shikkhabridge ' . McpController::link('/mcp') . ' --header "Authorization: Bearer ' . $token . '"';
-        flash('info', '<strong>Your new AI connection token</strong> (copy it now, it will not be shown again):'
-            . '<pre class="mt-2 mb-2 p-2 bg-body-tertiary rounded user-select-all" style="white-space:pre-wrap">' . e($token) . '</pre>'
-            . 'For Claude Code, run:<pre class="mt-2 mb-0 p-2 bg-body-tertiary rounded user-select-all" style="white-space:pre-wrap">' . e($cmd) . '</pre>');
+        $cmd = 'claude mcp add --transport http shikkhabridge ' . McpController::link('/mcp') . ' --header "Authorization: Bearer ' . $token . '" --scope user';
+        $pre = fn(string $t) => '<pre class="mt-2 mb-2 p-2 bg-body-tertiary rounded user-select-all" style="white-space:pre-wrap">' . e($t) . '</pre>';
+        flash('info', '<strong>Your new AI connection token</strong> (copy what you need now, it will not be shown again):' . $pre($token)
+            . '<strong>Claude Desktop:</strong> paste this into the settings file (steps under "How to connect" below):' . $pre(self::desktopConfig($token))
+            . '<strong>Claude Code:</strong> run this in a terminal:' . $pre($cmd));
         $this->redirect('/profile#ai-connect');
+    }
+
+    /**
+     * claude_desktop_config.json for this token. Claude Desktop's settings file runs local programs only, so the
+     * mcp-remote helper (via Node.js) carries the requests to our server; the token sits in env to avoid spaces in args on Windows.
+     */
+    public static function desktopConfig(string $token): string
+    {
+        return json_encode(['mcpServers' => ['shikkhabridge' => [
+            'command' => 'npx',
+            'args' => ['-y', 'mcp-remote', McpController::link('/mcp'), '--header', 'Authorization:${SHIKKHABRIDGE_AUTH}'],
+            'env' => ['SHIKKHABRIDGE_AUTH' => 'Bearer ' . $token],
+        ]]], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     }
 
     public function revokeMcpToken(int $id): void
