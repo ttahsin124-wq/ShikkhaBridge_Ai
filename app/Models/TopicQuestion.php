@@ -22,18 +22,18 @@ class TopicQuestion
         return Database::one('SELECT * FROM topic_questions WHERE id = ?', [$id]);
     }
 
-    /** Saves already-cleaned questions in one transaction; returns how many were stored. */
-    public static function createMany(int $topicId, int $userId, array $rows): int
+    /** Saves already-cleaned questions in one transaction; returns how many were stored. Drafts stay hidden from students. */
+    public static function createMany(int $topicId, int $userId, array $rows, bool $published = true): int
     {
         $pdo = Database::pdo();
         $pdo->beginTransaction();
         try {
             foreach ($rows as $q) {
                 Database::insert(
-                    'INSERT INTO topic_questions (topic_id, created_by, question_text, option_a, option_b, option_c, option_d, correct_option, explanation, source)
-                     VALUES (?,?,?,?,?,?,?,?,?,?)',
+                    'INSERT INTO topic_questions (topic_id, created_by, question_text, option_a, option_b, option_c, option_d, correct_option, explanation, source, is_published)
+                     VALUES (?,?,?,?,?,?,?,?,?,?,?)',
                     [$topicId, $userId, $q['question_text'], $q['option_a'], $q['option_b'], $q['option_c'], $q['option_d'],
-                     $q['correct_option'], $q['explanation'] !== '' ? $q['explanation'] : null, $q['source'] === 'ai' ? 'ai' : 'manual']
+                     $q['correct_option'], $q['explanation'] !== '' ? $q['explanation'] : null, $q['source'] === 'ai' ? 'ai' : 'manual', $published ? 1 : 0]
                 );
             }
             $pdo->commit();
@@ -42,6 +42,12 @@ class TopicQuestion
             $pdo->rollBack();
             throw $e;
         }
+    }
+
+    /** Makes every draft question of a topic visible to students; returns how many. */
+    public static function publishDrafts(int $topicId): int
+    {
+        return Database::execute('UPDATE topic_questions SET is_published = 1 WHERE topic_id = ? AND is_published = 0', [$topicId]);
     }
 
     public static function delete(int $id): void
