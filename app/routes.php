@@ -32,6 +32,9 @@ $router->post('/profile/mcp-tokens/{id}/revoke', [ProfileController::class, 'rev
 // MCP server: teachers' own AI assistants call this with a personal bearer token (no session, no CSRF)
 $router->get('/mcp', [McpController::class, 'get']);
 $router->post('/mcp', [McpController::class, 'handle']);
+// connector link for claude.ai / Claude apps, which take only a URL: the token is the last part of the path
+$router->get('/mcp/k/{mcpkey}', [McpController::class, 'get']);
+$router->post('/mcp/k/{mcpkey}', [McpController::class, 'handle']);
 
 // Resource library (read by everyone; managed from the teacher portal)
 $router->get('/resources', [ResourceController::class, 'index']);
