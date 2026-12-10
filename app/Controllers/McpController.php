@@ -270,8 +270,7 @@ class McpController extends Controller
     /** Absolute URL (the AI client is outside the browser, so relative links are useless to it). */
     public static function link(string $path): string
     {
-        $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-        return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url($path);
+        return (is_https() ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url($path);
     }
 
     // ---------------- tool catalogue ----------------
