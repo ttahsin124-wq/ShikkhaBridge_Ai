@@ -26,16 +26,18 @@ class McpController extends Controller
     private bool $shareNames = false;
     private const MAX_STUDENT_TEXT = 6000;
 
-    public function get(): void
+    public function get(string $key = ''): void
     {
         header('Allow: POST');
         $this->json(['error' => 'This MCP server only accepts POST (no event stream).'], 405);
     }
 
-    public function handle(): void
+    /** $key: the token from a connector link (/mcp/k/<token>); otherwise it comes from the Authorization header. */
+    public function handle(string $key = ''): void
     {
         header('Cache-Control: no-store');
-        $user = McpToken::findActive($this->bearer());
+        header('Referrer-Policy: no-referrer');
+        $user = McpToken::findActive($key !== '' ? $key : $this->bearer());
         if (!$user) {
             header('WWW-Authenticate: Bearer realm="ShikkhaBridge MCP"');
             $this->reply(null, null, [-32001, 'Missing, invalid or revoked token. Create one on your ShikkhaBridge profile page.'], 401);
