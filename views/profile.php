@@ -181,5 +181,25 @@
   <?php else: ?>
     <p class="text-body-secondary small mb-0">No assistant is connected yet.</p>
   <?php endif; ?>
+
+  <h3 class="h6 mt-4 mb-2">How to connect</h3>
+  <details class="border rounded-3 p-3 mb-2 small" open>
+    <summary class="fw-semibold">Claude Desktop (Windows or Mac app) — recommended</summary>
+    <ol class="mt-2 mb-0 ps-3 d-grid gap-1">
+      <li>Install <a href="https://claude.ai/download" target="_blank" rel="noopener">Claude Desktop</a> and sign in.</li>
+      <li>Install <a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js</a> (the LTS version, once). Claude Desktop uses it to reach ShikkhaBridge.</li>
+      <li>Above, name the connection and click <strong>Create connection token</strong>. Copy the <strong>Claude Desktop</strong> settings it shows.</li>
+      <li>In Claude Desktop open <strong>Settings → Developer → Edit Config</strong>. This opens the file <code>claude_desktop_config.json</code>.
+        Paste the copied text so it replaces everything in the file (if the file already lists other servers, add only the <code>"shikkhabridge"</code> part inside <code>"mcpServers"</code>). Save the file.</li>
+      <li>Quit Claude Desktop completely (on Windows: right-click its icon near the clock → Quit) and open it again.</li>
+      <li><strong>Check it works:</strong> in a new chat ask <em>"List my ShikkhaBridge courses"</em> and allow the tool when asked.
+        Ready-made prompts are under the <strong>+</strong> button → <strong>shikkhabridge</strong>. Back on this page, <em>Last used</em> and <em>Requests</em> go up.</li>
+    </ol>
+  </details>
+  <details class="border rounded-3 p-3 small">
+    <summary class="fw-semibold">Claude Code (terminal)</summary>
+    <p class="mt-2 mb-1">Create a token above and run the <strong>Claude Code</strong> command it shows. Then check with <code>claude mcp list</code> (it should say <em>Connected</em>), start <code>claude</code> and ask <em>"List my ShikkhaBridge courses"</em>.</p>
+  </details>
+  <p class="small text-body-secondary mt-2 mb-0">Whatever the assistant drafts, you review and publish here in ShikkhaBridge: feedback on the grade page, quiz questions on the topic page, follow-ups in Class progress.</p>
 </div></div>
 <?php endif; ?>
