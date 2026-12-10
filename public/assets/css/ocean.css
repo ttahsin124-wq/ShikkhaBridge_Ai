@@ -614,6 +614,9 @@ tbody .pg-name { font-size: .88rem; }
 .score-pill.is-mid { background: rgba(var(--pg-mid-rgb), .15); color: var(--pg-mid); }
 .score-pill.is-low { background: rgba(var(--pg-low-rgb), .15); color: var(--pg-low); }
 
+/* card fills what the links below it leave, so the links stay inside the column */
+.course-col { display: flex; flex-direction: column; }
+.course-col > .xp-subject-card { height: auto; flex: 1; }
 .course-progress-link { display: flex; align-items: center; gap: .45rem; margin-top: .5rem; padding: .5rem .8rem; border-radius: 12px; font-size: .85rem; font-weight: 600; text-decoration: none;
   color: var(--sb-muted); background: var(--sb-highlight); border: 1px solid var(--sb-border); }
 .course-progress-link:hover { color: var(--sb-text); border-color: rgba(var(--oc-aqua-rgb), .4); }
