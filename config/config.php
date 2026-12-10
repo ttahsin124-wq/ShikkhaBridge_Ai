@@ -22,6 +22,11 @@ return [
         'fallback_model' => 'gemini-3.5-flash-lite',   // used automatically when the main model is overloaded
         'question_model' => 'gemini-3.5-flash-lite',   // quiz drafts: fast (seconds), with the main model as backup
     ],
+    // "Sign in with Google": create an OAuth client in the Google Cloud console (see docs/DEPLOY_RAILWAY.md); empty = button hidden
+    'google' => [
+        'client_id' => $env('GOOGLE_CLIENT_ID'),
+        'client_secret' => $env('GOOGLE_CLIENT_SECRET'),
+    ],
     'upload' => [
         'max_size' => 2 * 1024 * 1024,
         'types' => ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'],
