@@ -150,7 +150,8 @@ Teachers grade each submission with the rubric and written feedback. **Draft wit
 ShikkhaBridge is an [MCP](https://modelcontextprotocol.io) server, so a teacher can ask their own AI assistant about their classes in plain language ("Which BFS students need help, and what are they getting wrong?") instead of clicking through pages and pasting data into a chatbot.
 
 1. As a teacher, open **My profile > Connect your AI assistant** and create a connection token (shown once; only its hash is stored).
-2. Connect a client to `http://localhost/shikkhabridge/public/mcp` with header `Authorization: Bearer <token>`. For Claude Code the profile page shows the exact command:
+2. **Easiest (site online over https):** copy the **connector link** shown with the token (`https://<your-site>/mcp/k/<token>`) and paste it in Claude under **Settings → Connectors → Add custom connector**. No terminal or settings file; works on web, desktop and phone. The link is the password: remove the connection on the profile page if it leaks.
+3. Or connect a client to `http://localhost/shikkhabridge/public/mcp` with header `Authorization: Bearer <token>`. For Claude Code the profile page shows the exact command:
    `claude mcp add --transport http shikkhabridge http://localhost/shikkhabridge/public/mcp --header "Authorization: Bearer <token>"`
 
 What the assistant can do:
