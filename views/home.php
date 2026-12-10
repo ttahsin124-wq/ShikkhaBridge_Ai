@@ -1,85 +1,148 @@
 <?php
 $signedIn = Auth::check();
-$startUrl = $signedIn ? url(portal_home(Auth::user())) : url('/signup?as=student');
+$portalUrl = $signedIn ? url(portal_home(Auth::user())) : null;
+$studentUrl = $portalUrl ?? url('/signup?as=student');
+$teacherUrl = $portalUrl ?? url('/signup?as=teacher');
 ?>
 <!-- ============ Hero ============ -->
 <section class="hero" aria-labelledby="hero-title">
   <div class="container">
     <div class="row align-items-center g-4 g-lg-5">
-      <div class="col-lg-6">
-        <span class="eyebrow hero-in"><span class="eyebrow-dot"></span> AI tutor in Bangla &amp; English</span>
+      <div class="col-lg-8">
+        <span class="eyebrow hero-in"><span class="eyebrow-dot"></span> For schools and universities in Bangladesh</span>
         <h1 class="hero-title hero-in" id="hero-title" style="--delay:.08s">
-          Your Learning Journey, <span class="text-grad">Reimagined</span> with AI.
+          Learn at <span class="text-grad">your level.</span> Help the students who <span class="text-grad">need you.</span>
         </h1>
         <p class="hero-sub hero-in" style="--delay:.16s">
-          ShikkhaBridge AI learns how you learn. It explains concepts in simple language, finds the topics you find hard,
-          and builds practice around them, while your teachers see exactly where to help.
+          ShikkhaBridge starts every student at the right topic, brings back what they forget and tells them exactly what to fix.
+          Teachers see who needs help today and what to do about it, in Bangla or English.
         </p>
         <div class="d-flex flex-wrap gap-3 mt-4 hero-in" style="--delay:.24s">
-          <a class="btn btn-primary btn-lg" href="<?= $startUrl ?>"><?= $signedIn ? 'Go to my portal' : 'Start Learning' ?> <?= icon('arrow-right') ?></a>
-          <a class="btn btn-outline-secondary btn-lg" href="#features"><?= icon('play') ?> Explore Features</a>
+          <?php if ($signedIn): ?>
+            <a class="btn btn-primary btn-lg" href="<?= $portalUrl ?>">Go to my portal <?= icon('arrow-right') ?></a>
+          <?php else: ?>
+            <a class="btn btn-primary btn-lg" href="<?= $studentUrl ?>"><?= icon('cap') ?> I'm a student</a>
+            <a class="btn btn-outline-secondary btn-lg" href="<?= $teacherUrl ?>"><?= icon('teacher') ?> I'm a teacher</a>
+          <?php endif; ?>
         </div>
         <div class="hero-trust hero-in" style="--delay:.32s">
           <span><?= icon('check') ?> Free for students</span>
-          <span><?= icon('check') ?> Teacher-reviewed content</span>
-          <span><?= icon('check') ?> Private &amp; secure</span>
+          <span><?= icon('check') ?> Works in any phone browser</span>
+          <span><?= icon('check') ?> Teachers approve every AI draft</span>
         </div>
       </div>
-
     </div>
   </div>
 </section>
 
-<!-- ============ Features ============ -->
+<!-- ============ For students ============ -->
 <section class="section" id="features" aria-labelledby="features-title">
   <div class="container">
     <div class="section-head" data-reveal>
-      <span class="eyebrow"><?= icon('zap') ?> Features</span>
-      <h2 id="features-title">Everything a learner needs, <span class="text-grad">working together</span></h2>
-      <p>An AI tutor, adaptive practice and real teachers, connected so every study session builds on the last one.</p>
+      <span class="eyebrow"><?= icon('cap') ?> For students</span>
+      <h2 id="features-title">Always know <span class="text-grad">what to study next</span></h2>
+      <p>No more guessing. Start where you really are, remember what you learn and get feedback you can act on.</p>
     </div>
 
     <div class="row g-4">
       <div class="col-lg-7" data-reveal>
         <article class="glass feature-card feature-lg" data-tilt>
           <div class="d-flex align-items-center gap-3">
-            <span class="icon-3d"><?= icon('sparkles') ?></span>
-            <span class="feature-tag">Gemini-powered</span>
+            <span class="icon-3d tone-cyan"><?= icon('target') ?></span>
+            <span class="feature-tag">Your level</span>
           </div>
-          <h3>A personal AI tutor that speaks your language</h3>
-          <p>Ask anything and get a clear, step-by-step explanation in simple Bangla or English. Turn any topic into practice questions, or summarise a long resource in seconds.</p>
-          <div class="mock" aria-hidden="true">
-            <div class="bubble bubble-me">Explain Newton's second law simply</div>
-            <div class="bubble bubble-ai"><strong>F = m × a.</strong> The harder you push something, the faster it speeds up, and heavier things need a bigger push to speed up the same amount.</div>
-            <div class="typing"><i></i><i></i><i></i></div>
+          <h3>Start at the right topic, not at page one</h3>
+          <p>A short placement check finds what you already know. You start at the first topic you have not mastered, and the next one opens when you score 80% or more.</p>
+          <div class="mastery" aria-hidden="true">
+            <?php foreach ([['Fractions', 92, 'done'], ['Decimals', 85, 'done'], ['Percentages', 40, 'here'], ['Profit and loss', 0, 'next']] as [$topic, $pct, $state]): ?>
+              <div class="mastery-row">
+                <span><?= e($topic) ?></span>
+                <span class="mastery-track"><span class="mastery-fill<?= $state === 'here' ? ' weak' : '' ?>" style="--v:<?= $pct ?>%"></span></span>
+                <span class="text-end fw-semibold"><?= $state === 'here' ? '<span class="chip-weak">You are here</span>' : ($state === 'next' ? icon('lock') : $pct . '%') ?></span>
+              </div>
+            <?php endforeach; ?>
           </div>
         </article>
       </div>
       <div class="col-lg-5" data-reveal style="--delay:.1s">
         <article class="glass feature-card feature-lg" data-tilt>
           <div class="d-flex align-items-center gap-3">
-            <span class="icon-3d tone-cyan"><?= icon('target') ?></span>
-            <span class="feature-tag">Adaptive</span>
+            <span class="icon-3d"><?= icon('history') ?></span>
+            <span class="feature-tag">Today's review</span>
           </div>
-          <h3>Quizzes that find your weak spots</h3>
-          <p>Every answer updates your mastery map. Topics below 60% are flagged with practice and reading picked for you.</p>
-          <div class="mastery" aria-hidden="true">
-            <?php foreach ([['Algebra', 86, false], ['Geometry', 72, false], ['Motion', 45, true], ['Energy', 64, false]] as [$topic, $pct, $weak]): ?>
-              <div class="mastery-row">
-                <span><?= e($topic) ?></span>
-                <span class="mastery-track"><span class="mastery-fill<?= $weak ? ' weak' : '' ?>" style="--v:<?= $pct ?>%"></span></span>
-                <span class="text-end fw-semibold"><?= $weak ? '<span class="chip-weak">' . $pct . '%</span>' : $pct . '%' ?></span>
-              </div>
-            <?php endforeach; ?>
+          <h3>Questions you missed come back</h3>
+          <p>Get a question wrong and it returns after 1, 3, 7 and 21 days, until you know it for good. A few minutes a day beats a night of cramming.</p>
+          <div class="mock" aria-hidden="true">
+            <div class="bubble bubble-ai"><strong>Today's review: 3 questions</strong><br>From Percentages and Decimals</div>
+            <div class="bubble bubble-me">20% of 450 = 90</div>
+            <div class="bubble bubble-ai"><strong>Correct!</strong> This one comes back in 7 days.</div>
           </div>
         </article>
       </div>
 
       <?php foreach ([
-        ['chart', 'tone-indigo', 'Progress you can see', 'Score trends, recent quizzes and recommended reading on one clear dashboard.'],
-        ['users', 'tone-teal', 'Study groups', 'Join or start a group for your subject, with a live chat and a seat limit the owner controls.'],
-        ['book', 'tone-purple', 'Teacher resources', 'Teachers publish notes and links, and see which topics their students struggle with.'],
-        ['globe', 'tone-blue', 'Bangla & English', 'Switch language any time. Every explanation adapts to the language you prefer.'],
+        ['edit', 'tone-indigo', 'Feedback that says what to fix', 'See what you did well, the first thing to fix and one clear next step. Then improve your work and submit it once more.'],
+        ['book', 'tone-teal', 'All your assignments in one place', 'Due dates, your files (PDF, photo or document), grades and feedback for every course you join with a code.'],
+        ['sparkles', 'tone-purple', 'An AI tutor that helps you think', 'Explanations in simple Bangla or English, with hints first so you still learn. For students 18 and over who turn it on.'],
+        ['globe', 'tone-blue', 'Bangla or English, your choice', 'Use the language you understand best. Teachers can write lessons and plans in either.'],
+      ] as $i => [$ic, $tone, $t, $d]): ?>
+        <div class="col-md-6 col-lg-3" data-reveal style="--delay:<?= .05 * $i ?>s">
+          <article class="glass feature-card" data-tilt>
+            <span class="icon-3d <?= $tone ?>"><?= icon($ic) ?></span>
+            <h3><?= e($t) ?></h3>
+            <p><?= e($d) ?></p>
+          </article>
+        </div>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<!-- ============ For teachers ============ -->
+<section class="section" id="teachers" aria-labelledby="teachers-title">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <span class="eyebrow"><?= icon('teacher') ?> For teachers</span>
+      <h2 id="teachers-title">Less paperwork, <span class="text-grad">more teaching</span></h2>
+      <p>See who is falling behind before the exam, plan a class in minutes and keep the final say on everything AI suggests.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6" data-reveal>
+        <article class="glass feature-card feature-lg" data-tilt>
+          <div class="d-flex align-items-center gap-3">
+            <span class="icon-3d tone-cyan"><?= icon('pulse') ?></span>
+            <span class="feature-tag">Class progress</span>
+          </div>
+          <h3>Know who needs help today</h3>
+          <p>Students who stopped coming, scored low or missed work are listed with the reason and a suggested next step. Log what you did, and after 14 days see whether it helped.</p>
+          <div class="mock" aria-hidden="true">
+            <div class="bubble bubble-ai"><strong>Rafi</strong> · missed 2 assignments<br>Suggested: call a parent</div>
+            <div class="bubble bubble-ai"><strong>Mim</strong> · low scores in Percentages<br>Suggested: re-teach in a small group</div>
+            <div class="bubble bubble-me">Done: re-taught on Sunday. Check again in 14 days.</div>
+          </div>
+        </article>
+      </div>
+      <div class="col-lg-6" data-reveal style="--delay:.1s">
+        <article class="glass feature-card feature-lg" data-tilt>
+          <div class="d-flex align-items-center gap-3">
+            <span class="icon-3d"><?= icon('layers') ?></span>
+            <span class="feature-tag">Lesson plans</span>
+          </div>
+          <h3>A lesson plan for your class in one click</h3>
+          <p>Choose the class (6 to 12, SSC or HSC, or university) and the length. AI drafts the outcomes, a timed plan for a big class, an exit check and a board-style creative question. You edit it, then save.</p>
+          <div class="mock" aria-hidden="true">
+            <div class="bubble bubble-me">Class 9 (SSC) · Profit and loss · 40 minutes</div>
+            <div class="bubble bubble-ai"><strong>Lesson flow</strong><br>5 min warm-up with a bazar price list<br>10 min worked example · 15 min pair work<br>5 min exit check</div>
+          </div>
+        </article>
+      </div>
+
+      <?php foreach ([
+        ['users', 'tone-teal', 'Teach in level groups', 'Students are grouped by the topic they are working on, with a suggested activity for each group.'],
+        ['message', 'tone-indigo', 'Reach parents in Bangla', 'Get a ready Bangla message for SMS or WhatsApp and a short call script. Only for families who agreed to be contacted.'],
+        ['check', 'tone-purple', 'AI drafts, your decision', 'Quiz questions, feedback and grades from AI stay drafts until you approve them. Students can ask you to review an AI grade.'],
+        ['key', 'tone-blue', 'Use your own AI assistant', 'Connect an assistant such as Claude to see class progress and draft assignments. It can read and draft, never publish.'],
       ] as $i => [$ic, $tone, $t, $d]): ?>
         <div class="col-md-6 col-lg-3" data-reveal style="--delay:<?= .05 * $i ?>s">
           <article class="glass feature-card" data-tilt>
@@ -98,14 +161,14 @@ $startUrl = $signedIn ? url(portal_home(Auth::user())) : url('/signup?as=student
   <div class="container">
     <div class="section-head" data-reveal>
       <span class="eyebrow"><?= icon('layers') ?> How it works</span>
-      <h2 id="how-title">From first question to <span class="text-grad">real progress</span></h2>
-      <p>Three simple steps. No setup, no cost for students.</p>
+      <h2 id="how-title">Ready in <span class="text-grad">one class period</span></h2>
+      <p>Three steps. Students need only a phone and the course code.</p>
     </div>
     <div class="row g-4 g-lg-5 steps">
       <?php foreach ([
-        ['Create your account', 'Sign up as a student in seconds, or as a teacher. An admin checks teacher accounts before they go live.'],
-        ['Learn and practise', 'Ask the AI tutor, read teacher notes and take short quizzes on the subjects you are studying.'],
-        ['Track and improve', 'Your dashboard shows weak topics and what to revise next. Teachers see where the whole class needs help.'],
+        ['The teacher creates a course', 'Pick the department and class level, add topics and materials, or draft a lesson plan with AI. An admin approves new teacher accounts first.'],
+        ['Students join with a code', 'They take a short placement check and start at the topic that fits them. Then they learn, check themselves and submit work.'],
+        ['Everyone knows what comes next', "Students get today's review and clear feedback. The teacher sees who needs help, the level groups and what to do."],
       ] as $i => [$t, $d]): ?>
         <div class="col-lg-4 step" data-reveal style="--delay:<?= .12 * $i ?>s">
           <div class="step-orb"><?= $i + 1 ?></div>
@@ -117,46 +180,16 @@ $startUrl = $signedIn ? url(portal_home(Auth::user())) : url('/signup?as=student
   </div>
 </section>
 
-<!-- ============ Statistics (live from the database) ============ -->
-<section class="section-sm" aria-label="Platform statistics">
+<!-- ============ At a glance ============ -->
+<section class="section-sm" aria-label="ShikkhaBridge at a glance">
   <div class="container">
     <div class="glass glow-border stats-band" data-reveal>
       <div class="row g-4">
-        <div class="col-6 col-md-3 stat"><div class="stat-value text-grad" data-count="<?= (int)$stats['questions'] ?>"><?= (int)$stats['questions'] ?></div><div class="stat-label">Practice questions</div></div>
-        <div class="col-6 col-md-3 stat"><div class="stat-value text-grad" data-count="<?= (int)$stats['topics'] ?>"><?= (int)$stats['topics'] ?></div><div class="stat-label">Topics covered</div></div>
-        <div class="col-6 col-md-3 stat"><div class="stat-value text-grad" data-count="<?= (int)$stats['subjects'] ?>"><?= (int)$stats['subjects'] ?></div><div class="stat-label">Subjects</div></div>
-        <div class="col-6 col-md-3 stat"><div class="stat-value text-grad">24/7</div><div class="stat-label">AI tutor availability</div></div>
+        <div class="col-6 col-md-3 stat"><div class="stat-value text-grad" data-count="<?= (int)$stats['departments'] ?>"><?= (int)$stats['departments'] ?></div><div class="stat-label">Departments</div></div>
+        <div class="col-6 col-md-3 stat"><div class="stat-value text-grad">6–12</div><div class="stat-label">Classes, plus university</div></div>
+        <div class="col-6 col-md-3 stat"><div class="stat-value text-grad">80%</div><div class="stat-label">Unlocks the next topic</div></div>
+        <div class="col-6 col-md-3 stat"><div class="stat-value text-grad">2</div><div class="stat-label">Languages: Bangla and English</div></div>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ Testimonials ============ -->
-<?php /* Sample testimonials for the design. Replace them with real, permission-given feedback before launch. */ ?>
-<section class="section" aria-labelledby="voices-title">
-  <div class="container">
-    <div class="section-head" data-reveal>
-      <span class="eyebrow"><?= icon('message') ?> Testimonials</span>
-      <h2 id="voices-title">Loved by learners <span class="text-grad">and teachers</span></h2>
-    </div>
-    <div class="row g-4">
-      <?php foreach ([
-        ['NJ', 'Nusrat J.', 'Class 10 student', 'The weak-topic report showed me I kept missing questions on motion. Two weeks of targeted practice later, physics finally clicked.'],
-        ['RU', 'Rahim U.', 'Physics teacher', 'I upload notes once and immediately see which topics my students struggle with. It has changed how I plan revision classes.'],
-        ['AH', 'Arif H.', 'HSC candidate', 'Asking the AI tutor in Bangla made difficult concepts feel simple. It is like having a patient teacher available at midnight.'],
-      ] as $i => [$ini, $name, $role, $quote]): ?>
-        <div class="col-md-4 quote-col" data-reveal style="--delay:<?= .1 * $i ?>s">
-          <figure class="glass quote-card m-0" data-tilt>
-            <span class="quote-mark" aria-hidden="true">&ldquo;</span>
-            <div class="stars" aria-label="5 out of 5"><?php for ($s = 0; $s < 5; $s++) echo icon('star', 'ic-fill'); ?></div>
-            <blockquote><?= e($quote) ?></blockquote>
-            <figcaption class="person">
-              <span class="person-avatar" aria-hidden="true"><?= e($ini) ?></span>
-              <span><strong><?= e($name) ?></strong><small><?= e($role) ?></small></span>
-            </figcaption>
-          </figure>
-        </div>
-      <?php endforeach; ?>
     </div>
   </div>
 </section>
@@ -168,30 +201,57 @@ $startUrl = $signedIn ? url(portal_home(Auth::user())) : url('/signup?as=student
       <div class="col-lg-6 order-lg-2" data-reveal>
         <span class="eyebrow"><?= icon('cap') ?> About us</span>
         <h2 class="mt-3 mb-3" id="about-title" style="font-size:clamp(1.9rem,3.6vw,2.75rem);font-weight:700;line-height:1.12">
-          A bridge between <span class="text-grad">AI and great teaching</span>
+          Built for <span class="text-grad">classrooms in Bangladesh</span>
         </h2>
-        <p class="text-body-secondary fs-5 mb-0">ShikkhaBridge AI was built so every student can get patient, personal help, whatever school they attend. AI handles the repetition and the late-night questions; teachers stay in charge of what is taught.</p>
+        <p class="text-body-secondary fs-5 mb-0">Big classes, students at very different levels and families who are hard to reach. ShikkhaBridge uses what works in real classrooms: teaching at the right level, regular review and clear feedback. AI saves time; the teacher stays in charge.</p>
         <ul class="value-list">
-          <li><span class="icon-3d sm"><?= icon('globe') ?></span><div><h3>Bilingual by design</h3><p>Explanations in simple Bangla or English, chosen by the learner.</p></div></li>
-          <li><span class="icon-3d sm tone-cyan"><?= icon('teacher') ?></span><div><h3>Teachers in the loop</h3><p>Verified teachers publish content and get insight into class progress.</p></div></li>
-          <li><span class="icon-3d sm tone-teal"><?= icon('shield') ?></span><div><h3>Private and secure</h3><p>Hashed passwords, protected forms and role-based access to every portal.</p></div></li>
+          <li><span class="icon-3d sm"><?= icon('globe') ?></span><div><h3>Made for local classes</h3><p>Class 6 to 12 on the national curriculum (SSC and HSC), and university departments.</p></div></li>
+          <li><span class="icon-3d sm tone-cyan"><?= icon('teacher') ?></span><div><h3>Teachers in charge</h3><p>Teachers approve every AI draft, and an admin checks every new teacher account.</p></div></li>
+          <li><span class="icon-3d sm tone-teal"><?= icon('shield') ?></span><div><h3>Safe by default</h3><p>Clear consent, AI only for students 18 and over, and parents contacted only when the family agreed. <a href="<?= url('/privacy') ?>">Privacy notice</a></p></div></li>
         </ul>
       </div>
       <div class="col-lg-6 order-lg-1" data-reveal style="--delay:.1s">
         <div class="layers" aria-hidden="true">
           <div class="layer layer-1 glass">
-            <div class="layer-row mb-3"><span class="icon-3d sm tone-indigo"><?= icon('book') ?></span><div class="flex-grow-1"><div class="layer-line w-75 mb-2"></div><div class="layer-line w-50"></div></div></div>
+            <div class="layer-row mb-3"><span class="icon-3d sm tone-indigo"><?= icon('history') ?></span><strong>Today's review</strong><span class="ms-auto small text-body-secondary">3 questions</span></div>
             <div class="layer-line w-100 mb-2"></div><div class="layer-line w-75"></div>
           </div>
           <div class="layer layer-2 glass">
-            <div class="layer-row mb-3"><span class="icon-3d sm tone-cyan"><?= icon('chart') ?></span><strong>Class insight</strong><span class="ms-auto chip-weak">Motion 45%</span></div>
+            <div class="layer-row mb-3"><span class="icon-3d sm tone-cyan"><?= icon('chart') ?></span><strong>Class progress</strong><span class="ms-auto chip-weak">3 need help</span></div>
             <div class="progress mb-2"><div class="progress-bar" style="width:78%"></div></div>
-            <div class="progress"><div class="progress-bar bg-danger" style="width:45%"></div></div>
+            <div class="progress"><div class="progress-bar bg-danger" style="width:35%"></div></div>
           </div>
           <div class="layer layer-3 glass glow-border">
-            <div class="layer-row"><span class="icon-3d sm"><?= icon('sparkles') ?></span><div><strong>AI suggestion</strong><div class="small text-body-secondary">Review "Motion" with 5 practice questions</div></div></div>
+            <div class="layer-row"><span class="icon-3d sm"><?= icon('sparkles') ?></span><div><strong>Suggested step</strong><div class="small text-body-secondary">Re-teach Percentages to 4 students in a small group</div></div></div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section pt-0" id="faq" aria-labelledby="faq-title">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <span class="eyebrow"><?= icon('message') ?> Questions</span>
+      <h2 id="faq-title">Good to <span class="text-grad">know</span></h2>
+    </div>
+    <div class="row justify-content-center">
+      <div class="col-lg-9 d-grid gap-3" data-reveal>
+        <?php foreach ([
+          ['Do students pay anything?', "No. Students sign up for free and join their teacher's course with a code."],
+          ['Can students under 18 use it?', "Yes. Courses, the placement check, Today's review, assignments and feedback work for everyone. Only the AI tutor and AI grading need the student to be 18 or over and to turn AI on."],
+          ['Does it follow the national curriculum?', 'Each course is set to a level: Class 6 to 12 (SSC or HSC) or university. AI lesson plans and questions are written for that level, and the teacher checks them before students see anything.'],
+          ['How do I join as a teacher?', 'Sign up as a teacher. An admin checks and approves your account, then you can create courses.'],
+          ['What happens to my data?', 'It is used only to run your classes. The privacy notice explains what we store, who can see it and how to remove it.'],
+        ] as [$q, $a]): ?>
+          <details class="glass faq-item">
+            <summary><?= e($q) ?></summary>
+            <p><?= e($a) ?></p>
+          </details>
+        <?php endforeach; ?>
+        <p class="text-center small text-body-secondary mb-0"><a href="<?= url('/privacy') ?>">Read the privacy notice</a></p>
       </div>
     </div>
   </div>
@@ -203,11 +263,15 @@ $startUrl = $signedIn ? url(portal_home(Auth::user())) : url('/signup?as=student
     <div class="glass glow-border cta-panel" data-reveal>
       <div class="row g-4 g-lg-5 align-items-center">
         <div class="col-lg-7">
-          <h2 id="contact-title" style="font-size:clamp(1.9rem,3.6vw,2.6rem);font-weight:700;line-height:1.15">Ready to start your <span class="text-grad">learning journey?</span></h2>
-          <p class="text-body-secondary fs-5 mt-3 mb-4">Create a free student account in under a minute, or apply as a teacher to share your knowledge.</p>
+          <h2 id="contact-title" style="font-size:clamp(1.9rem,3.6vw,2.6rem);font-weight:700;line-height:1.15">Ready to <span class="text-grad">get started?</span></h2>
+          <p class="text-body-secondary fs-5 mt-3 mb-4">Students: create a free account and join your teacher's course. Teachers: sign up, and your first course can be ready today.</p>
           <div class="d-flex flex-wrap gap-3">
-            <a class="btn btn-primary btn-lg" href="<?= $startUrl ?>"><?= $signedIn ? 'Go to my portal' : 'Start Learning' ?> <?= icon('arrow-right') ?></a>
-            <?php if (!$signedIn): ?><a class="btn btn-outline-secondary btn-lg" href="<?= url('/signup?as=teacher') ?>"><?= icon('teacher') ?> I'm a teacher</a><?php endif; ?>
+            <?php if ($signedIn): ?>
+              <a class="btn btn-primary btn-lg" href="<?= $portalUrl ?>">Go to my portal <?= icon('arrow-right') ?></a>
+            <?php else: ?>
+              <a class="btn btn-primary btn-lg" href="<?= $studentUrl ?>"><?= icon('cap') ?> I'm a student</a>
+              <a class="btn btn-outline-secondary btn-lg" href="<?= $teacherUrl ?>"><?= icon('teacher') ?> I'm a teacher</a>
+            <?php endif; ?>
           </div>
         </div>
         <div class="col-lg-5">
@@ -218,7 +282,7 @@ $startUrl = $signedIn ? url(portal_home(Auth::user())) : url('/signup?as=student
             </div>
             <div class="contact-item">
               <span class="icon-3d sm tone-cyan"><?= icon('users') ?></span>
-              <div><div class="fw-bold">Schools and teachers</div><span class="text-body-secondary small">Teacher accounts are verified by our admins, usually within a day.</span></div>
+              <div><div class="fw-bold">Schools</div><span class="text-body-secondary small">Want ShikkhaBridge for your whole school? Email us and we will help you set it up.</span></div>
             </div>
           </div>
         </div>
