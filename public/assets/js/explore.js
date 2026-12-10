@@ -1192,6 +1192,180 @@
     select('heart');
   }
 
+  // =====================================================================
+  //  Science and business visuals (general and business templates).
+  // =====================================================================
+
+  // ---------- Ohm's law circuit: one resistor, two in series, or two in parallel ----------
+  const amps = i => i < 1 ? fmt(i * 1000, i < 0.01 ? 2 : 1) + ' mA' : fmt(i, 2) + ' A';
+  function resistor(cx, y, cls) {   // zigzag 80 units wide, centred on cx
+    let d = `M${cx - 40} ${y} h10`;
+    for (let k = 0; k < 6; k++) d += ` l5 ${k % 2 ? 9 : -9} l5 ${k % 2 ? -9 : 9}`;
+    return svgEl('path', { d: d + ' h10', class: cls });
+  }
+  function buildCircuitViz(root) {
+    const stage = root.querySelector('[data-viz-stage]');
+    const controls = root.querySelector('[data-viz-controls]');
+    const status = root.querySelector('[data-viz-status]');
+    const modeIn = document.createElement('select');
+    modeIn.className = 'form-select form-select-sm';
+    [['single', 'One resistor'], ['series', 'Two in series'], ['parallel', 'Two in parallel']].forEach(([v, l]) => modeIn.add(new Option(l, v)));
+    const vIn = slider(1, 24, 1, 12), r1In = slider(10, 1000, 10, 220), r2In = slider(10, 1000, 10, 470);
+    const r2Field = field('R2', r2In);
+    controls.append(field('Circuit', modeIn), field('Voltage', vIn), field('R1', r1In), r2Field);
+
+    function draw() {
+      const mode = modeIn.value, V = +vIn.value, R1 = +r1In.value, R2 = +r2In.value;
+      r2Field.hidden = mode === 'single';
+      const R = mode === 'single' ? R1 : mode === 'series' ? R1 + R2 : R1 * R2 / (R1 + R2);
+      const I = V / R, P = V * I;
+      // dots move faster with more current (log scale so mA and A both show)
+      const dur = Math.min(6, Math.max(0.4, 4 - Math.log10(I * 1000))).toFixed(2) + 's';
+      const W = 640, H = 270, xl = 90, xr = 530, yt = 60, yb = 220;
+      const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Circuit diagram' });
+      const wire = d => [svgEl('path', { d, class: 'circ-wire' }), svgEl('path', { d, class: 'circ-flow', style: `animation-duration:${dur}` })];
+      const label = (x, y, t, cls = 'viz-label') => svgEl('text', { x, y, 'text-anchor': 'middle', class: cls }, t);
+      // battery on the left side: long plate is +
+      svg.append(...wire(`M${xl} 125 V${yt} H${xr} V${yb} H${xl} V155`));
+      svg.append(svgEl('line', { x1: xl - 18, x2: xl + 18, y1: 132, y2: 132, class: 'circ-bat' }),
+                 svgEl('line', { x1: xl - 10, x2: xl + 10, y1: 148, y2: 148, class: 'circ-bat' }),
+                 label(xl - 40, 144, V + ' V'), svgEl('text', { x: xl + 24, y: 128, class: 'viz-tick' }, '+'));
+      const gap = (cx, y) => svgEl('line', { x1: cx - 40, x2: cx + 40, y1: y, y2: y, class: 'circ-gap' });
+      if (mode === 'single') {
+        svg.append(gap(310, yt), resistor(310, yt, 'circ-res'), label(310, yt - 18, `R1 = ${R1} Ω`));
+      } else if (mode === 'series') {
+        svg.append(gap(240, yt), resistor(240, yt, 'circ-res'), label(240, yt - 18, `R1 = ${R1} Ω`),
+                   gap(390, yt), resistor(390, yt, 'circ-res'), label(390, yt - 18, `R2 = ${R2} Ω`),
+                   label(240, yt + 30, fmt(I * R1, 2) + ' V', 'viz-tick'), label(390, yt + 30, fmt(I * R2, 2) + ' V', 'viz-tick'));
+      } else {
+        svg.append(...wire(`M220 ${yt} V140 H400 V${yt}`));
+        svg.append(gap(310, yt), resistor(310, yt, 'circ-res'), label(310, yt - 18, `R1 = ${R1} Ω · ${amps(V / R1)}`),
+                   gap(310, 140), resistor(310, 140, 'circ-res'), label(310, 170, `R2 = ${R2} Ω · ${amps(V / R2)}`),
+                   svgEl('circle', { cx: 220, cy: yt, r: 4, class: 'circ-node' }), svgEl('circle', { cx: 400, cy: yt, r: 4, class: 'circ-node' }));
+      }
+      svg.append(label(310, yb + 30, `I = ${amps(I)}`, 'viz-label is-ok'));
+      stage.replaceChildren(svg);
+      const note = mode === 'series' ? ' In series the resistances add, so less current flows.'
+        : mode === 'parallel' ? ' In parallel the total resistance is smaller than either resistor, so more current flows.' : '';
+      status.textContent = `I = V ÷ R = ${V} V ÷ ${fmt(R, 1)} Ω = ${amps(I)}. Power P = V × I = ${fmt(P, 2)} W.${note}`;
+    }
+    [modeIn, vIn, r1In, r2In].forEach(el => el.addEventListener('input', draw));
+    draw();
+  }
+
+  // ---------- Break-even: where total revenue meets total cost ----------
+  const tk = v => 'Tk ' + Math.round(v).toLocaleString('en-US');
+  const niceStep = raw => { const e = 10 ** Math.floor(Math.log10(raw)); return [1, 2, 2.5, 5, 10].find(m => m * e >= raw) * e; };
+  const short = v => v >= 1000 ? fmt(v / 1000, v % 1000 ? 1 : 0) + 'k' : fmt(v, 0);
+  function buildBreakEvenViz(root) {
+    const stage = root.querySelector('[data-viz-stage]');
+    const controls = root.querySelector('[data-viz-controls]');
+    const status = root.querySelector('[data-viz-status]');
+    const fcIn = slider(10000, 200000, 5000, 50000), pIn = slider(20, 500, 5, 150), vcIn = slider(5, 400, 5, 90);
+    const out = [fcIn, pIn, vcIn].map(() => Object.assign(document.createElement('span'), { className: 'xp-viz-step' }));
+    controls.append(field('Fixed costs', fcIn), out[0], field('Price per unit', pIn), out[1], field('Variable cost per unit', vcIn), out[2]);
+
+    function draw() {
+      const FC = +fcIn.value, P = +pIn.value, VC = +vcIn.value, m = P - VC;
+      [FC, P, VC].forEach((v, i) => { out[i].textContent = tk(v); });
+      const q0 = m > 0 ? FC / m : null;
+      const qMax = 4 * niceStep(q0 ? Math.max(25, q0 / 2) : 500);
+      const yMax = 4 * niceStep(Math.max(P, FC / qMax + VC) * qMax / 4);
+      const W = 640, H = 280, L = 76, R = 20, T = 14, B = 40;
+      const x = q => L + (W - L - R) * q / qMax, y = v => T + (H - T - B) * (1 - v / yMax);
+      const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Break-even chart' });
+      for (let k = 0; k <= 4; k++) {
+        const v = yMax * k / 4;
+        svg.append(svgEl('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'viz-grid' }),
+                   svgEl('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'viz-tick' }, 'Tk ' + short(v)));
+        svg.append(svgEl('text', { x: x(qMax * k / 4), y: H - B + 18, 'text-anchor': 'middle', class: 'viz-tick' }, Math.round(qMax * k / 4).toLocaleString('en-US')));
+      }
+      svg.append(svgEl('text', { x: W - R, y: H - 4, 'text-anchor': 'end', class: 'viz-tick' }, 'units sold'));
+      if (q0) {   // loss area before break-even, profit area after
+        svg.append(svgEl('polygon', { class: 'be-loss', points: `${x(0)},${y(FC)} ${x(q0)},${y(FC + VC * q0)} ${x(0)},${y(0)}` }),
+                   svgEl('polygon', { class: 'be-profit', points: `${x(q0)},${y(P * q0)} ${x(qMax)},${y(P * qMax)} ${x(qMax)},${y(FC + VC * qMax)}` }));
+      }
+      svg.append(svgEl('line', { x1: x(0), x2: x(qMax), y1: y(FC), y2: y(FC), class: 'viz-marker' }),
+                 svgEl('line', { x1: x(0), x2: x(qMax), y1: y(FC), y2: y(FC + VC * qMax), class: 'viz-curve is-ant' }),
+                 svgEl('line', { x1: x(0), x2: x(qMax), y1: y(0), y2: y(P * qMax), class: 'viz-curve' }));
+      [['viz-curve', 'Total revenue'], ['viz-curve is-ant', 'Total cost'], ['viz-marker', 'Fixed costs']].forEach(([cls, text], i) => {
+        svg.append(svgEl('line', { x1: L + 12, x2: L + 34, y1: T + 10 + i * 18, y2: T + 10 + i * 18, class: cls }),
+                   svgEl('text', { x: L + 40, y: T + 14 + i * 18, class: 'viz-label' }, text));
+      });
+      if (q0) {
+        svg.append(svgEl('circle', { cx: x(q0), cy: y(P * q0), r: 5, class: 'be-point' }),
+                   svgEl('text', { x: x(q0) + 10, y: y(P * q0) + 18, class: 'viz-label is-ok' }, `Break-even: ${Math.ceil(q0).toLocaleString('en-US')} units`));
+        status.textContent = `Each unit adds ${tk(m)} towards fixed costs (price ${tk(P)} − variable cost ${tk(VC)}). ` +
+          `Selling ${Math.ceil(q0).toLocaleString('en-US')} units covers ${tk(FC)} of fixed costs; every unit after that is profit.`;
+      } else {
+        status.textContent = `The price (${tk(P)}) does not cover the variable cost (${tk(VC)}), so every sale loses money and the business never breaks even.`;
+      }
+      stage.replaceChildren(svg);
+    }
+    [fcIn, pIn, vcIn].forEach(el => el.addEventListener('input', draw));
+    draw();
+  }
+
+  // ---------- Supply and demand: shifts, equilibrium, price ceiling and floor ----------
+  function buildSupplyDemandViz(root) {
+    const stage = root.querySelector('[data-viz-stage]');
+    const controls = root.querySelector('[data-viz-controls]');
+    const status = root.querySelector('[data-viz-status]');
+    const dIn = slider(-30, 30, 5, 0), sIn = slider(-30, 30, 5, 0), capIn = slider(10, 110, 5, 40);
+    const ctrlIn = document.createElement('select');
+    ctrlIn.className = 'form-select form-select-sm';
+    [['none', 'No price control'], ['ceiling', 'Price ceiling'], ['floor', 'Price floor']].forEach(([v, l]) => ctrlIn.add(new Option(l, v)));
+    const capField = field('at price', capIn);
+    controls.append(field('Demand shift', dIn), field('Supply shift', sIn), field('Government', ctrlIn), capField);
+    // demand P = 100 + shift - Q, supply P = Q - shift (more supply = curve moves right)
+    const eq = (ds, ss) => { const q = (100 + ds + ss) / 2; return [q, 100 + ds - q]; };
+
+    function draw() {
+      const ds = +dIn.value, ss = +sIn.value, ctrl = ctrlIn.value, cap = +capIn.value;
+      capField.hidden = ctrl === 'none';
+      const W = 640, H = 300, L = 46, R = 20, T = 30, B = 40, QM = 130, PM = 130;
+      const x = q => L + (W - L - R) * q / QM, y = p => T + (H - T - B) * (1 - p / PM);
+      const line = (p0, slope, cls) => {   // P = p0 + slope*Q, clipped to the chart
+        const pts = [];
+        for (let q = 0; q <= QM; q += 1) { const p = p0 + slope * q; if (p >= 0 && p <= PM) pts.push(`${fmt(x(q))},${fmt(y(p))}`); }
+        return svgEl('polyline', { points: pts.join(' '), class: cls });
+      };
+      const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Supply and demand chart' });
+      for (let k = 0; k <= PM; k += 25) svg.append(svgEl('line', { x1: L, x2: W - R, y1: y(k), y2: y(k), class: 'viz-grid' }),
+        svgEl('text', { x: L - 6, y: y(k) + 4, 'text-anchor': 'end', class: 'viz-tick' }, k));
+      for (let k = 0; k <= QM; k += 25) svg.append(svgEl('text', { x: x(k), y: H - B + 18, 'text-anchor': 'middle', class: 'viz-tick' }, k));
+      svg.append(svgEl('text', { x: W - R, y: H - 4, 'text-anchor': 'end', class: 'viz-tick' }, 'quantity'),
+                 svgEl('text', { x: L - 6, y: 14, 'text-anchor': 'end', class: 'viz-tick' }, 'price'));
+      const [q0, p0] = eq(0, 0), [q1, p1] = eq(ds, ss);
+      if (ds) svg.append(line(100, -1, 'viz-curve sd-old'));
+      if (ss) svg.append(line(0, 1, 'viz-curve is-ant sd-old'));
+      svg.append(line(100 + ds, -1, 'viz-curve'), line(-ss, 1, 'viz-curve is-ant'),
+                 svgEl('text', { x: x(100 + ds - 14) + 10, y: y(14), class: 'viz-label' }, 'Demand'),
+                 svgEl('text', { x: x(Math.min(QM - 4, 112 + ss)) - 10, y: y(Math.min(QM - 4, 112 + ss) - ss), 'text-anchor': 'end', class: 'viz-label' }, 'Supply'));
+      let msg;
+      if (ctrl !== 'none' && ((ctrl === 'ceiling' && cap < p1) || (ctrl === 'floor' && cap > p1))) {
+        const qd = 100 + ds - cap, qs = cap + ss;
+        svg.append(svgEl('line', { x1: L, x2: W - R, y1: y(cap), y2: y(cap), class: 'viz-marker sd-cap' }),
+                   svgEl('line', { x1: x(Math.min(qd, qs)), x2: x(Math.max(qd, qs)), y1: y(cap), y2: y(cap), class: 'sd-gap' }));
+        msg = ctrl === 'ceiling'
+          ? `Price ceiling at ${cap}: buyers want ${fmt(qd, 0)} but sellers offer only ${fmt(qs, 0)}, a shortage of ${fmt(qd - qs, 0)} units.`
+          : `Price floor at ${cap}: sellers offer ${fmt(qs, 0)} but buyers want only ${fmt(qd, 0)}, a surplus of ${fmt(qs - qd, 0)} units.`;
+      } else {
+        if (ctrl !== 'none') svg.append(svgEl('line', { x1: L, x2: W - R, y1: y(cap), y2: y(cap), class: 'viz-marker sd-cap' }));
+        const moved = ds || ss ? ` (was price ${fmt(p0, 0)}, quantity ${fmt(q0, 0)})` : '';
+        msg = `Equilibrium: price ${fmt(p1, 1)}, quantity ${fmt(q1, 1)}${moved}.` +
+          (ctrl !== 'none' ? ` The ${ctrl} at ${cap} does not bind, so the market price stays the same.` : ' Shift a curve to see what happens.');
+      }
+      svg.append(svgEl('line', { x1: x(q1), x2: x(q1), y1: y(p1), y2: y(0), class: 'viz-grid is-mid' }),
+                 svgEl('line', { x1: x(0), x2: x(q1), y1: y(p1), y2: y(p1), class: 'viz-grid is-mid' }),
+                 svgEl('circle', { cx: x(q1), cy: y(p1), r: 5, class: 'be-point' }));
+      stage.replaceChildren(svg);
+      status.textContent = msg;
+    }
+    [dIn, sIn, ctrlIn, capIn].forEach(el => el.addEventListener('input', draw));
+    draw();
+  }
+
   document.querySelectorAll('[data-visualizer]').forEach(root => {
     const key = root.dataset.visualizer;
     if (ALGOS[key]) buildArrayViz(root, key);
@@ -1201,6 +1375,9 @@
     else if (key === 'dose-response') buildDoseResponseViz(root);
     else if (key === 'adme') buildAdmeViz(root);
     else if (key === 'body-map') buildBodyMapViz(root);
+    else if (key === 'circuit') buildCircuitViz(root);
+    else if (key === 'break-even') buildBreakEvenViz(root);
+    else if (key === 'supply-demand') buildSupplyDemandViz(root);
     else root.hidden = true;
   });
 })();
