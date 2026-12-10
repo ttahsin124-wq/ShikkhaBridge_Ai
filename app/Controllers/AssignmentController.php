@@ -98,15 +98,17 @@ class AssignmentController extends Controller
         Assignment::delete($id);
         if ($this->isAjax()) $this->json(['ok' => true, 'message' => 'Assignment and its submissions deleted.']);
         flash('success', 'Assignment deleted.');
-        $this->redirect('/teacher/courses/' . (int)$a['course_id'] . '/assignments');
+        $this->redirectBack('/teacher/courses/' . (int)$a['course_id'] . '/assignments');
     }
 
     public function toggle(int $id): void
     {
         [$a] = $this->assignmentManaged($id);
-        $on = Assignment::toggle($id);
+        // publish=1 (drafts inbox) never hides an assignment that a stale page still shows as a draft
+        $on = !empty($_POST['publish']) && (int)$a['is_published'] ? true : Assignment::toggle($id);
         if ($this->isAjax()) $this->json(['ok' => true, 'published' => $on, 'message' => $on ? 'Visible to students.' : 'Hidden from students.']);
-        $this->redirect('/teacher/courses/' . (int)$a['course_id'] . '/assignments');
+        flash('success', $on ? 'Assignment published. Students can see it now.' : 'Assignment hidden from students.');
+        $this->redirectBack('/teacher/courses/' . (int)$a['course_id'] . '/assignments');
     }
 
     /** @return array{0: array, 1: array, 2: array} cleaned data, rubric rows, errors (also used by the MCP create_assignment tool) */
