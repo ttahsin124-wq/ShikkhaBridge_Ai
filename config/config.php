@@ -3,14 +3,17 @@
 // On a host such as Railway the settings come from environment variables (see docs/DEPLOY_RAILWAY.md);
 // locally, with none set, the XAMPP defaults below are used.
 $env = fn(string $k, string $default = ''): string => ($v = getenv($k)) !== false && $v !== '' ? $v : $default;
+// One connection URL (Railway's MYSQL_URL, mysql://user:pass@host:port/db) wins over the separate MYSQL* variables.
+$url = parse_url($env('MYSQL_URL', $env('DATABASE_URL'))) ?: [];
+$url = !empty($url['host']) ? $url : [];
 return [
     'app_name' => 'ShikkhaBridge AI',
     'db' => [
-        'host' => $env('MYSQLHOST', '127.0.0.1'),
-        'port' => (int)$env('MYSQLPORT', '3306'),
-        'name' => $env('MYSQLDATABASE', 'shikkhabridge'),
-        'user' => $env('MYSQLUSER', 'root'),
-        'pass' => $env('MYSQLPASSWORD'),
+        'host' => $url['host'] ?? $env('MYSQLHOST', '127.0.0.1'),
+        'port' => (int)($url['port'] ?? $env('MYSQLPORT', '3306')),
+        'name' => isset($url['path']) && trim($url['path'], '/') !== '' ? trim($url['path'], '/') : $env('MYSQLDATABASE', 'shikkhabridge'),
+        'user' => isset($url['user']) ? urldecode($url['user']) : $env('MYSQLUSER', 'root'),
+        'pass' => isset($url['pass']) ? urldecode($url['pass']) : $env('MYSQLPASSWORD'),
         'charset' => 'utf8mb4',
     ],
     'gemini' => [
@@ -45,5 +48,5 @@ return [
     'ai_requests_per_hour' => (int)$env('AI_REQUESTS_PER_HOUR', '30'),
     // No mail server: locally the reset link is shown on screen. On a public host (MYSQLHOST set) that would let anyone
     // reset anyone's password, so it is off there unless SHOW_RESET_LINK=true is set on purpose (a private demo).
-    'show_reset_link' => $env('SHOW_RESET_LINK', $env('MYSQLHOST') ? 'false' : 'true') === 'true',
+    'show_reset_link' => $env('SHOW_RESET_LINK', ($env('MYSQLHOST') || $url) ? 'false' : 'true') === 'true',
 ];

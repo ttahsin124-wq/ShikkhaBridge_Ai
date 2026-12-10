@@ -28,8 +28,11 @@ function run_sql_file(string $file): int
 for ($try = 1; ; $try++) {
     try { Database::pdo(); break; }
     catch (Throwable $e) {
-        if ($try >= 30) { fwrite(STDERR, 'Database not reachable: ' . $e->getMessage() . "\n"); exit(1); }
-        echo "Waiting for the database ($try)...\n";
+        $db = config('db');
+        $where = "host={$db['host']} port={$db['port']} database={$db['name']} user={$db['user']} password=" . ($db['pass'] === '' ? '(empty)' : '(set)');
+        if ($try >= 30) { fwrite(STDERR, "Database not reachable ($where): " . $e->getMessage() . "\n"); exit(1); }
+        // say why on the first try, so a wrong variable shows at once (never prints the password)
+        echo "Waiting for the database ($try)..." . ($try === 1 ? " [$where] " . $e->getMessage() : '') . "\n";
         sleep(2);
     }
 }
