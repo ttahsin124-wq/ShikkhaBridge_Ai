@@ -15,10 +15,12 @@ class ProfileController extends Controller
         $name = trim((string)($_POST['name'] ?? '')) ?: 'My AI assistant';
         $token = McpToken::create((int)Auth::id(), mb_substr($name, 0, 60), !empty($_POST['share_names']));
         $cmd = 'claude mcp add --transport http shikkhabridge ' . McpController::link('/mcp') . ' --header "Authorization: Bearer ' . $token . '" --scope user';
-        $pre = fn(string $t) => '<pre class="mt-2 mb-2 p-2 bg-body-tertiary rounded user-select-all" style="white-space:pre-wrap">' . e($t) . '</pre>';
-        flash('info', '<strong>Your new AI connection token</strong> (copy what you need now, it will not be shown again):' . $pre($token)
-            . '<strong>Claude Desktop:</strong> paste this into the settings file (steps under "How to connect" below):' . $pre(self::desktopConfig($token))
-            . '<strong>Claude Code:</strong> run this in a terminal:' . $pre($cmd));
+        $pre = fn(string $id, string $t) => '<div class="d-flex gap-2 align-items-start mt-2 mb-2"><pre id="' . $id . '" class="flex-grow-1 m-0 p-2 bg-body-tertiary rounded user-select-all" style="white-space:pre-wrap;word-break:break-all">'
+            . e($t) . '</pre><button class="btn btn-sm btn-primary" type="button" data-copy="#' . $id . '">' . icon('copy') . ' Copy</button></div>';
+        flash('info', '<strong>Your new AI connection</strong> (copy what you need now, it will not be shown again).<br>'
+            . '<strong>Easiest: connector link</strong> for Claude on the web, desktop or phone. Paste it under Settings → Connectors → Add custom connector:' . $pre('mcp-link', McpController::link('/mcp/k/' . $token))
+            . '<strong>Claude Desktop settings file</strong> (steps under "How to connect" below):' . $pre('mcp-desktop', self::desktopConfig($token))
+            . '<strong>Claude Code:</strong> run this in a terminal:' . $pre('mcp-code', $cmd));
         $this->redirect('/profile#ai-connect');
     }
 
