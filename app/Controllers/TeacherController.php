@@ -30,8 +30,16 @@ class TeacherController extends Controller
                                    array_slice(Course::forTeacher($scope), 0, 6)),
             'setup' => Course::setupCounts($scope),
             'isAdminView' => $scope === null,
+            'draftCount' => Draft::count(Draft::forTeacher((int)$uid)),
             'useExplore' => true,
         ]);
+    }
+
+    /** AI drafts inbox: everything an AI assistant (or the teacher) left hidden for review. */
+    public function drafts(): void
+    {
+        $this->requirePortal('teacher');
+        $this->view('teacher/drafts', ['title' => 'AI drafts', 'drafts' => Draft::forTeacher((int)Auth::id())]);
     }
 
     public function resources(): void
