@@ -23,6 +23,12 @@ abstract class Controller
         exit;
     }
 
+    /** Back to the AI drafts inbox when the form came from there, otherwise to $default. */
+    protected function redirectBack(string $default): never
+    {
+        $this->redirect(($_POST['back'] ?? '') === 'drafts' ? '/teacher/drafts' : $default);
+    }
+
     protected function json(array $data, int $code = 200): never
     {
         http_response_code($code);
