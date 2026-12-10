@@ -8,6 +8,10 @@ RUN docker-php-ext-install pdo_mysql \
  && printf '<Directory /var/www/html/public>\n  Options -Indexes +FollowSymLinks\n  AllowOverride All\n  Require all granted\n</Directory>\n' > /etc/apache2/conf-available/shikkhabridge.conf \
  && a2enconf shikkhabridge
 
+# access log lives in docker/apache-logs.conf (hides MCP connector keys); drop the default per-site and other-vhosts logs
+COPY docker/apache-logs.conf /etc/apache2/conf-available/apache-logs.conf
+RUN sed -i '/CustomLog/d' /etc/apache2/sites-available/000-default.conf  && (a2disconf other-vhosts-access-log || true)  && a2enconf apache-logs
+
 COPY docker/php.ini /usr/local/etc/php/conf.d/shikkhabridge.ini
 COPY . /var/www/html
 RUN sed -i 's/\r$//' /var/www/html/docker/start.sh && chmod +x /var/www/html/docker/start.sh
