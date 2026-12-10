@@ -37,6 +37,20 @@
       <ul class="list-unstyled mb-0">
         <?php foreach ($members as $m): ?><li><?= e($m['name']) ?><?= (int)$m['user_id'] === (int)$g['owner_id'] ? ' (owner)' : '' ?></li><?php endforeach; ?>
       </ul>
+      <?php if ($addable && (int)$g['member_count'] < (int)$g['max_members']): ?>
+        <form class="mt-3" method="post" action="<?= url('/groups/' . (int)$g['id'] . '/members') ?>">
+          <?= Csrf::field() ?>
+          <label class="form-label small" for="add-student">Add a student from your courses</label>
+          <div class="input-group input-group-sm">
+            <select class="form-select" id="add-student" name="user_id" required>
+              <?php foreach ($addable as $st): ?><option value="<?= (int)$st['id'] ?>"><?= e($st['name'] . ' (' . $st['email'] . ')') ?></option><?php endforeach; ?>
+            </select>
+            <button class="btn btn-primary" type="submit">Add</button>
+          </div>
+        </form>
+      <?php elseif ($isOwner && Auth::hasRole('teacher') && (int)$g['member_count'] < (int)$g['max_members']): ?>
+        <p class="small text-body-secondary mt-3 mb-0">Students who join your courses can be added here.</p>
+      <?php endif; ?>
     </div></div>
 
     <?php if ($isOwner && $pending): ?>
@@ -74,11 +88,11 @@
             </div>
           <?php endforeach; ?>
         </div>
-        <form id="chat-form" class="d-flex gap-2" novalidate>
+        <form id="chat-form" class="chat-form" novalidate>
           <input class="form-control" id="chat-input" maxlength="500" placeholder="Write a message" autocomplete="off" required>
-          <button class="btn btn-primary" type="submit">
+          <button class="btn btn-primary chat-send" type="submit">
             <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
-            <span class="btn-label">Send</span>
+            <span class="btn-label">Send</span><?= icon('arrow-right') ?>
           </button>
         </form>
         <div id="chat-error" class="text-danger small mt-1"></div>
