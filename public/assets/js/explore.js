@@ -804,11 +804,296 @@
     });
   });
 
+  // =====================================================================
+  //  Medical / pharmacy visuals (medical template "Interactive visual").
+  //  Simplified teaching models with approximate values, never dosing advice.
+  // =====================================================================
+  const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toString();
+  function svgEl(tag, attrs, text) {
+    const el = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+  function field(label, input) {
+    const wrap = document.createElement('label');
+    wrap.className = 'xp-viz-field';
+    wrap.append(label, input);
+    return wrap;
+  }
+  function slider(min, max, step, value) {
+    const r = document.createElement('input');
+    Object.assign(r, { type: 'range', min, max, step, value });
+    return r;
+  }
+  function button(text, cls = 'btn btn-sm btn-outline-secondary') {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = cls; b.textContent = text;
+    return b;
+  }
+
+  // ---------- Pharmacokinetics: plasma level over time after repeated oral doses ----------
+  const PK_DRUGS = {
+    '': { name: 'A typical drug', dose: 500, half: 6, vd: 40, f: 1, low: 5, high: 15, tau: 8 },
+    paracetamol: { name: 'Paracetamol', dose: 1000, half: 2.5, vd: 60, f: 0.9, low: 10, high: 20, tau: 6 },
+    amoxicillin: { name: 'Amoxicillin', dose: 500, half: 1, vd: 20, f: 0.9, low: 2, high: 30, tau: 8 },
+    theophylline: { name: 'Theophylline', dose: 300, half: 8, vd: 35, f: 1, low: 10, high: 20, tau: 12 },
+  };
+  const KA = 1.5;   // absorption rate per hour, same for every preset (teaching simplification)
+
+  /** Plasma concentration (mg/L) at hour t: one-compartment oral model, doses added together. */
+  function pkLevel(t, p, doseTimes) {
+    const k = Math.LN2 / p.half;
+    let c = 0;
+    for (const td of doseTimes) {
+      if (td > t) break;
+      const dt = t - td;
+      c += Math.abs(KA - k) < 1e-6
+        ? p.f * p.dose / p.vd * KA * dt * Math.exp(-k * dt)
+        : p.f * p.dose * KA / (p.vd * (KA - k)) * (Math.exp(-k * dt) - Math.exp(-KA * dt));
+    }
+    return c;
+  }
+
+  function buildPkViz(root) {
+    const base = PK_DRUGS[root.dataset.drug] || PK_DRUGS[''];
+    const stage = root.querySelector('[data-viz-stage]');
+    const controls = root.querySelector('[data-viz-controls]');
+    const status = root.querySelector('[data-viz-status]');
+    let p = { ...base };
+    let skip = false;
+
+    const doseIn = slider(50, base.dose * 3, 50, p.dose);
+    const halfIn = slider(0.5, 24, 0.5, p.half);
+    const tauIn = document.createElement('select');
+    tauIn.className = 'form-select form-select-sm';
+    [4, 6, 8, 12, 24].forEach(h => tauIn.add(new Option('every ' + h + ' h', h, false, h === p.tau)));
+    const skipIn = Object.assign(document.createElement('input'), { type: 'checkbox', className: 'form-check-input' });
+    const doseOut = document.createElement('span');
+    const halfOut = document.createElement('span');
+    const reset = button('Reset');
+    controls.append(
+      field('Dose', doseIn), doseOut, field('Half-life', halfIn), halfOut, field('Give', tauIn),
+      field('Miss the 3rd dose', skipIn), reset
+    );
+    [doseOut, halfOut].forEach(s => s.className = 'xp-viz-step');
+
+    function draw() {
+      p.dose = +doseIn.value; p.half = +halfIn.value; p.tau = +tauIn.value; skip = skipIn.checked;
+      doseOut.textContent = p.dose + ' mg';
+      halfOut.textContent = fmt(p.half) + ' h';
+      const hours = Math.min(96, Math.max(48, Math.ceil(6 * p.half / p.tau) * p.tau));
+      const doses = [];
+      for (let t = 0; t < hours; t += p.tau) doses.push(t);
+      const shown = doses.filter(t => !(skip && t === 2 * p.tau));
+      const pts = [];
+      let max = 0;
+      for (let t = 0; t <= hours; t += 0.1) { const c = pkLevel(t, p, shown); pts.push([t, c]); max = Math.max(max, c); }
+
+      const W = 640, H = 280, L = 46, R = 12, T = 24, B = 34;
+      const yMax = Math.max(p.high * 1.4, max * 1.1);
+      const x = t => L + (W - L - R) * t / hours;
+      const y = c => T + (H - T - B) * (1 - c / yMax);
+      const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Blood level of ${p.name} over ${hours} hours` });
+      svg.append(
+        svgEl('rect', { x: L, y: y(yMax), width: W - L - R, height: y(p.high) - y(yMax), class: 'pk-zone-high' }),
+        svgEl('rect', { x: L, y: y(p.high), width: W - L - R, height: y(p.low) - y(p.high), class: 'pk-zone-ok' }),
+        svgEl('text', { x: W - R - 6, y: y(p.high) - 6, 'text-anchor': 'end', class: 'viz-label is-warn' }, 'Too high: side effects'),
+        svgEl('text', { x: W - R - 6, y: y(p.high) + 16, 'text-anchor': 'end', class: 'viz-label is-ok' }, 'Works: therapeutic range'),
+        svgEl('text', { x: L + 8, y: H - B - 8, class: 'viz-label' }, 'Too low: no effect'),
+      );
+      for (let i = 0; i <= 4; i++) {
+        const c = yMax * i / 4;
+        svg.append(svgEl('line', { x1: L, x2: W - R, y1: y(c), y2: y(c), class: 'viz-grid' }),
+                   svgEl('text', { x: L - 6, y: y(c) + 4, 'text-anchor': 'end', class: 'viz-tick' }, fmt(c, 0)));
+      }
+      const step = hours > 48 ? 12 : 6;
+      for (let t = 0; t <= hours; t += step) svg.append(svgEl('text', { x: x(t), y: H - B + 24, 'text-anchor': 'middle', class: 'viz-tick' }, t + 'h'));
+      svg.append(svgEl('text', { x: 4, y: 12, class: 'viz-tick' }, 'Blood level (mg/L)'));
+      doses.forEach(t => {
+        const missed = skip && t === 2 * p.tau;
+        svg.append(svgEl('path', { d: `M${x(t)} ${H - B} l-5 9 h10 z`, class: missed ? 'pk-dose is-missed' : 'pk-dose' }));
+      });
+      svg.append(svgEl('polyline', { points: pts.map(([t, c]) => `${fmt(x(t))},${fmt(y(c))}`).join(' '), class: 'viz-curve' }));
+      stage.replaceChildren(svg);
+
+      // peak and trough in the last full dosing interval (close to steady state)
+      const last = shown[shown.length - 1] - p.tau;
+      const inLast = pts.filter(([t]) => t >= last && t <= last + p.tau).map(([, c]) => c);
+      const peak = Math.max(...inLast), trough = Math.min(...inLast);
+      let msg;
+      if (trough < p.low && peak > p.high) msg = 'The level swings too much: try a smaller dose more often.';
+      else if (peak > p.high) msg = 'The level rises above the safe range: lower the dose or give it less often.';
+      else if (trough < p.low) msg = 'The level falls below the working range before the next dose: give it more often.';
+      else msg = 'The level stays inside the working range.';
+      status.textContent = `${p.name}: peak ${fmt(peak)} mg/L, lowest ${fmt(trough)} mg/L. ${msg} Steady state comes after about 5 half-lives (≈ ${fmt(5 * p.half, 0)} h).`;
+    }
+    [doseIn, halfIn, tauIn, skipIn].forEach(el => el.addEventListener('input', draw));
+    reset.addEventListener('click', () => {
+      p = { ...base }; doseIn.value = p.dose; halfIn.value = p.half; tauIn.value = p.tau; skipIn.checked = false; draw();
+    });
+    draw();
+  }
+
+  // ---------- Dose-response: effect against drug concentration (log scale) ----------
+  function buildDoseResponseViz(root) {
+    const stage = root.querySelector('[data-viz-stage]');
+    const controls = root.querySelector('[data-viz-controls]');
+    const status = root.querySelector('[data-viz-status]');
+    const ec50In = slider(-1, 2, 0.05, 1);   // log10 of EC50
+    const ec50Out = Object.assign(document.createElement('span'), { className: 'xp-viz-step' });
+    const partialIn = Object.assign(document.createElement('input'), { type: 'checkbox', className: 'form-check-input' });
+    const antIn = document.createElement('select');
+    antIn.className = 'form-select form-select-sm';
+    [['none', 'No antagonist'], ['competitive', 'Competitive antagonist'], ['non', 'Non-competitive antagonist']]
+      .forEach(([v, l]) => antIn.add(new Option(l, v)));
+    const amtIn = slider(0, 2, 0.05, 1);   // log10(1 + [B]/KB) - like amount
+    controls.append(field('EC50', ec50In), ec50Out, field('Show partial agonist', partialIn), field('Add', antIn), field('Antagonist amount', amtIn));
+
+    function draw() {
+      const ec50 = 10 ** +ec50In.value;
+      const ratio = 10 ** +amtIn.value;   // 1 + [B]/KB
+      const ant = antIn.value;
+      amtIn.disabled = ant === 'none';
+      ec50Out.textContent = fmt(ec50, ec50 < 1 ? 2 : 1) + ' nM';
+      const W = 640, H = 280, L = 46, R = 26, T = 14, B = 40, lo = -2, hi = 3;
+      const x = lc => L + (W - L - R) * (lc - lo) / (hi - lo);
+      const y = e => T + (H - T - B) * (1 - e / 100);
+      const curve = (emax, e50) => {
+        const pts = [];
+        for (let lc = lo; lc <= hi + 1e-9; lc += 0.05) { const c = 10 ** lc; pts.push(`${fmt(x(lc))},${fmt(y(emax * c / (c + e50)))}`); }
+        return pts.join(' ');
+      };
+      const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Dose-response curves' });
+      for (let e = 0; e <= 100; e += 25) {
+        svg.append(svgEl('line', { x1: L, x2: W - R, y1: y(e), y2: y(e), class: e === 50 ? 'viz-grid is-mid' : 'viz-grid' }),
+                   svgEl('text', { x: L - 6, y: y(e) + 4, 'text-anchor': 'end', class: 'viz-tick' }, e + '%'));
+      }
+      for (let lc = lo; lc <= hi; lc++) svg.append(svgEl('text', { x: x(lc), y: H - B + 20, 'text-anchor': 'middle', class: 'viz-tick' }, (10 ** lc).toString()));
+      svg.append(svgEl('text', { x: W - R, y: H - 4, 'text-anchor': 'end', class: 'viz-tick' }, 'drug concentration (nM, log scale)'));
+      svg.append(svgEl('polyline', { points: curve(100, ec50), class: 'viz-curve' }));
+      svg.append(svgEl('line', { x1: x(Math.log10(ec50)), x2: x(Math.log10(ec50)), y1: y(50), y2: y(0), class: 'viz-marker' }));
+      const legend = [['viz-curve', 'Full agonist']];
+      let msg = `EC50 is the concentration that gives half the maximum effect. A lower EC50 means a more potent drug.`;
+      if (partialIn.checked) {
+        svg.append(svgEl('polyline', { points: curve(50, ec50), class: 'viz-curve is-partial' }));
+        legend.push(['viz-curve is-partial', 'Partial agonist']);
+        msg = 'A partial agonist binds just as well (same EC50) but can never reach 100% effect: lower efficacy, not lower potency.';
+      }
+      if (ant === 'competitive') {
+        svg.append(svgEl('polyline', { points: curve(100, ec50 * ratio), class: 'viz-curve is-ant' }));
+        legend.push(['viz-curve is-ant', 'Agonist + antagonist']);
+        msg = `Competitive antagonist: the curve moves ${fmt(ratio, 1)}× to the right. Enough agonist still reaches 100%, so it can be overcome.`;
+      } else if (ant === 'non') {
+        const emax = 100 / ratio;
+        svg.append(svgEl('polyline', { points: curve(emax, ec50), class: 'viz-curve is-ant' }));
+        legend.push(['viz-curve is-ant', 'Agonist + antagonist']);
+        msg = `Non-competitive antagonist: the maximum effect falls to ${fmt(emax, 0)}%. Adding more agonist cannot overcome it.`;
+      }
+      legend.forEach(([cls, text], i) => {
+        svg.append(svgEl('line', { x1: L + 12, x2: L + 34, y1: T + 10 + i * 18, y2: T + 10 + i * 18, class: cls }),
+                   svgEl('text', { x: L + 40, y: T + 14 + i * 18, class: 'viz-label' }, text));
+      });
+      stage.replaceChildren(svg);
+      status.textContent = msg;
+    }
+    [ec50In, partialIn, antIn, amtIn].forEach(el => el.addEventListener('input', draw));
+    draw();
+  }
+
+  // ---------- ADME: a tablet's journey, step by step ----------
+  const ADME_PLACES = {
+    mouth: [70, 46, 'Mouth'], stomach: [70, 136, 'Stomach'], gut: [70, 226, 'Small intestine'],
+    liver: [270, 226, 'Liver'], heart: [270, 96, 'Heart & blood'], tissue: [470, 46, 'Target tissue'],
+    kidney: [470, 226, 'Kidneys'], out: [600, 226, 'Urine'],
+  };
+  const ADME_STEPS = [
+    ['mouth', 'A', 'Swallowed', 'The tablet is swallowed with water.'],
+    ['stomach', 'A', 'Dissolves', 'The tablet breaks apart and the drug dissolves in the stomach fluid.'],
+    ['gut', 'A', 'Absorption', 'Most of the drug passes through the wall of the small intestine into the blood.'],
+    ['liver', 'M', 'First-pass effect', 'Blood from the gut reaches the liver first. Some drug is broken down here, so less than 100% of an oral dose reaches the body (bioavailability).'],
+    ['heart', 'D', 'Distribution', 'The heart pumps the rest of the drug through the blood to the whole body. Some of it binds to plasma proteins.'],
+    ['tissue', 'D', 'Reaches its target', 'Free drug leaves the blood, binds to its receptors and produces its effect.'],
+    ['liver', 'M', 'Metabolism', 'On later trips through the liver, enzymes such as CYP450 change the drug into metabolites that dissolve in water more easily.'],
+    ['kidney', 'E', 'Excretion', 'The kidneys filter the drug and its metabolites out of the blood.'],
+    ['out', 'E', 'Leaves the body', 'They leave in the urine. The half-life is the time it takes for the blood level to fall by half.'],
+  ];
+  const ADME_NAMES = { A: 'Absorption', D: 'Distribution', M: 'Metabolism', E: 'Excretion' };
+
+  function buildAdmeViz(root) {
+    const stage = root.querySelector('[data-viz-stage]');
+    const controls = root.querySelector('[data-viz-controls]');
+    const status = root.querySelector('[data-viz-status]');
+    const W = 660, H = 280;
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Journey of a drug through the body' });
+    const pathLayer = svgEl('g', {});
+    const nodes = {};
+    svg.append(pathLayer);
+    for (const [key, [cx, cy, label]] of Object.entries(ADME_PLACES)) {
+      const g = svgEl('g', { class: 'adme-node' });
+      g.append(svgEl('circle', { cx, cy, r: 26 }), svgEl('text', { x: cx, y: cy + 44, 'text-anchor': 'middle', class: 'viz-label' }, label));
+      nodes[key] = g;
+      svg.append(g);
+    }
+    const pill = svgEl('circle', { r: 9, class: 'adme-pill' });
+    svg.append(pill);
+    const phases = document.createElement('div');
+    phases.className = 'adme-phases';
+    for (const [letter, name] of Object.entries(ADME_NAMES)) {
+      const s = document.createElement('span');
+      s.dataset.phase = letter;
+      s.innerHTML = `<b>${letter}</b> ${name}`;
+      phases.append(s);
+    }
+    const card = document.createElement('div');
+    card.className = 'adme-card';
+    stage.replaceChildren(svg, phases, card);
+
+    const back = button('Back'), play = button('Play', 'btn btn-sm btn-primary'), next = button('Next'), restart = button('Restart', 'btn btn-sm btn-ghost');
+    controls.append(back, play, next, restart);
+    let i = 0, timer = null;
+
+    function show() {
+      const [place, phase, title, text] = ADME_STEPS[i];
+      const [cx, cy] = ADME_PLACES[place];
+      pill.style.transform = `translate(${cx}px, ${cy}px)`;
+      Object.values(nodes).forEach(n => n.classList.remove('is-now'));
+      nodes[place].classList.add('is-now');
+      ADME_STEPS.slice(0, i + 1).forEach(([p]) => nodes[p].classList.add('is-seen'));
+      pathLayer.replaceChildren(...ADME_STEPS.slice(1, i + 1).map(([p], j) => {
+        const [x1, y1] = ADME_PLACES[ADME_STEPS[j][0]], [x2, y2] = ADME_PLACES[p];
+        return svgEl('line', { x1, y1, x2, y2, class: 'adme-edge' });
+      }));
+      phases.querySelectorAll('span').forEach(s => s.classList.toggle('is-on', s.dataset.phase === phase));
+      card.innerHTML = '';
+      card.append(Object.assign(document.createElement('strong'), { textContent: `${i + 1}. ${title}` }), ' ' + text);
+      status.textContent = `Step ${i + 1} of ${ADME_STEPS.length} · ${ADME_NAMES[phase]}`;
+      back.disabled = i === 0;
+      next.disabled = i === ADME_STEPS.length - 1;
+    }
+    function stop() { clearInterval(timer); timer = null; play.textContent = i === ADME_STEPS.length - 1 ? 'Replay' : 'Play'; }
+    play.addEventListener('click', () => {
+      if (timer) return stop();
+      if (i === ADME_STEPS.length - 1) { i = 0; Object.values(nodes).forEach(n => n.classList.remove('is-seen')); show(); }
+      play.textContent = 'Pause';
+      timer = setInterval(() => { if (i < ADME_STEPS.length - 1) { i++; show(); } if (i === ADME_STEPS.length - 1) stop(); }, 2400);
+    });
+    next.addEventListener('click', () => { stop(); if (i < ADME_STEPS.length - 1) { i++; show(); } });
+    back.addEventListener('click', () => {
+      stop(); if (i > 0) { i--; Object.values(nodes).forEach(n => n.classList.remove('is-seen')); show(); }
+    });
+    restart.addEventListener('click', () => { stop(); i = 0; Object.values(nodes).forEach(n => n.classList.remove('is-seen')); show(); });
+    show();
+  }
+
   document.querySelectorAll('[data-visualizer]').forEach(root => {
     const key = root.dataset.visualizer;
     if (ALGOS[key]) buildArrayViz(root, key);
     else if (key === 'stack' || key === 'queue') buildStructureViz(root, key);
     else if (key === 'bfs' || key === 'dfs') buildGraphViz(root, key);
+    else if (key === 'pk') buildPkViz(root);
+    else if (key === 'dose-response') buildDoseResponseViz(root);
+    else if (key === 'adme') buildAdmeViz(root);
     else root.hidden = true;
   });
 })();
