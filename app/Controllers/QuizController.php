@@ -4,7 +4,7 @@ class QuizController extends Controller
     public function index(): void
     {
         $this->requirePortal('student');
-        $this->view('quiz/index', ['title' => 'Take a quiz', 'subjects' => Catalog::subjects(), 'topics' => Catalog::topics()]);
+        $this->view('quiz/index', ['title' => 'Take a quiz', 'subjects' => Catalog::subjects(true), 'topics' => Catalog::topics()]);
     }
 
     public function start(): void
