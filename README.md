@@ -13,7 +13,7 @@ Built with PHP 8.1+ (OOP, mini MVC), MySQL, Bootstrap 5, vanilla JavaScript (Fet
 2. Create the database and tables: import `sql/schema.sql`, then `sql/seed.sql` (phpMyAdmin > Import).
    Upgrading a database made before the portals existed? Import `sql/migrate_portals.sql` once instead (renames `mentor` to `teacher` and adds `users.status`).
    Upgrading a database made before courses existed? Import `sql/migrate_explore.sql` once (adds the course / exploration tables and the default disciplines; existing data is untouched).
-   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql`, `sql/migrate_assignments.sql`, `sql/migrate_ai_grading.sql`, `sql/migrate_mcp.sql`, `sql/migrate_review_requests.sql`, `sql/migrate_age.sql`, `sql/migrate_consent.sql`, `sql/migrate_review_queue.sql`, `sql/migrate_resubmit.sql`, `sql/migrate_followups.sql`, `sql/migrate_levels.sql`, `sql/migrate_guardian_contact.sql`, `sql/migrate_curriculum.sql` and `sql/migrate_lesson_cache.sql` once if your database is older than those features.
+   Also import `sql/migrate_ai_questions.sql`, `sql/migrate_insights.sql`, `sql/migrate_assignments.sql`, `sql/migrate_ai_grading.sql`, `sql/migrate_mcp.sql`, `sql/migrate_review_requests.sql`, `sql/migrate_age.sql`, `sql/migrate_consent.sql`, `sql/migrate_review_queue.sql`, `sql/migrate_resubmit.sql`, `sql/migrate_followups.sql`, `sql/migrate_levels.sql`, `sql/migrate_guardian_contact.sql`, `sql/migrate_curriculum.sql`, `sql/migrate_lesson_cache.sql` and `sql/migrate_feedback_draft.sql` once if your database is older than those features.
    Optional demo content (a DSA, a Medical and a Business course): `php scripts/seed_explore_demo.php teacher@example.com`.
 3. Put your database login in `config/config.local.php`:
    ```php
@@ -153,4 +153,15 @@ ShikkhaBridge is an [MCP](https://modelcontextprotocol.io) server, so a teacher 
 2. Connect a client to `http://localhost/shikkhabridge/public/mcp` with header `Authorization: Bearer <token>`. For Claude Code the profile page shows the exact command:
    `claude mcp add --transport http shikkhabridge http://localhost/shikkhabridge/public/mcp --header "Authorization: Bearer <token>"`
 
-Tools: `list_my_courses`, `class_progress`, `list_assignments`, `list_submissions`, `get_submission` (read-only) and `create_assignment` (always saved as a **hidden draft** the teacher publishes). Every call runs as that teacher through the same course permission checks as the website, is logged (`mcp_calls`, 300 calls/hour per token), and the token can be removed at any time. Students appear as "Student 61" unless the teacher opts in to real names for that token, student-written text is marked untrusted (capped, invisible characters removed), and student emails and uploaded files are never sent. No MCP tool may send messages or publish anything. Over the internet, serve the site over HTTPS before using tokens.
+What the assistant can do:
+
+| Group | Tools | Where the teacher sees the result |
+|---|---|---|
+| **Read** | `list_my_courses`, `list_topics`, `class_progress`, `list_assignments`, `list_submissions`, `get_submission` | (answers in the chat) |
+| **Draft** (teacher approves) | `create_assignment` | Hidden assignment draft, published by the teacher |
+| | `draft_feedback` | Pre-filled in the feedback box on the grade page, marked "Draft from your AI assistant"; the student sees nothing until the teacher saves the grade |
+| | `draft_questions` | Quiz questions marked **Draft** on the topic page, with a **Publish drafts** button |
+| **Record** | `log_followup` | Class progress follow-up log; after 14 days the page asks whether it helped |
+| **Prompts** | `weekly_class_review`, `prepare_next_class`, `feedback_round` | Ready-made jobs in the assistant's prompt menu that chain the tools above |
+
+Every call runs as that teacher through the same course permission checks as the website, is logged (`mcp_calls`, 300 calls/hour per token), and the token can be removed at any time. Students appear as "Student 61" unless the teacher opts in to real names for that token, student-written text is marked untrusted (capped, invisible characters removed), and student emails, parent phone numbers and uploaded files are never sent. No MCP tool may send messages or publish anything. Over the internet, serve the site over HTTPS before using tokens.
