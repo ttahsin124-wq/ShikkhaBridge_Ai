@@ -12,13 +12,11 @@
         <div class="mb-3">
           <label class="form-label" for="subject">Subject</label>
           <input class="form-control" id="subject" name="subject" list="subject-list" required minlength="2" maxlength="<?= Catalog::SUBJECT_MAX ?>"
-                 autocomplete="off" placeholder="<?= $canAddSubject ? 'e.g. Organic Chemistry, Data Structures, Pharmacology' : 'Start typing to pick a subject' ?>" value="<?= old('subject') ?>" aria-describedby="subject-help">
+                 autocomplete="off" placeholder="e.g. Organic Chemistry, Data Structures, Pharmacology" value="<?= old('subject') ?>" aria-describedby="subject-help">
           <datalist id="subject-list">
             <?php foreach ($subjects as $name): ?><option value="<?= e($name) ?>"></option><?php endforeach; ?>
           </datalist>
-          <div class="form-text" id="subject-help"><?= $canAddSubject
-            ? 'Pick a suggestion or type any subject. A new subject is added for everyone to find.'
-            : 'Pick one of the suggested subjects. Teachers can start groups for new subjects.' ?></div>
+          <div class="form-text" id="subject-help">Pick a suggestion or type any subject. A new subject is added for everyone to find.</div>
           <?= err($errors, 'subject') ?>
         </div>
         <div class="mb-3">
