@@ -81,8 +81,7 @@ class ExploreTemplates
                     ['specialty', 'Specialty', 'text', 'e.g. Cardiology'],
                     ['system', 'Body system', 'text', 'e.g. Cardiovascular'],
                     ['key_points', 'Key points', 'textarea', 'One point per line, shown as a summary box'],
-                    ['visualizer', 'Interactive visual', 'select', 'Shown above the key points', [
-                        '' => 'None',
+                    ['visualizer', 'Interactive visuals', 'checks', 'Tick one or more; each is shown above the key points', [
                         'pk' => 'How long a drug stays in the body (pharmacokinetics)',
                         'dose-response' => 'Dose-response curve (agonist / antagonist)',
                         'adme' => 'Journey of a drug through the body (ADME, step by step)',
@@ -236,6 +235,12 @@ class ExploreTemplates
         $out = [];
         foreach ($tpl['topic_fields'] as $f) {
             [$key, , $kind] = $f;
+            if ($kind === 'checks') {
+                // stored as "a,b" so older single-value topics still read the same
+                $picked = array_intersect(array_keys($f[4]), (array)($input[$key] ?? []));
+                if ($picked) $out[$key] = implode(',', $picked);
+                continue;
+            }
             $v = trim((string)($input[$key] ?? ''));
             if ($kind === 'graph') {
                 $g = self::cleanGraph($v);
