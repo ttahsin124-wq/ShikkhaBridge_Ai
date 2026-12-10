@@ -21,13 +21,7 @@ class GroupController extends Controller
     {
         $this->requireLogin();
         $this->view('groups/form', ['title' => 'Create study group', 'subjects' => Catalog::suggestions((int)Auth::id()),
-            'canAddSubject' => self::canAddSubject(), 'errors' => $this->errors()]);
-    }
-
-    /** Teachers and admins may start a group on any subject; students pick one that already exists. */
-    private static function canAddSubject(): bool
-    {
-        return Auth::hasRole('teacher') || Auth::hasRole('admin');
+            'errors' => $this->errors()]);
     }
 
     public function store(): void
@@ -44,8 +38,7 @@ class GroupController extends Controller
         if (mb_strlen($subjectName) < 2 || mb_strlen($subjectName) > Catalog::SUBJECT_MAX) {
             $errors['subject'] = 'Please enter a subject (2 to ' . Catalog::SUBJECT_MAX . ' characters).';
         } elseif (!$errors) {
-            $subject = Catalog::subjectByName($subjectName, self::canAddSubject());
-            if (!$subject) $errors['subject'] = 'Choose a subject from the list. Ask your teacher to start a group for a new subject.';
+            $subject = Catalog::subjectByName($subjectName, true);   // anyone may start a group on a new subject
         }
         if ($errors) $this->withErrors($errors, $d, '/groups/create');
 
