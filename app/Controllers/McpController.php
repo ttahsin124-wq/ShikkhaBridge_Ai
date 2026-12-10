@@ -307,6 +307,7 @@ class McpController extends Controller
             'assignment_id' => $id, 'course' => $c['title'],
             'status' => 'Saved as a hidden draft. Students cannot see it until the teacher publishes it in ShikkhaBridge.',
             'review_and_publish' => self::link('/teacher/assignments/' . $id . '/edit'),
+            'all_drafts_inbox' => self::link('/teacher/drafts'),
         ];
     }
 
@@ -402,6 +403,7 @@ class McpController extends Controller
             'submission_id' => $submissionId,
             'status' => 'Saved as a draft in the teacher\'s feedback box. The student sees nothing until the teacher edits it and saves the grade.',
             'review_and_grade' => self::link('/teacher/submissions/' . $submissionId),
+            'all_drafts_inbox' => self::link('/teacher/drafts'),
         ];
     }
 
@@ -427,6 +429,7 @@ class McpController extends Controller
             'saved_drafts' => $n,
             'status' => 'Saved as hidden drafts. Students cannot see them until the teacher publishes them on the topic page.',
             'review_and_publish' => self::link('/teacher/topics/' . $topicId . '#questions'),
+            'all_drafts_inbox' => self::link('/teacher/drafts'),
         ];
     }
 
