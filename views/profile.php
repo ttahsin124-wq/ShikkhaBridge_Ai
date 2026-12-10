@@ -119,11 +119,25 @@
 <div class="card mt-4" id="ai-connect"><div class="card-body p-4">
   <h2 class="h5 mb-1">Connect your AI assistant</h2>
   <p class="text-body-secondary mb-3">
-    Let an AI assistant like Claude read your classes and ask it things like
-    <em>"Which students in my BFS course need help, and what are they getting wrong?"</em>
-    It sees only your own courses, every request is recorded below, and it can only create <strong>hidden draft</strong>
-    assignments that you publish yourself. Grades are never changed by the assistant.
+    Ask an AI assistant like Claude about your classes in plain words. It sees only your own courses, and every request is listed below.
+    <strong>It never publishes, grades or contacts anyone:</strong> everything it writes waits for you as a draft.
   </p>
+  <div class="row g-3 mb-3 small">
+    <?php foreach ([
+      ['eye', 'It can read', 'Your courses and topics, class progress (who needs help and why), assignments and submissions.', 'Which students in my BFS course need help, and what are they getting wrong?'],
+      ['edit', 'It can draft (you approve)', 'Assignments (hidden until you publish), feedback on submissions (filled into your feedback box) and quiz questions (marked Draft on the topic page).', 'Write feedback drafts for everyone who submitted the BFS assignment.'],
+      ['check', 'It can record', 'A note on your follow-up log when you tell it what you did for a student. In 14 days Class progress asks whether it helped.', 'I talked to Student 47 after class, note it.'],
+      ['sparkles', 'Ready-made prompts', 'Pick these from your assistant\'s prompt menu: Weekly class review, Prepare my next class, Draft feedback for an assignment.', 'Weekly class review for my Algorithm course.'],
+    ] as [$ic, $h, $what, $ask]): ?>
+      <div class="col-md-6">
+        <div class="border rounded-3 p-3 h-100">
+          <div class="fw-semibold mb-1"><?= icon($ic) ?> <?= e($h) ?></div>
+          <div class="text-body-secondary"><?= e($what) ?></div>
+          <div class="mt-2"><em>"<?= e($ask) ?>"</em></div>
+        </div>
+      </div>
+    <?php endforeach; ?>
+  </div>
   <div class="alert alert-warning py-2 small mb-3">
     The class data your assistant reads (student answers and scores, and names only if you tick the box below) is sent to that AI company. Only connect assistants you trust,
     and remove a connection here the moment you stop using it.
