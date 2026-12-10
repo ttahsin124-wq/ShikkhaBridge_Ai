@@ -22,7 +22,13 @@ function is_https(): bool
 {
     return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
 }
-function asset(string $path): string { return url('assets/' . ltrim($path, '/')); }
+/** Public asset URL with ?v=<modified time>, so browsers fetch a new copy as soon as the file changes. */
+function asset(string $path): string
+{
+    $path = ltrim($path, '/');
+    $mtime = @filemtime(APP_ROOT . '/public/assets/' . $path);
+    return url('assets/' . $path) . ($mtime ? '?v=' . $mtime : '');
+}
 
 function flash(?string $type = null, ?string $msg = null): array
 {
