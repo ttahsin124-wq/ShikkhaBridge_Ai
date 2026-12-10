@@ -41,6 +41,18 @@ foreach ($tpl['sections'] as [$label, $types]) {
         </div>
       </header>
 
+      <?php if (!empty($meta['visualizer'])): ?>
+        <section class="xp-viz" data-visualizer="<?= e($meta['visualizer']) ?>" data-drug="<?= e($meta['pk_drug'] ?? '') ?>" aria-label="Interactive visual">
+          <div class="xp-viz-head">
+            <span class="xp-kicker"><?= icon('play') ?> Interactive visual</span>
+            <span class="xp-viz-status" data-viz-status aria-live="polite"></span>
+          </div>
+          <div class="xp-med-viz" data-viz-stage></div>
+          <div class="xp-viz-controls" data-viz-controls></div>
+          <p class="xp-med-viz-note">Simplified teaching model with approximate values. Not for real dosing decisions.</p>
+        </section>
+      <?php endif; ?>
+
       <?php if ($keyPoints): ?>
         <section class="xp-keypoints" id="key-points">
           <h2>Key points</h2>
