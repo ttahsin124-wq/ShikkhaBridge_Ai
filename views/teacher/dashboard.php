@@ -29,6 +29,9 @@ $hasInsights = $summary['answers'] || $topics || $hardest;
     </p>
   </div>
   <div class="d-flex flex-wrap gap-2 align-self-center">
+    <?php if ($draftCount): ?>
+      <a class="btn btn-outline-primary" href="<?= url('/teacher/drafts') ?>"><?= icon('sparkles') ?> AI drafts <span class="badge text-bg-warning"><?= $draftCount ?></span></a>
+    <?php endif; ?>
     <?php if ($nextStep !== null): ?>
       <a class="btn btn-primary" href="<?= url($steps[$nextStep][3]) ?>"><?= e($steps[$nextStep][4]) ?> <?= icon('arrow-right') ?></a>
     <?php else: ?>
