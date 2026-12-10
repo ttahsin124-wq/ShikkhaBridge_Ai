@@ -211,6 +211,21 @@
     });
   }
 
+  // Copy buttons: <button data-copy="#selector"> copies that element's text (join codes, code samples, AI connection links)
+  document.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-copy]');
+    const src = btn && document.querySelector(btn.dataset.copy);
+    if (!src) return;
+    const html = btn.dataset.html ?? (btn.dataset.html = btn.innerHTML);
+    try {
+      await navigator.clipboard.writeText(src.textContent.trim());
+      btn.textContent = '✓ Copied';
+    } catch (err) {
+      btn.textContent = 'Select and copy';   // clipboard needs https or localhost
+    }
+    setTimeout(() => { btn.innerHTML = html; }, 1600);
+  });
+
   // =================== Interface: motion and micro-interactions ===================
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
