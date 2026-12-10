@@ -484,3 +484,17 @@
 @media (prefers-reduced-motion: reduce) { .xp-med-viz .adme-pill { transition: none; } }
 .xp-med-viz ~ .xp-viz-controls .form-select { min-width: 8.5rem; }
 .xp-med-viz .adme-node text { paint-order: stroke; stroke: #0d1324; stroke-width: 6px; stroke-linejoin: round; }
+/* body map */
+.xp-med-viz .body-map { display: grid; grid-template-columns: minmax(180px, 260px) 1fr; gap: 1rem; align-items: start; }
+.xp-med-viz .body-outline { fill: rgba(148, 172, 230, .07); stroke: rgba(148, 172, 230, .28); stroke-width: 1.5; }
+.xp-med-viz .body-organ { fill: rgba(var(--xp-accent-rgb), .22); stroke: rgba(var(--xp-accent-rgb), .7); stroke-width: 1.5; cursor: pointer; transition: fill .2s; }
+.xp-med-viz .body-organ:hover, .xp-med-viz .body-organ:focus-visible { fill: rgba(var(--xp-accent-rgb), .45); outline: none; }
+.xp-med-viz .body-organ.is-on { fill: #fbbf24; stroke: #fde68a; }
+.xp-med-viz .body-panel h3 { font-size: 1.05rem; color: #fff; margin: .25rem 0 .6rem; }
+.xp-med-viz .body-drug { padding: .65rem .8rem; border-radius: 10px; background: rgba(var(--xp-accent-rgb), .08); border: 1px solid rgba(148, 172, 230, .14); margin-bottom: .55rem; }
+.xp-med-viz .body-drug h4 { font-size: .95rem; color: var(--xp-accent); margin: 0 0 .3rem; }
+.xp-med-viz .body-drug p { margin: 0 0 .2rem; font-size: .86rem; line-height: 1.5; color: #c9d4f5; }
+.xp-med-viz .body-drug b { color: #fff; font-weight: 600; }
+.body-organs { display: flex; flex-wrap: wrap; gap: .35rem; }
+.body-organs .btn.active { background: var(--xp-accent); border-color: var(--xp-accent); color: #0b1020; }
+@media (max-width: 640px) { .xp-med-viz .body-map { grid-template-columns: 1fr; } .xp-med-viz .body-svg { max-width: 220px; margin: 0 auto; } }
