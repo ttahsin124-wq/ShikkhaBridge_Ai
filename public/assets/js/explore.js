@@ -124,20 +124,6 @@
     });
   });
 
-  // ---------- Copy buttons ----------
-  document.addEventListener('click', async e => {
-    const btn = e.target.closest('[data-copy]');
-    if (!btn) return;
-    const src = document.querySelector(btn.dataset.copy);
-    if (!src) return;
-    try {
-      await navigator.clipboard.writeText(src.textContent);
-      toast('Copied to clipboard.');
-    } catch (err) {
-      toast('Copy is blocked in this browser. Select the text instead.', 'error');
-    }
-  });
-
   // ---------- Material form: show fields that apply to the chosen type ----------
   document.querySelectorAll('[data-material-form]').forEach(form => {
     const sel = form.querySelector('[data-material-type]');
