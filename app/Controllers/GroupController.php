@@ -62,6 +62,7 @@ class GroupController extends Controller
             'isMember' => $isMember,
             'members' => Group::members($id, 'approved'),
             'pending' => $isOwner ? Group::members($id, 'pending') : [],
+            'addable' => self::canAddMembers($g) ? Group::addableStudents($id, (int)Auth::id()) : [],
             'messages' => $isMember ? Group::lastMessages($id) : [],
         ]);
     }
@@ -86,6 +87,25 @@ class GroupController extends Controller
         $g = Group::find($id) ?? $this->abort(404);
         if ((int)$g['owner_id'] !== Auth::id()) $this->abort(403);
         if (Group::approve($mid, $g)) flash('success', 'Member approved.');
+        else flash('warning', 'The group is full (' . $g['max_members'] . ' members).');
+        $this->redirect("/groups/$id");
+    }
+
+    /** A teacher who owns the group can add students from their own courses. */
+    private static function canAddMembers(array $g): bool
+    {
+        return (int)$g['owner_id'] === Auth::id() && Auth::hasRole('teacher');
+    }
+
+    public function addMember(int $id): void
+    {
+        $this->requireLogin();
+        $g = Group::find($id) ?? $this->abort(404);
+        if (!self::canAddMembers($g)) $this->abort(403);
+        $uid = (int)($_POST['user_id'] ?? 0);
+        $ok = in_array($uid, array_map('intval', array_column(Group::addableStudents($id, (int)Auth::id()), 'id')), true);
+        if (!$ok) flash('warning', 'Choose a student from your courses.');
+        elseif (Group::addMember($g, $uid)) flash('success', 'Student added to the group.');
         else flash('warning', 'The group is full (' . $g['max_members'] . ' members).');
         $this->redirect("/groups/$id");
     }
