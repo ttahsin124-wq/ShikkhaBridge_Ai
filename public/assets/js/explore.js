@@ -1086,6 +1086,112 @@
     show();
   }
 
+  // ---------- Body map: click an organ to see which common drugs act there, what they do and how ----------
+  // Shapes are simple drawn outlines (viewBox 300 x 500), not anatomy art. Drug notes are short teaching summaries.
+  const BODY_ORGANS = {
+    brain: { name: 'Brain & nerves', shape: ['ellipse', { cx: 150, cy: 52, rx: 30, ry: 24 }], drugs: [
+      ['Paracetamol', 'Pain and fever relief', 'Lowers prostaglandin making in the brain, which turns down pain signals and resets the fever "thermostat".', 'Too much damages the liver: never more than the daily maximum.'],
+      ['Diazepam', 'Calms anxiety, stops seizures', 'Makes the brain\'s own calming messenger (GABA) work harder at its receptors, so nerve cells fire less.', 'Drowsiness; can be habit-forming.'],
+      ['Sertraline', 'Treats depression', 'Blocks serotonin from being taken back into nerve endings, so more serotonin stays between nerve cells.', 'Takes 2 to 4 weeks to help; do not stop suddenly.'],
+    ] },
+    lungs: { name: 'Lungs & airways', shape: ['path', { d: 'M112 128 q-26 18 -24 70 q2 26 26 24 q16 -2 16 -24 v-62 q0 -14 -18 -8z M188 128 q26 18 24 70 q-2 26 -26 24 q-16 -2 -16 -24 v-62 q0 -14 18 -8z' }], drugs: [
+      ['Salbutamol (inhaler)', 'Quick relief of asthma attacks', 'Stimulates β2 receptors on airway muscle, which relaxes it and opens the airways within minutes.', 'Shaky hands and a fast heartbeat.'],
+      ['Budesonide (inhaler)', 'Prevents asthma attacks', 'A steroid that calms the swelling (inflammation) inside the airways when used every day.', 'Rinse the mouth after use to avoid thrush.'],
+      ['Montelukast', 'Asthma and allergy control', 'Blocks leukotriene receptors, so the airways tighten and swell less.', 'Rarely mood or sleep changes.'],
+    ] },
+    heart: { name: 'Heart & blood vessels', shape: ['path', { d: 'M150 205 q-24 -14 -24 -30 q0 -14 13 -14 q8 0 11 8 q3 -8 11 -8 q13 0 13 14 q0 16 -24 30z' }], drugs: [
+      ['Amlodipine', 'Lowers blood pressure', 'Blocks calcium channels in the muscle of artery walls, so the arteries relax and widen.', 'Ankle swelling, headache.'],
+      ['Atenolol', 'Lowers blood pressure, slows the heart', 'Blocks β1 receptors in the heart, so it beats slower and less forcefully.', 'Tiredness, cold hands; do not stop suddenly.'],
+      ['Losartan', 'Lowers blood pressure, protects kidneys', 'Blocks the receptor for angiotensin II, a hormone that squeezes blood vessels.', 'Dizziness; not in pregnancy.'],
+    ] },
+    liver: { name: 'Liver', shape: ['path', { d: 'M96 228 q40 -16 84 -4 q-6 30 -44 34 q-36 2 -40 -30z' }], drugs: [
+      ['Atorvastatin', 'Lowers cholesterol', 'Blocks HMG-CoA reductase, the liver enzyme that makes cholesterol, so the liver pulls more LDL out of the blood.', 'Muscle pain: report it.'],
+      ['Metformin', 'Type 2 diabetes', 'Mainly stops the liver from releasing too much glucose into the blood, and helps muscles use insulin.', 'Stomach upset at first; take with food.'],
+    ] },
+    stomach: { name: 'Stomach', shape: ['path', { d: 'M184 226 q24 -4 26 22 q2 26 -26 34 q-20 4 -24 -10 q14 -4 16 -18 q2 -14 8 -28z' }], drugs: [
+      ['Omeprazole', 'Ulcers, acidity, reflux', 'Switches off the proton pumps in the stomach lining that release acid.', 'Best taken 30 minutes before breakfast.'],
+      ['Famotidine', 'Acidity and ulcers', 'Blocks H2 (histamine) receptors on acid-making cells, so they make less acid.', 'Usually mild; headache.'],
+      ['Antacid', 'Quick heartburn relief', 'A base that neutralises the acid already in the stomach.', 'Short-lasting; can affect how other drugs are absorbed.'],
+    ] },
+    pancreas: { name: 'Pancreas (blood sugar)', shape: ['ellipse', { cx: 160, cy: 290, rx: 30, ry: 8 }], drugs: [
+      ['Insulin', 'Diabetes', 'Replaces the hormone the pancreas cannot make enough of; it lets cells take glucose out of the blood.', 'Low blood sugar: shaking, sweating. Keep sugar handy.'],
+      ['Gliclazide', 'Type 2 diabetes', 'Makes the pancreas\'s beta cells release more of their own insulin.', 'Low blood sugar if meals are skipped.'],
+    ] },
+    kidneys: { name: 'Kidneys', shape: ['path', { d: 'M112 300 q-16 0 -16 20 q0 20 16 20 q8 0 8 -8 q-6 -12 0 -24 q0 -8 -8 -8z M188 300 q16 0 16 20 q0 20 -16 20 q-8 0 -8 -8 q6 -12 0 -24 q0 -8 8 -8z' }], drugs: [
+      ['Furosemide', 'Removes extra fluid (swelling, heart failure)', 'Blocks a salt pump (NKCC2) in the loop of Henle, so more salt and water leave as urine.', 'Low potassium, dehydration.'],
+      ['Hydrochlorothiazide', 'Lowers blood pressure', 'Blocks a salt channel in the distal tubule, so the body loses a little more salt and water.', 'Low potassium; more urine in the first days.'],
+    ] },
+    gut: { name: 'Intestines', shape: ['path', { d: 'M114 350 h72 q14 0 14 14 v30 q0 14 -14 14 h-72 q-14 0 -14 -14 v-30 q0 -14 14 -14z' }], drugs: [
+      ['ORS (oral rehydration salts)', 'Diarrhoea, dehydration', 'Glucose carries sodium, and water follows, through a transporter in the gut wall that still works during diarrhoea.', 'Mix with the exact amount of clean water.'],
+      ['Loperamide', 'Short-term diarrhoea in adults', 'Acts on opioid receptors in the gut wall to slow down how fast the bowel moves.', 'Not for bloody diarrhoea or young children.'],
+      ['Metronidazole', 'Amoebic dysentery, some gut infections', 'Enters the microbe and damages its DNA, killing it.', 'Metallic taste; no alcohol.'],
+    ] },
+    joints: { name: 'Joints & muscles', shape: ['path', { d: 'M122 452 a10 10 0 1 0 0.1 0z M178 452 a10 10 0 1 0 0.1 0z' }], drugs: [
+      ['Ibuprofen', 'Pain, swelling, fever', 'Blocks COX enzymes, so the body makes fewer prostaglandins, the messengers of pain and swelling.', 'Take with food; can irritate the stomach.'],
+      ['Diclofenac gel', 'Local joint and muscle pain', 'The same COX-blocking effect, applied on the skin over the sore spot.', 'Do not use on broken skin.'],
+    ] },
+  };
+
+  function buildBodyMapViz(root) {
+    const stage = root.querySelector('[data-viz-stage]');
+    const controls = root.querySelector('[data-viz-controls]');
+    const status = root.querySelector('[data-viz-status]');
+    const svg = svgEl('svg', { viewBox: '0 0 300 500', class: 'body-svg', role: 'group', 'aria-label': 'Body map' });
+    // simple outline: head, neck, torso, arms, legs
+    svg.append(svgEl('path', { class: 'body-outline', d:
+      'M150 16 a38 40 0 1 1 -0.1 0z M136 92 h28 v14 h-28z ' +
+      'M92 110 q58 -14 116 0 q10 4 10 18 l2 230 q0 18 -18 22 h-108 q-18 -4 -18 -22 l2 -230 q0 -14 10 -18z ' +
+      'M90 116 q-22 6 -26 30 l-12 140 q-2 12 10 12 q10 0 12 -12 l12 -120z M210 116 q22 6 26 30 l12 140 q2 12 -10 12 q-10 0 -12 -12 l-12 -120z ' +
+      'M108 382 h38 l-4 108 h-26z M154 382 h38 l-8 108 h-26z' }));
+    const list = document.createElement('div');
+    list.className = 'body-organs';
+    const panel = document.createElement('div');
+    panel.className = 'body-panel';
+    panel.setAttribute('aria-live', 'polite');
+    const parts = {};
+
+    for (const [key, o] of Object.entries(BODY_ORGANS)) {
+      const shape = svgEl(o.shape[0], { ...o.shape[1], class: 'body-organ', tabindex: 0, role: 'button', 'aria-label': o.name });
+      shape.append(svgEl('title', {}, o.name));
+      shape.addEventListener('click', () => select(key));
+      shape.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(key); } });
+      svg.append(shape);
+      const b = button(o.name, 'btn btn-sm btn-outline-secondary');
+      b.addEventListener('click', () => select(key));
+      list.append(b);
+      parts[key] = [shape, b];
+    }
+
+    function select(key) {
+      const o = BODY_ORGANS[key];
+      for (const [k, [shape, b]] of Object.entries(parts)) {
+        shape.classList.toggle('is-on', k === key);
+        b.classList.toggle('active', k === key);
+        b.setAttribute('aria-pressed', k === key ? 'true' : 'false');
+      }
+      panel.replaceChildren(Object.assign(document.createElement('h3'), { textContent: o.name }));
+      for (const [drug, use, how, care] of o.drugs) {
+        const card = document.createElement('article');
+        card.className = 'body-drug';
+        const row = (label, text) => {
+          const p = document.createElement('p');
+          p.append(Object.assign(document.createElement('b'), { textContent: label + ' ' }), text);
+          return p;
+        };
+        card.append(Object.assign(document.createElement('h4'), { textContent: drug }), row('What it does:', use), row('How it works:', how), row('Take care:', care));
+        panel.append(card);
+      }
+      status.textContent = `${o.name}: ${o.drugs.length} common drugs act here. Click another organ to compare.`;
+    }
+
+    const wrap = document.createElement('div');
+    wrap.className = 'body-map';
+    wrap.append(svg, panel);
+    stage.replaceChildren(wrap);
+    controls.append(list);
+    select('heart');
+  }
+
   document.querySelectorAll('[data-visualizer]').forEach(root => {
     const key = root.dataset.visualizer;
     if (ALGOS[key]) buildArrayViz(root, key);
@@ -1094,6 +1200,7 @@
     else if (key === 'pk') buildPkViz(root);
     else if (key === 'dose-response') buildDoseResponseViz(root);
     else if (key === 'adme') buildAdmeViz(root);
+    else if (key === 'body-map') buildBodyMapViz(root);
     else root.hidden = true;
   });
 })();
