@@ -15,7 +15,7 @@
       <form data-ai-form action="<?= url('/api/ai/explain') ?>" data-target="#explain-out" novalidate>
         <div class="mb-3">
           <label class="form-label" for="explain-topic">What do you want to understand?</label>
-          <textarea class="form-control" id="explain-topic" name="topic" rows="3" maxlength="1000" required placeholder="e.g. What is Newton's second law?"></textarea>
+          <textarea class="form-control" id="explain-topic" name="topic" rows="3" maxlength="1000" required placeholder="Ask about any subject, e.g. What is Newton's second law? How does supply and demand set a price?"></textarea>
         </div>
         <button class="btn btn-primary" type="submit">
           <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
@@ -31,8 +31,9 @@
       <form data-ai-form action="<?= url('/api/ai/practice') ?>" data-target="#practice-out" novalidate>
         <div class="mb-3">
           <label class="form-label" for="practice-topic">Topic</label>
-          <input class="form-control" id="practice-topic" name="topic" maxlength="1000" required list="topic-list" placeholder="e.g. Algebra">
+          <input class="form-control" id="practice-topic" name="topic" maxlength="1000" required list="topic-list" placeholder="Any subject or topic, e.g. Algebra, Pharmacology, Marketing">
           <datalist id="topic-list">
+            <?php foreach ($subjects as $s): ?><option value="<?= e($s['name']) ?>"><?php endforeach; ?>
             <?php foreach ($topics as $t): ?><option value="<?= e($t['subject_name'] . ': ' . $t['name']) ?>"><?php endforeach; ?>
           </datalist>
         </div>
