@@ -170,7 +170,7 @@ class Assignment
                previous_grade = grade, previous_feedback = feedback, previous_submitted_at = submitted_at, attempt = 2,
                body = ?, file_stored = COALESCE(?, file_stored), file_name = COALESCE(?, file_name),
                file_size = COALESCE(?, file_size), file_mime = COALESCE(?, file_mime), submitted_at = ?,
-               grade = NULL, rubric_scores = NULL, feedback = NULL, graded_by = NULL, graded_at = NULL, graded_source = NULL,
+               grade = NULL, rubric_scores = NULL, feedback = NULL, feedback_draft = NULL, graded_by = NULL, graded_at = NULL, graded_source = NULL,
                ai_status = 'none', ai_grade = NULL, ai_scores = NULL, ai_report = NULL, ai_graded_at = NULL,
                review_requested_at = NULL, review_note = NULL
              WHERE id = ? AND attempt = 1",
@@ -182,10 +182,16 @@ class Assignment
     public static function grade(int $submissionId, int $teacherId, int $grade, array $scores, string $feedback): void
     {
         Database::execute(
-            "UPDATE assignment_submissions SET grade = ?, rubric_scores = ?, feedback = ?, graded_by = ?, graded_at = ?, graded_source = 'teacher',
+            "UPDATE assignment_submissions SET grade = ?, rubric_scores = ?, feedback = ?, feedback_draft = NULL, graded_by = ?, graded_at = ?, graded_source = 'teacher',
                review_requested_at = NULL, review_note = NULL WHERE id = ?",
             [$grade, $scores ? json_encode(array_values($scores)) : null, $feedback !== '' ? $feedback : null, $teacherId, date('Y-m-d H:i:s'), $submissionId]
         );
+    }
+
+    /** Feedback written by the teacher's AI assistant: only fills the teacher's feedback box, never shown to the student. */
+    public static function saveFeedbackDraft(int $submissionId, string $text): void
+    {
+        Database::execute('UPDATE assignment_submissions SET feedback_draft = ? WHERE id = ?', [$text, $submissionId]);
     }
 
     private static function decode(array $s): array
