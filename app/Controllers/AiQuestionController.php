@@ -97,7 +97,7 @@ class AiQuestionController extends Controller
         $this->topicGuard($id);
         $n = TopicQuestion::publishDrafts($id);
         flash('success', $n . ' question' . ($n === 1 ? '' : 's') . ' published. Students see them under "Check yourself".');
-        $this->redirect("/teacher/topics/$id#questions");
+        $this->redirectBack("/teacher/topics/$id#questions");
     }
 
     public function deleteTopicQuestion(int $id): void
@@ -107,7 +107,7 @@ class AiQuestionController extends Controller
         $this->topicGuard((int)$q['topic_id']);
         TopicQuestion::delete($id);
         if ($this->isAjax()) $this->json(['ok' => true, 'message' => 'Question deleted.']);
-        $this->redirect('/teacher/topics/' . (int)$q['topic_id'] . '#questions');
+        $this->redirectBack('/teacher/topics/' . (int)$q['topic_id'] . '#questions');
     }
 
     // ---------------- question bank (practice quizzes) ----------------
