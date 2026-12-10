@@ -118,6 +118,10 @@ class ExploreTemplates
                 'topic_fields' => [
                     ['area', 'Functional area', 'text', 'e.g. Marketing, Finance, Operations'],
                     ['key_points', 'Key concepts', 'textarea', 'One concept per line'],
+                    ['visualizer', 'Interactive visuals', 'checks', 'Tick one or more; each is shown above the key concepts', [
+                        'break-even' => 'Break-even chart (fixed costs, price, variable cost)',
+                        'supply-demand' => 'Supply and demand (shifts, price ceiling and floor)',
+                    ]],
                 ],
                 'sections' => [
                     ['Cases', ['case']],
@@ -142,6 +146,9 @@ class ExploreTemplates
                 'topic_fields' => [
                     ['tags', 'Tags', 'text', 'Comma separated'],
                     ['key_points', 'Key points', 'textarea', 'One point per line'],
+                    ['visualizer', 'Interactive visuals', 'checks', 'Tick one or more; each is shown above the key points', [
+                        'circuit' => "Ohm's law circuit (one resistor, series, parallel)",
+                    ]],
                 ],
                 'sections' => [
                     ['Lessons & readings', ['lesson', 'article']],
