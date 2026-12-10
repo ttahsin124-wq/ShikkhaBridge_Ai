@@ -5,11 +5,9 @@ class HomeController extends Controller
     {
         // real numbers from the database, chosen so a fresh install never shows "0"
         $stats = [
-            'questions' => (int)Database::value('SELECT COUNT(*) FROM questions'),
-            'topics' => (int)Database::value('SELECT COUNT(*) FROM topics'),
-            'subjects' => (int)Database::value('SELECT COUNT(*) FROM subjects'),
+            'departments' => (int)Database::value('SELECT COUNT(*) FROM disciplines'),
         ];
-        $this->view('home', ['title' => 'AI-powered personalised learning', 'shell' => 'landing', 'stats' => $stats]);
+        $this->view('home', ['title' => 'Learn at your level', 'shell' => 'landing', 'stats' => $stats]);
     }
 
     public function privacy(): void
