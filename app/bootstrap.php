@@ -25,7 +25,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 // ---- session ----
-$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+$https = is_https();
 ini_set('session.use_strict_mode', '1');     // refuse session ids the server did not create
 ini_set('session.use_only_cookies', '1');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => $https]);
