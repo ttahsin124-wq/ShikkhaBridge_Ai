@@ -147,6 +147,7 @@ $router->post('/teacher/materials/{id}/toggle', [CourseContentController::class,
 $router->post('/api/teacher/topics/{id}/questions/generate', [AiQuestionController::class, 'generateForTopic']);
 $router->post('/teacher/topics/{id}/questions', [AiQuestionController::class, 'saveForTopic']);
 $router->post('/teacher/topic-questions/{id}/delete', [AiQuestionController::class, 'deleteTopicQuestion']);
+$router->post('/teacher/topics/{id}/questions/publish', [AiQuestionController::class, 'publishTopicDrafts']);
 $router->post('/api/teacher/questions/generate', [AiQuestionController::class, 'generateForBank']);
 $router->post('/teacher/questions/bulk', [AiQuestionController::class, 'saveToBank']);
 
