@@ -215,7 +215,7 @@
 }
 
 /* ---------- 5. Algorithm lab (CSE / SWE) ---------- */
-.xp-algorithm { --xp-term: #0b1020; }
+.xp-algorithm, .xp-medical { --xp-term: #0b1020; }
 .xp-prompt { font-family: var(--xp-mono); font-size: .85rem; color: var(--xp-accent); display: flex; align-items: center; gap: .1rem; }
 .xp-prompt span { color: var(--sb-muted); margin-right: .4rem; }
 .xp-caret { display: inline-block; width: .55em; height: 1.1em; background: var(--xp-accent); margin-left: .25rem; animation: xp-blink 1.1s steps(1) infinite; }
@@ -453,3 +453,34 @@
 .xp-ge-canvas.is-deleting .xp-g-edge:hover, .xp-ge-canvas.is-deleting .xp-g-node:hover circle { stroke: #f43f5e; }
 .xp-ge-help { padding: .5rem .8rem; font-size: .8rem; color: #9aa8d6; border-top: 1px solid rgba(148, 172, 230, .12); }
 [data-graph-field][hidden] { display: none; }
+
+/* ---------- Medical visuals (pharmacokinetics, dose-response, ADME) ---------- */
+.xp-med-viz { border-radius: 12px; background: rgba(255, 255, 255, .02); border: 1px solid rgba(148, 172, 230, .14); padding: .5rem; }
+.xp-med-viz svg { display: block; width: 100%; height: auto; font-family: var(--sb-font); }
+.xp-med-viz-note { margin: .6rem 0 0; font-size: .74rem; color: #7f8bb3; }
+.xp-med-viz .viz-grid { stroke: rgba(148, 172, 230, .14); }
+.xp-med-viz .viz-grid.is-mid { stroke-dasharray: 4 4; stroke: rgba(148, 172, 230, .35); }
+.xp-med-viz .viz-tick { fill: #7f8bb3; font-size: 11px; }
+.xp-med-viz .viz-label { fill: #c9d4f5; font-size: 12px; }
+.xp-med-viz .viz-label.is-ok { fill: #6ee7b7; }
+.xp-med-viz .viz-label.is-warn { fill: #fca5a5; }
+.xp-med-viz .viz-curve { fill: none; stroke: var(--xp-accent); stroke-width: 2.6; stroke-linejoin: round; }
+.xp-med-viz .viz-curve.is-partial { stroke: #c4b5fd; }
+.xp-med-viz .viz-curve.is-ant { stroke: #fbbf24; stroke-dasharray: 7 5; }
+.xp-med-viz .viz-marker { stroke: var(--xp-accent); stroke-dasharray: 3 4; }
+.xp-med-viz .pk-zone-ok { fill: rgba(16, 185, 129, .14); }
+.xp-med-viz .pk-zone-high { fill: rgba(244, 63, 94, .1); }
+.xp-med-viz .pk-dose { fill: var(--xp-accent); }
+.xp-med-viz .pk-dose.is-missed { fill: none; stroke: #fbbf24; stroke-width: 1.5; }
+.xp-med-viz .adme-node circle { fill: #111a33; stroke: rgba(148, 172, 230, .3); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.xp-med-viz .adme-node.is-seen circle { stroke: rgba(var(--xp-accent-rgb), .6); }
+.xp-med-viz .adme-node.is-now circle { fill: rgba(var(--xp-accent-rgb), .25); stroke: var(--xp-accent); }
+.xp-med-viz .adme-edge { stroke: var(--xp-accent); stroke-width: 2; stroke-dasharray: 6 5; opacity: .7; }
+.xp-med-viz .adme-pill { fill: #fbbf24; stroke: #0b1020; stroke-width: 2; transition: transform .8s var(--sb-ease, ease); }
+.adme-phases { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem .25rem; }
+.adme-phases span { font-size: .78rem; padding: .2rem .6rem; border-radius: 999px; color: #9aa8d6; border: 1px solid rgba(148, 172, 230, .2); }
+.adme-phases span.is-on { color: #0b1020; background: var(--xp-accent); border-color: var(--xp-accent); }
+.adme-card { margin: .25rem; padding: .7rem .9rem; border-radius: 10px; background: rgba(var(--xp-accent-rgb), .08); color: #dbe4ff; font-size: .92rem; line-height: 1.55; min-height: 4.2em; }
+@media (prefers-reduced-motion: reduce) { .xp-med-viz .adme-pill { transition: none; } }
+.xp-med-viz ~ .xp-viz-controls .form-select { min-width: 8.5rem; }
+.xp-med-viz .adme-node text { paint-order: stroke; stroke: #0d1324; stroke-width: 6px; stroke-linejoin: round; }
