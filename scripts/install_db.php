@@ -42,6 +42,16 @@ if (!Database::one("SHOW TABLES LIKE 'users'")) {
     echo 'Adding starter data: ' . run_sql_file(APP_ROOT . '/sql/seed.sql') . " statements\n";
 } else {
     echo "Tables already exist; nothing to create.\n";
+    // columns added after the first Railway deploy (MySQL has no ADD COLUMN IF NOT EXISTS)
+    $added = [
+        ['assignment_submissions', 'feedback_draft', 'ALTER TABLE assignment_submissions ADD COLUMN feedback_draft TEXT NULL AFTER feedback'],
+    ];
+    foreach ($added as [$table, $column, $sql]) {
+        if (!Database::value('SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', [$table, $column])) {
+            Database::pdo()->exec($sql);
+            echo "Added column $table.$column\n";
+        }
+    }
 }
 
 $email = trim((string)getenv('ADMIN_EMAIL'));
