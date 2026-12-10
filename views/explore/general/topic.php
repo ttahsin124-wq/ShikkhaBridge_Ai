@@ -45,6 +45,18 @@ $kpTitle = $tpl['key'] === 'business' ? 'Key concepts' : 'Key points';
         </div>
       </header>
 
+      <?php foreach (array_filter(explode(',', $meta['visualizer'] ?? '')) as $viz): ?>
+        <section class="xp-viz" data-visualizer="<?= e($viz) ?>" aria-label="Interactive visual">
+          <div class="xp-viz-head">
+            <span class="xp-kicker"><?= icon('play') ?> Interactive visual</span>
+            <span class="xp-viz-status" data-viz-status aria-live="polite"></span>
+          </div>
+          <div class="xp-med-viz" data-viz-stage></div>
+          <div class="xp-viz-controls" data-viz-controls></div>
+          <p class="xp-med-viz-note">Simplified teaching model. Move the sliders to see how each value changes the result.</p>
+        </section>
+      <?php endforeach; ?>
+
       <?php if ($keyPoints): ?>
         <section class="xp-keypoints"><h2><?= e($kpTitle) ?></h2><ul><?php foreach ($keyPoints as $kp): ?><li><?= e($kp) ?></li><?php endforeach; ?></ul></section>
       <?php endif; ?>
