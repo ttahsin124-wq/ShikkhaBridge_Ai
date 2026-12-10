@@ -3,6 +3,8 @@
 A web platform where students get an AI tutor (Bangla or English), quizzes that find weak topics, study groups and teacher resources, split into a **student portal**, a **teacher portal** and an **admin portal**.
 Built with PHP 8.1+ (OOP, mini MVC), MySQL, Bootstrap 5, vanilla JavaScript (Fetch) and Chart.js.
 
+**Live site:** https://shikkhabridgeai-production.up.railway.app
+
 **Deploying online (Railway):** see [docs/DEPLOY_RAILWAY.md](docs/DEPLOY_RAILWAY.md) for the steps and every environment variable.
 
 ## Setup (XAMPP / any PHP + MySQL server)
