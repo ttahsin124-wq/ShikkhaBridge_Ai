@@ -81,6 +81,18 @@ class ExploreTemplates
                     ['specialty', 'Specialty', 'text', 'e.g. Cardiology'],
                     ['system', 'Body system', 'text', 'e.g. Cardiovascular'],
                     ['key_points', 'Key points', 'textarea', 'One point per line, shown as a summary box'],
+                    ['visualizer', 'Interactive visual', 'select', 'Shown above the key points', [
+                        '' => 'None',
+                        'pk' => 'How long a drug stays in the body (pharmacokinetics)',
+                        'dose-response' => 'Dose-response curve (agonist / antagonist)',
+                        'adme' => 'Journey of a drug through the body (ADME, step by step)',
+                    ]],
+                    ['pk_drug', 'Drug for the pharmacokinetics visual', 'select', 'Starting values; students can change them with sliders', [
+                        '' => 'A typical drug',
+                        'paracetamol' => 'Paracetamol',
+                        'amoxicillin' => 'Amoxicillin',
+                        'theophylline' => 'Theophylline (narrow range)',
+                    ]],
                 ],
                 'sections' => [
                     ['Clinical reference', ['reference', 'lesson']],
