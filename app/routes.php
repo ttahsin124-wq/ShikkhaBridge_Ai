@@ -90,6 +90,7 @@ $router->post('/student/courses/{id}/leave', [CourseController::class, 'leave'])
 
 // ---------- Teacher portal ----------
 $router->get('/teacher', [TeacherController::class, 'dashboard']);
+$router->get('/teacher/drafts', [TeacherController::class, 'drafts']);
 $router->get('/teacher/resources', [TeacherController::class, 'resources']);
 $router->get('/teacher/resources/create', [ResourceController::class, 'create']);
 $router->post('/teacher/resources', [ResourceController::class, 'store']);
