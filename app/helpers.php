@@ -16,6 +16,12 @@ function base_path(): string
     return rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
 }
 function url(string $path = ''): string { return base_path() . '/' . ltrim($path, '/'); }
+
+/** True on HTTPS, also behind a proxy (e.g. Railway) that ends TLS and says so in X-Forwarded-Proto. */
+function is_https(): bool
+{
+    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+}
 function asset(string $path): string { return url('assets/' . ltrim($path, '/')); }
 
 function flash(?string $type = null, ?string $msg = null): array
