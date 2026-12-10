@@ -5,7 +5,12 @@ class Router
 
     public function add(string $method, string $pattern, array $handler): void
     {
-        $regex = preg_replace(['#\{token\}#', '#\{[a-z0-9]+\}#i'], ['([a-f0-9]{64})', '(\d+)'], $pattern);
+        // one pass, so the {64} inside a replacement is not itself turned into a number placeholder
+        $regex = preg_replace_callback('#\{([a-z0-9]+)\}#i', fn($m) => match ($m[1]) {
+            'token' => '([a-f0-9]{64})',
+            'mcpkey' => '(sbmcp_[a-f0-9]{48})',
+            default => '(\d+)',
+        }, $pattern);
         $this->routes[] = [$method, '#^' . $regex . '$#', $handler];
     }
 
@@ -22,8 +27,9 @@ class Router
 
         foreach ($this->routes as [$m, $regex, $handler]) {
             if ($m === $method && preg_match($regex, $path, $matches)) {
-                // /mcp is called by AI clients with a bearer token and no cookies, so CSRF does not apply
-                if ($method === 'POST' && $path !== '/mcp' && !Csrf::verify()) {
+                // /mcp is called by AI clients with a bearer token (or a key in the URL) and no cookies, so CSRF does not apply
+                $isMcp = $path === '/mcp' || str_starts_with($path, '/mcp/k/');
+                if ($method === 'POST' && !$isMcp && !Csrf::verify()) {
                     (new ErrorController())->show(419);
                     return;
                 }
