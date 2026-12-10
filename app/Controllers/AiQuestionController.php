@@ -91,6 +91,15 @@ class AiQuestionController extends Controller
         $this->json(['ok' => true, 'saved' => $n]);
     }
 
+    /** Drafts from the teacher's AI assistant (MCP draft_questions) become visible to students. */
+    public function publishTopicDrafts(int $id): void
+    {
+        $this->topicGuard($id);
+        $n = TopicQuestion::publishDrafts($id);
+        flash('success', $n . ' question' . ($n === 1 ? '' : 's') . ' published. Students see them under "Check yourself".');
+        $this->redirect("/teacher/topics/$id#questions");
+    }
+
     public function deleteTopicQuestion(int $id): void
     {
         $q = TopicQuestion::find($id);
