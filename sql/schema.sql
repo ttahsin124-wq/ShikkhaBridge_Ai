@@ -357,6 +357,7 @@ CREATE TABLE assignment_submissions (
   grade SMALLINT UNSIGNED NULL,
   rubric_scores TEXT NULL,
   feedback TEXT NULL,
+  feedback_draft TEXT NULL,
   graded_by INT UNSIGNED NULL,
   graded_at DATETIME NULL,
   ai_status ENUM('none','graded','failed','skipped') NOT NULL DEFAULT 'none',
