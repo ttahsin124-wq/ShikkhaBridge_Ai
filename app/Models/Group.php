@@ -81,17 +81,42 @@ class Group
     /** Owner approves a request. Seat limit rule: cannot exceed max_members. */
     public static function approve(int $membershipId, array $group): bool
     {
+        return self::withSeat($group, fn() => Database::execute(
+            'UPDATE group_members SET status="approved" WHERE id=? AND group_id=? AND status="pending"', [$membershipId, $group['id']]));
+    }
+
+    /** Teacher adds a student straight in (also approves a pending or declined request). Same seat limit. */
+    public static function addMember(array $group, int $userId): bool
+    {
+        return self::withSeat($group, fn() => Database::execute(
+            'INSERT INTO group_members (group_id, user_id, status) VALUES (?,?,"approved") ON DUPLICATE KEY UPDATE status="approved"', [$group['id'], $userId]));
+    }
+
+    /** Students in the teacher's courses who are not members of the group yet. */
+    public static function addableStudents(int $groupId, int $teacherId): array
+    {
+        return Database::all(
+            'SELECT DISTINCT u.id, u.name, u.email FROM course_enrollments e
+             JOIN courses c ON c.id = e.course_id AND c.teacher_id = ?
+             JOIN users u ON u.id = e.user_id
+             WHERE NOT EXISTS (SELECT 1 FROM group_members m WHERE m.group_id = ? AND m.user_id = u.id AND m.status = "approved")
+             ORDER BY u.name', [$teacherId, $groupId]);
+    }
+
+    /** Runs $add only while the group has a free seat. */
+    private static function withSeat(array $group, callable $add): bool
+    {
         $pdo = Database::pdo();
         $pdo->beginTransaction();
         try {
-            // lock the group row so two approvals at once cannot exceed the limit
+            // lock the group row so two additions at once cannot exceed the limit
             Database::one('SELECT id FROM study_groups WHERE id = ? FOR UPDATE', [$group['id']]);
             $count = (int)Database::value('SELECT COUNT(*) FROM group_members WHERE group_id=? AND status="approved"', [$group['id']]);
             if ($count >= (int)$group['max_members']) {
                 $pdo->rollBack();
                 return false;
             }
-            Database::execute('UPDATE group_members SET status="approved" WHERE id=? AND group_id=? AND status="pending"', [$membershipId, $group['id']]);
+            $add();
             $pdo->commit();
             return true;
         } catch (Throwable $e) {
