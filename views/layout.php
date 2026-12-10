@@ -34,7 +34,7 @@ $nav = match ($u['role'] ?? null) {
         ['/resources', 'Library', 'book'],
         ['/groups', 'Study groups', 'message'],
     ],
-    default => [['/', 'Home'], ['/#features', 'Features'], ['/#about', 'About'], ['/#contact', 'Contact']],
+    default => [['/', 'Home'], ['/#features', 'For students'], ['/#teachers', 'For teachers'], ['/#faq', 'FAQ'], ['/#contact', 'Contact']],
 };
 $here = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 $here = '/' . trim(substr($here, strlen(base_path())), '/');
@@ -190,7 +190,8 @@ $studyMode = $studyMode ?? (bool)preg_match('#^/(explore/\d+/topics/\d+|resource
       <div class="col-6 col-md-4 col-lg-2 offset-lg-2">
         <h3>Product</h3>
         <ul>
-          <li><a href="<?= url('/#features') ?>">Features</a></li>
+          <li><a href="<?= url('/#features') ?>">For students</a></li>
+          <li><a href="<?= url('/#teachers') ?>">For teachers</a></li>
           <li><a href="<?= url('/#how') ?>">How it works</a></li>
           <li><a href="<?= url('/#about') ?>">About</a></li>
         </ul>
