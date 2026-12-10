@@ -184,7 +184,19 @@
 
   <h3 class="h6 mt-4 mb-2">How to connect</h3>
   <details class="border rounded-3 p-3 mb-2 small" open>
-    <summary class="fw-semibold">Claude Desktop (Windows or Mac app) — recommended</summary>
+    <summary class="fw-semibold">Claude on the web, desktop or phone (connector link) — easiest</summary>
+    <?php if (!is_https()): ?>
+      <div class="alert alert-warning py-2 mt-2 mb-2">This needs ShikkhaBridge online with an <strong>https</strong> address, because Claude connects from the internet. On this computer (localhost) use Claude Desktop or Claude Code below.</div>
+    <?php endif; ?>
+    <ol class="mt-2 mb-0 ps-3 d-grid gap-1">
+      <li>Above, name the connection and click <strong>Create connection token</strong>. Copy the <strong>connector link</strong> it shows.</li>
+      <li>On <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> (or the Claude app) open <strong>Settings → Connectors → Add custom connector</strong>. Name it <em>ShikkhaBridge</em>, paste the link and click <strong>Add</strong>.</li>
+      <li>In a new chat ask <em>"List my ShikkhaBridge courses"</em>. It works on every device where you use Claude.</li>
+    </ol>
+    <p class="mt-2 mb-0 text-body-secondary">The link works like a password: do not share it. If it leaks, click <strong>Remove</strong> above and create a new one.</p>
+  </details>
+  <details class="border rounded-3 p-3 mb-2 small">
+    <summary class="fw-semibold">Claude Desktop with a settings file (works on localhost)</summary>
     <ol class="mt-2 mb-0 ps-3 d-grid gap-1">
       <li>Install <a href="https://claude.ai/download" target="_blank" rel="noopener">Claude Desktop</a> and sign in.</li>
       <li>Install <a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js</a> (the LTS version, once). Claude Desktop uses it to reach ShikkhaBridge.</li>
