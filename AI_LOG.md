@@ -214,23 +214,6 @@ This log records, for every big feature, **what I asked the AI**, **what it gave
 
 ---
 
-## ✍️ Feature built WITHOUT AI (required)
-
-> **To do (me):** choose one small feature, write it myself without AI, and fill this in. I must be able to change it live and explain every line.
-
-- **Feature:** _…_
-- **Files:** _…_
-- **How it works:** _…_
-
-## 🧪 Tests written with AI
-
-> **To do (me):** sir's instruction: *"Write tests using AI to check whether your system works properly or not."*
-
-- **What I tested so far:** the MCP server with the official MCP SDK client and with real Claude. Tools were found and called, another teacher's course was refused, and a revoked token was rejected (`5a51c23`).
-- **Tests to add to the repo:** _…_
-
----
-
 ## 📝 What I learned
 
 1. **AI writes the first draft; I am responsible for the final one.** Every feature above needed at least one change after testing.
