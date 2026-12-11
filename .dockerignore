@@ -9,3 +9,4 @@ storage/submissions
 public/uploads/avatars/*
 !public/uploads/avatars/.gitkeep
 AI_LOG.md
+videos
