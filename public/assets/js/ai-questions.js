@@ -152,5 +152,13 @@
     });
 
     window.addEventListener('beforeunload', e => { if (dirty && list.children.length) { e.preventDefault(); e.returnValue = ''; } });
+
+    // another form on this page (e.g. "add a question by hand") reloads it: ask in plain words instead of the browser's "Leave site?"
+    document.addEventListener('submit', e => {
+      if (e.defaultPrevented || root.contains(e.target) || !dirty || !list.children.length) return;   // invalid form, or nothing to lose
+      const n = list.children.length;
+      if (confirm('You have ' + n + ' unsaved AI draft' + (n === 1 ? '' : 's') + ' above. This reloads the page and discards them.\n\nPress Cancel to save the drafts first, or OK to continue.')) dirty = false;
+      else e.preventDefault();
+    });
   });
 })();
